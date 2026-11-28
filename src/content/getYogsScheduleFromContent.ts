@@ -37,9 +37,16 @@ export function getPastYogsScheduleFromContent(
   return schedule
 }
 
+interface ScheduleFromContentOptions {
+  /** Each stream's colour from its content file (`style.background.colors[0]`) instead of the
+   *  weekday palette; for schedules styled after their own graphic (the headliners). */
+  contentColors?: boolean
+}
+
 export async function getScheduleFromContent(
   id: string,
   title: string = 'Schedule',
+  options: ScheduleFromContentOptions = {},
 ): Promise<YogsSchedule> {
   const schedule = await getEntry('schedules', id)
   if (!schedule) {
@@ -113,9 +120,10 @@ export async function getScheduleFromContent(
           markdownDescription: s.markdownDescription,
           start: s.start,
           end: s.end,
+          timeTBD: s.timeTBD,
           creators,
           vods,
-          color: colorMap[500],
+          color: (options.contentColors && s.style.background.colors?.[0]) || colorMap[500],
           size: s.style.tileSize,
           owner,
         }
@@ -367,8 +375,9 @@ async function getCreatorFromRef(
 }
 
 
+/** A headliner schedule's streams that haven't started, in their content colours. */
 export async function getUpcomingStreamsFromSchedule(scheduleId: string): Promise<YogsStream[]> {
-  const schedule = await getScheduleFromContent(scheduleId)
+  const schedule = await getScheduleFromContent(scheduleId, undefined, { contentColors: true })
   const now = new Date()
   return schedule.streams.filter(s => s.start > now)
 }

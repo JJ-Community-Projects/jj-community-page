@@ -210,7 +210,10 @@ export type FullCommunitySchedule = z.infer<typeof FullScheduleSchema>
 
 const fullScheduleContract = oc.output(FullScheduleSchema)
 
-const headlinerContract = oc.output(z.array(UserStreamSchema))
+// The stream's colour from the headliner content (its card in the official graphic)
+const headlinerContract = oc.output(
+  z.array(UserStreamSchema.extend({ color: z.string().optional() })),
+)
 
 // Community page: top N campaigns ∪ all account holders, merged by lowercased Tiltify slug
 const CommunityCharitySchema = z.object({

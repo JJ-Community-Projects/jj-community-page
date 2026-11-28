@@ -61,6 +61,7 @@ const SITE_URL = 'https://jinglejam.ostof.dev'
 const SITEMAP_PAGES = {
   '/': { changefreq: 'weekly', priority: 1 },
   '/yogs': { changefreq: 'daily', priority: 0.9 },
+  '/community/headliner': { changefreq: 'daily', priority: 0.7 },
   '/community': { changefreq: 'daily', priority: 0.9 },
   '/community/schedule': { changefreq: 'daily', priority: 0.8 },
   '/teams': { changefreq: 'weekly', priority: 0.5 },

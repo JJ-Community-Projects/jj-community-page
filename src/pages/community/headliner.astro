@@ -1,0 +1,53 @@
+---
+export const prerender = true
+import { getCollection } from 'astro:content'
+import PageShell from '../../layouts/PageShell.astro'
+import { PageHeader } from '../../components/ui/PageHeader'
+import { HeadlinerSchedule } from '../../components/headliner/HeadlinerSchedule.tsx'
+import { getScheduleFromContent } from '../../content/getYogsScheduleFromContent.ts'
+import { compactYogsSchedule } from '../../lib/utils/compactYogsSchedule.ts'
+import { getBreadcrumbList } from '../../content/getJingleJamEventSeries.ts'
+import { canonicalUrl } from '../../lib/utils/canonical.ts'
+
+// The newest headliner schedule (`<year>-headliner`); content is fixed per deploy
+const year = (await getCollection('schedules'))
+  .map((entry) => /^(\d{4})-headliner$/.exec(entry.id)?.[1])
+  .filter((y): y is string => !!y)
+  .map(Number)
+  .sort((a, b) => b - a)
+  .at(0)
+
+if (!year) {
+  return Astro.redirect('/community')
+}
+
+const schedule = await getScheduleFromContent(
+  `${year}-headliner`,
+  `Jingle Jam ${year} Headliners`,
+  { contentColors: true },
+)
+
+const title = `Jingle Jam ${year} Headliner Schedule`
+const description = `The headliner streams of the Jingle Jam ${year} in your timezone: every headliner day by day - maintained by the community.`
+const canonical = canonicalUrl('/community/headliner')
+const jsonLd = [
+  getBreadcrumbList([
+    { name: 'Home', url: '/' },
+    { name: 'Community', url: '/community' },
+    { name: 'Headliners', url: canonical },
+  ]),
+]
+---
+
+<PageShell width="full" title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
+  <div class="flex w-full flex-col items-center gap-4">
+    <PageHeader
+      title={title}
+      subtitle={`The headliner streams of the Jingle Jam ${year} in your timezone.`}
+      back={{ href: '/community', label: 'Community' }}
+    />
+    <div id="schedule" class="min-h-32 w-full scroll-mt-3">
+      <HeadlinerSchedule schedule={compactYogsSchedule(schedule)} client:load />
+    </div>
+  </div>
+</PageShell>

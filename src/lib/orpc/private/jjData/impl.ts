@@ -769,7 +769,7 @@ function yogsCreatorToUser(yog: any): UserDisplay {
 }
 
 const headliner = os.headlinerContract.handler(async ({ context }) => {
-  const streams = await getUpcomingStreamsFromSchedule('2025-headliner')
+  const streams = await getUpcomingStreamsFromSchedule('2026-headliner')
   return streams
     .map((s) => {
       const owner = s.owner ? yogsCreatorToUser(s.owner) : undefined
@@ -787,14 +787,15 @@ const headliner = os.headlinerContract.handler(async ({ context }) => {
           twitchVodUrl: null,
           start: s.start,
           end: s.end,
-          isTimeTBD: false,
+          isTimeTBD: s.timeTBD ?? false,
           participants,
           tags: [],
         },
         owner,
+        color: s.color,
       }
     })
-    .slice(0, 6)
+    .slice(0, 4)
 })
 
 export const jjRouter = {

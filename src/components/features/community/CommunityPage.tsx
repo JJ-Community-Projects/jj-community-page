@@ -21,7 +21,7 @@ import {
 } from '../../common/charityOverview/CommunityCharitiesOverview.tsx'
 import { CharityOverviewProvider } from '../../common/charityOverview/CharityOverviewProvider.tsx'
 import { CurrencyProvider } from '../../common/CurrencyProvider.tsx'
-import { HeadlinerTicker } from '../schedules/common/HeadlinerTicker.tsx'
+import { HeadlinerTicker } from '../../headliner/HeadlinerTicker.tsx'
 import { TagCatalogContext } from '../../../lib/useTagSearch.ts'
 import type { CatalogTag } from '../../../lib/tagCatalog.ts'
 import { JJStartCountdown } from '../../ui/Countdown'

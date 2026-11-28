@@ -36,6 +36,8 @@ export const StreamSchema = z.object({
   markdownDescription: z.string().optional(),
   start: z.date(),
   end: z.date(),
+  /** The time isn't announced yet (content `timeTBD`): start / end only place the stream in its day. */
+  timeTBD: z.boolean().optional(),
   creators: z.array(CreatorSchema).optional(),
   size: z.number().default(1),
   vods: z.array(VOD).optional(),

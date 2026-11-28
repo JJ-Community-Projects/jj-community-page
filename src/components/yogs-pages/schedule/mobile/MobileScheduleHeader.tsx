@@ -46,10 +46,17 @@ export const MobileScheduleHeader: Component = () => {
             <span class="whitespace-nowrap">· Week {week()}</span>
           </Show>
         </p>
-        <p class="flex shrink-0 flex-col items-end" title="Current time in London">
-          <span class="text-fg-muted text-xxs">Yogs time</span>
-          <span class="tabular-nums">{yogsTime()}</span>
-        </p>
+        <div class="flex shrink-0 items-start gap-3">
+          {/* The rows' timezone, as the desktop grid's corner cell shows it */}
+          <p class="flex flex-col items-end" title="Times are shown in this timezone">
+            <span class="text-fg-muted text-xxs">Timezone</span>
+            <span>{toDateTime(start()).offsetNameShort}</span>
+          </p>
+          <p class="flex flex-col items-end" title="Current time in London">
+            <span class="text-fg-muted text-xxs">Yogs time</span>
+            <span class="tabular-nums">{yogsTime()}</span>
+          </p>
+        </div>
       </div>
       <Show when={isEmpty()} fallback={<FilterSummary />}>
         <DayRow

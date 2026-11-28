@@ -43,6 +43,7 @@ interface CompactStream {
   markdownDescription?: string
   start: number
   end: number
+  timeTBD?: boolean
   /** Indexes into `creators`. */
   creators?: number[]
   vods?: YogsStream['vods']
@@ -74,6 +75,7 @@ export function compactYogsSchedule(
     markdownDescription: stream.markdownDescription,
     start: stream.start.getTime(),
     end: stream.end.getTime(),
+    timeTBD: stream.timeTBD,
     creators: stream.creators?.map(creatorIndex),
     vods: stream.vods,
     color: stream.color,
@@ -142,6 +144,7 @@ export function expandYogsSchedule(compact: CompactYogsSchedule): YogsSchedule {
           markdownDescription: stream.markdownDescription,
           start: new Date(stream.start),
           end: new Date(stream.end),
+          timeTBD: stream.timeTBD,
           creators,
           vods: stream.vods,
           color: stream.color,

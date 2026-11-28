@@ -21,7 +21,7 @@ import type {
 } from '../../../../lib/orpc/private/jjData/contract.ts'
 import { DateTime } from 'luxon'
 import { useNow } from '../../../../lib/utils/useNow.ts'
-import { HeadlinerTicker } from '../common/HeadlinerTicker.tsx'
+import { HeadlinerTicker } from '../../../headliner/HeadlinerTicker.tsx'
 import { JJStartCountdown } from '../../../ui/Countdown'
 import { Accordion, AccordionItem } from '../../../ui/Accordion'
 import { LiveBadge } from '../../../ui/Labels'

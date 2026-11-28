@@ -62,6 +62,8 @@ const useScheduleStreamState = (
   }
 
   const isLive = () => {
+    // A TBD stream's start / end are placeholders, like for the countdown above
+    if (stream.isTimeTBD) return false
     const start = getStreamStartDateTime()
     const end = getStreamEndDateTime()
     return start < now() && end > now()

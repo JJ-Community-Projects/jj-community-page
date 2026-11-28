@@ -13,7 +13,7 @@ import { YogsScheduleWeek } from './YogsScheduleWeek.tsx'
 import { MobileYogsSchedule } from './mobile/MobileYogsSchedule.tsx'
 import { YogsAndFriends } from '../creators/YogsAndFriends.tsx'
 import { YogsScheduleNotice } from '../common/YogsScheduleNotice.tsx'
-import { HeadlinerTicker } from '../../features/schedules/common/HeadlinerTicker.tsx'
+import { HeadlinerTicker } from '../../headliner/HeadlinerTicker.tsx'
 import {
   type CompactYogsSchedule,
   expandYogsSchedule,
