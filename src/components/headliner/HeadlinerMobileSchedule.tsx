@@ -18,9 +18,9 @@ import { LiveBadge } from '../ui/Labels'
 import { HeadlinerCalendarDialog } from './HeadlinerCalendarDialog.tsx'
 import { HeadlinerMobileTile } from './HeadlinerMobileTile.tsx'
 
-const cardGrid = 'grid grid-cols-2 content-start gap-2 [grid-area:1/1]'
+const cardList = 'flex flex-col gap-2 [grid-area:1/1]'
 
-/** Mobile headliner schedule: sticky header with day switch, Export, one day's cards. */
+/** Mobile headliner schedule: sticky header with day switch, Export, one day's rows as a list. */
 export const HeadlinerMobileSchedule: Component = () => {
   const exportModal = createModalSignal()
   return (
@@ -132,7 +132,7 @@ const DayRow: Component<{ date: string; today: boolean; live: boolean }> = (
   )
 }
 
-/** One day's cards; the day switch crossfades them. */
+/** One day's rows; the day switch crossfades them. */
 const DayList: Component = () => {
   const { day, days, setDayTransition } = useYogsSchedule()
   let list: HTMLDivElement | undefined
@@ -146,14 +146,14 @@ const DayList: Component = () => {
     <div class="relative grid">
       <For each={days()}>
         {(other) => (
-          <div class={cn(cardGrid, 'invisible')} aria-hidden="true" inert>
+          <div class={cn(cardList, 'invisible')} aria-hidden="true" inert>
             <For each={other.streams}>
               {(stream) => <HeadlinerMobileTile stream={stream} />}
             </For>
           </div>
         )}
       </For>
-      <div ref={list} class={cardGrid}>
+      <div ref={list} class={cardList}>
         <For each={day().streams}>
           {(stream) => <HeadlinerMobileTile stream={stream} />}
         </For>
