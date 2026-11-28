@@ -47,7 +47,7 @@ export const HeadlinerTile: Component<{ stream: YogsStream }> = (props) => {
   let pictureEl: HTMLSpanElement | undefined
   let titleEl: HTMLSpanElement | undefined
   let channelEl: HTMLSpanElement | undefined
-  // Channel first: the title gets the height above it
+  // Channel first: the title gets the height below it
   const fit = () => {
     if (channelEl?.isConnected) fitFontSize(channelEl, fitsWidth)
     if (titleEl?.isConnected && pictureEl) {
@@ -129,30 +129,30 @@ export const HeadlinerTile: Component<{ stream: YogsStream }> = (props) => {
                 </span>
               )}
             </Show>
-            {/* Unclipped, so the labels set their own corners */}
-            <Show when={!stream().untitled}>
-              <span
-                ref={titleEl}
-                class={cn(
-                  overlayLabel,
-                  'relative max-w-1/2 self-start rounded-tl-[calc(var(--yogs-rem)*0.5)] rounded-br-[calc(var(--yogs-rem)*0.375)] p-[0.4em]',
-                  // Banner (fitTitle): full width, square bottom edge
-                  'data-wide:w-full data-wide:max-w-full data-wide:rounded-tr-[calc(var(--yogs-rem)*0.5)] data-wide:rounded-br-none',
-                  'text-[length:calc(var(--yogs-rem)*0.6875)] leading-tight font-bold text-balance uppercase',
-                )}
-              >
-                {stream().title}
-              </span>
-            </Show>
+            {/* Unclipped, so the labels set their own corners: channel top left, title bottom right */}
             <HeadlinerChannelLine
               ref={(el) => (channelEl = el)}
               stream={stream()}
               nowrap
               class={cn(
                 overlayLabel,
-                'relative mt-auto self-end rounded-tl-[calc(var(--yogs-rem)*0.375)] text-[length:calc(var(--yogs-rem)*0.625)] leading-tight font-semibold uppercase',
+                'relative self-start rounded-tl-[calc(var(--yogs-rem)*0.5)] rounded-br-[calc(var(--yogs-rem)*0.375)] text-[length:calc(var(--yogs-rem)*0.625)] leading-tight font-semibold uppercase',
               )}
             />
+            <Show when={!stream().untitled}>
+              <span
+                ref={titleEl}
+                class={cn(
+                  overlayLabel,
+                  'relative mt-auto max-w-1/2 self-end rounded-tl-[calc(var(--yogs-rem)*0.375)] rounded-br-[calc(var(--yogs-rem)*0.5)] p-[0.4em] text-right',
+                  // Banner (fitTitle): full width, square top edge
+                  'data-wide:w-full data-wide:max-w-full data-wide:rounded-tl-none data-wide:rounded-bl-[calc(var(--yogs-rem)*0.5)] data-wide:text-left',
+                  'text-[length:calc(var(--yogs-rem)*0.6875)] leading-tight font-bold text-balance uppercase',
+                )}
+              >
+                {stream().title}
+              </span>
+            </Show>
           </span>
           {/* One size for both, shrinking on narrow tiles (cqi) */}
           <span class="flex shrink-0 items-center justify-between gap-[0.25em] text-[length:min(calc(var(--yogs-rem)*0.625),8cqi)]">

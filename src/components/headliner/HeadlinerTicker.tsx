@@ -2,8 +2,8 @@ import { type Component, For, Show } from 'solid-js'
 import { useQuery } from '@tanstack/solid-query'
 import { FaSolidArrowRight } from 'solid-icons/fa'
 import { orpcPrivate } from '../../lib/orpc/client.ts'
-import { UpcomingStreamRow } from '../features/schedules/common/StreamCard.tsx'
 import { Button } from '../ui/Button'
+import { HeadlinerTickerRow } from './HeadlinerTickerRow.tsx'
 
 const SHOWN = 4
 
@@ -40,10 +40,10 @@ export const HeadlinerTicker: Component = () => {
           <For each={items()}>
             {(item) => (
               <li class="min-w-0">
-                <UpcomingStreamRow
+                <HeadlinerTickerRow
                   stream={item.stream}
                   user={item.owner}
-                  streamColor={item.color}
+                  color={item.color}
                 />
               </li>
             )}

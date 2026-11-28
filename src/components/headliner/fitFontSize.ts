@@ -53,7 +53,7 @@ export const shrinkToLines = (el: HTMLElement) => {
 }
 
 /**
- * Fits a tile title into `room` height: top left, at most half wide; if that needs more than 2 lines
+ * Fits a tile title into `room` height: bottom right, at most half wide; if that needs more than 2 lines
  * or a smaller font, a full-width banner (`data-wide`) when it does better.
  */
 export const fitTitle = (el: HTMLElement, room: number) => {
