@@ -1,0 +1,11 @@
+name: Sneegsnag
+type: friend
+link: https://www.twitch.tv/sneegsnag
+twitchUser: sneegsnag
+links:
+  - name: Twitch
+    type: twitch
+    url: https://www.twitch.tv/sneegsnag
+profileImage:
+  small: https://static-cdn.jtvnw.net/jtv_user_pictures/5c63dae5-ad78-44d5-844c-85696e505864-profile_image-70x70.png
+  large: https://static-cdn.jtvnw.net/jtv_user_pictures/5c63dae5-ad78-44d5-844c-85696e505864-profile_image-300x300.png

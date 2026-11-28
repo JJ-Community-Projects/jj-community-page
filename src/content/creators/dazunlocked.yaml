@@ -1,0 +1,11 @@
+name: DazUnlocked
+type: friend
+link: https://www.twitch.tv/dazunlocked
+twitchUser: dazunlocked
+links:
+  - name: Twitch
+    type: twitch
+    url: https://www.twitch.tv/dazunlocked
+profileImage:
+  small: https://static-cdn.jtvnw.net/jtv_user_pictures/55055251-8ffc-4308-84ac-81aad8134b58-profile_image-70x70.png
+  large: https://static-cdn.jtvnw.net/jtv_user_pictures/55055251-8ffc-4308-84ac-81aad8134b58-profile_image-300x300.png

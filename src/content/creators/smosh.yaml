@@ -1,0 +1,10 @@
+name: Smosh
+type: friend
+link: https://www.youtube.com/@smosh
+links:
+  - name: YouTube
+    type: youtube
+    url: https://www.youtube.com/@smosh
+profileImage:
+  small: https://yt3.googleusercontent.com/7WiYNRhekvu81d3UeA1LUmuUmpkienqw-Kfsh7tvCEqWARB6ozpqs4XhZ5w-RdPGcaopLK7KYw=s88-c-k-c0x00ffffff-no-rj
+  large: https://yt3.googleusercontent.com/7WiYNRhekvu81d3UeA1LUmuUmpkienqw-Kfsh7tvCEqWARB6ozpqs4XhZ5w-RdPGcaopLK7KYw=s300-c-k-c0x00ffffff-no-rj

@@ -1,0 +1,11 @@
+name: Tubbo
+type: friend
+link: https://www.twitch.tv/tubbo
+twitchUser: tubbo
+links:
+  - name: Twitch
+    type: twitch
+    url: https://www.twitch.tv/tubbo
+profileImage:
+  small: https://static-cdn.jtvnw.net/jtv_user_pictures/003eb376-c7e5-44f4-9d72-064932c0d235-profile_image-70x70.png
+  large: https://static-cdn.jtvnw.net/jtv_user_pictures/003eb376-c7e5-44f4-9d72-064932c0d235-profile_image-300x300.png

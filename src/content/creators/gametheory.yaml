@@ -1,0 +1,10 @@
+name: The Game Theorists
+type: friend
+link: https://www.youtube.com/@gametheory
+links:
+  - name: YouTube
+    type: youtube
+    url: https://www.youtube.com/@gametheory
+profileImage:
+  small: https://yt3.googleusercontent.com/gAJD51t1xvjXeUfbG2UfDFvrAYGrku5Wsh0S5IwVfCaDUBVV8F9FOGJ8XMLo_nXKVez08QPPxw=s88-c-k-c0x00ffffff-no-rj
+  large: https://yt3.googleusercontent.com/gAJD51t1xvjXeUfbG2UfDFvrAYGrku5Wsh0S5IwVfCaDUBVV8F9FOGJ8XMLo_nXKVez08QPPxw=s300-c-k-c0x00ffffff-no-rj

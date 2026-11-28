@@ -1,0 +1,11 @@
+name: lucyflight
+type: friend
+link: https://www.twitch.tv/lucyflight
+twitchUser: lucyflight
+links:
+  - name: Twitch
+    type: twitch
+    url: https://www.twitch.tv/lucyflight
+profileImage:
+  small: https://static-cdn.jtvnw.net/jtv_user_pictures/c0b715a4-2cdd-4815-a9f9-de7abcd4e532-profile_image-70x70.png
+  large: https://static-cdn.jtvnw.net/jtv_user_pictures/c0b715a4-2cdd-4815-a9f9-de7abcd4e532-profile_image-300x300.png
