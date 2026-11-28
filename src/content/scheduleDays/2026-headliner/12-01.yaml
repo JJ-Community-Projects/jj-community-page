@@ -11,7 +11,6 @@ streams:
           - '#E50E51'
         orientation: TD
       tileSize: 3
-    title: 'No Rolls Barred'
   - creators: [yogscast]
     owner: yogscast
     start: '2026-12-01T17:00:00Z'
@@ -35,7 +34,6 @@ streams:
           - '#28D1AC'
         orientation: TD
       tileSize: 3
-    title: 'knightenator'
   - creators: [mcroft07]
     owner: mcroft07
     start: '2026-12-01T19:00:00Z'
@@ -47,4 +45,3 @@ streams:
           - '#795ADB'
         orientation: TD
       tileSize: 3
-    title: 'MCroft07'

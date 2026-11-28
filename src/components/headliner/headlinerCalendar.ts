@@ -3,8 +3,7 @@ import ical, { ICalAlarmType, type ICalCalendar } from 'ical-generator'
 import type { YogsStream } from '../../lib/orpc/private/yogs/contract.ts'
 import { headlinerChannel } from './headlinerChannel.ts'
 
-// Headliner calendar events: the start only (their end is unknown), the stream's own channel as
-// the link, and an id that stays unique when several headliners start at the same time.
+// Start-only events (the end is unknown) linking the channel; ids stay unique for equal starts
 
 const summary = (stream: YogsStream) =>
   `${stream.title} - Jingle Jam ${stream.start.getFullYear()}`
@@ -12,8 +11,11 @@ const summary = (stream: YogsStream) =>
 const details = (stream: YogsStream) =>
   [stream.subtitle, stream.description].filter(Boolean).join('\n\n')
 
-/** Adds one stream as an event (start only, 15 min reminder). */
-export const addHeadlinerEvent = (calendar: ICalCalendar, stream: YogsStream) => {
+/** Adds one stream (start only, 15 min reminder). */
+export const addHeadlinerEvent = (
+  calendar: ICalCalendar,
+  stream: YogsStream,
+) => {
   const start = DateTime.fromJSDate(stream.start)
   const slug = stream.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')
   calendar.createEvent({
@@ -32,12 +34,19 @@ export const addHeadlinerEvent = (calendar: ICalCalendar, stream: YogsStream) =>
   })
 }
 
-/** An .ics file with these streams, downloaded right away. */
-export const downloadHeadlinerIcs = (filename: string, streams: YogsStream[]) => {
+/** Downloads these streams as one .ics file. */
+export const downloadHeadlinerIcs = (
+  filename: string,
+  streams: YogsStream[],
+) => {
   const calendar = ical({ name: 'Jingle Jam Headliners' })
   for (const stream of streams) addHeadlinerEvent(calendar, stream)
   const a = document.createElement('a')
-  a.setAttribute('href', 'data:text/calendar;charset=utf8,' + encodeURIComponent(calendar.toString()))
+  a.setAttribute(
+    'href',
+    'data:text/calendar;charset=utf8,' +
+      encodeURIComponent(calendar.toString()),
+  )
   a.setAttribute('download', filename)
   a.style.display = 'none'
   document.body.appendChild(a)
@@ -45,10 +54,14 @@ export const downloadHeadlinerIcs = (filename: string, streams: YogsStream[]) =>
   document.body.removeChild(a)
 }
 
-/** Google Calendar's "create event" link: start = end, as the end is unknown. */
+/** Google Calendar link; start = end, as the end is unknown. */
 export const headlinerGoogleCalendarUrl = (stream: YogsStream) => {
-  const start = DateTime.fromJSDate(stream.start).toUTC().toFormat("yyyyLLdd'T'HHmmss'Z'")
-  const text = [details(stream), headlinerChannel(stream)?.url].filter(Boolean).join('\n')
+  const start = DateTime.fromJSDate(stream.start)
+    .toUTC()
+    .toFormat("yyyyLLdd'T'HHmmss'Z'")
+  const text = [details(stream), headlinerChannel(stream)?.url]
+    .filter(Boolean)
+    .join('\n')
   return (
     'https://calendar.google.com/calendar/render?action=TEMPLATE' +
     `&text=${encodeURIComponent(summary(stream))}` +

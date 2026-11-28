@@ -17,7 +17,8 @@ function fullDayToTESDay(fullDay: FullDay): TESDay {
 
 function fullStreamToTESStream(fullStream: FullStream): TESStream {
   return {
-    title: fullStream.title,
+    // An untitled stream (content title is optional) is named after its first creator
+    title: fullStream.title ?? fullStream.creators?.[0]?.name ?? 'TBA',
     subtitle: fullStream.subtitle,
     description: fullStream.description,
     start: fullStream.start.toISOString(),

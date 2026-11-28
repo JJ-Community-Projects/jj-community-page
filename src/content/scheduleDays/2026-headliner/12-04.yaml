@@ -11,7 +11,6 @@ streams:
           - '#D5DC3F'
         orientation: TD
       tileSize: 3
-    title: 'Ultraw'
   - creators: [yogscast]
     owner: yogscast
     start: '2026-12-04T17:00:00Z'

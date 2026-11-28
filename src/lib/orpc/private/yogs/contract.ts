@@ -38,6 +38,8 @@ export const StreamSchema = z.object({
   end: z.date(),
   /** The time isn't announced yet (content `timeTBD`): start / end only place the stream in its day. */
   timeTBD: z.boolean().optional(),
+  /** No title in the content: `title` is the main creator's name (headliners shown by their creator). */
+  untitled: z.boolean().optional(),
   creators: z.array(CreatorSchema).optional(),
   size: z.number().default(1),
   vods: z.array(VOD).optional(),

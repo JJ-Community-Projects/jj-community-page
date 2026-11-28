@@ -7,35 +7,36 @@ import { cn, tileSurface } from '../ui/cn'
 import { HeadlinerHeader } from './HeadlinerHeader.tsx'
 import { HeadlinerTile } from './HeadlinerTile.tsx'
 
-/** Rows of the Yogs grid with four 3-hour slots (header, days, 4 × 3), so both are the same size. */
+/** The rows of a Yogs grid with four 3-hour slots, so both are the same size. */
 const ROWS = 14
 const BODY_UNITS = 12
 
-/**
- * The Yogs schedule's panel and sizes (yogs-grid): 22 units wide, ROWS units high.
- * Seven equal day columns instead of a time column and 3-unit days; streams split a day's height
- * by tile size (the card heights of the official graphic).
- */
+/** The Yogs grid with seven equal day columns; streams split a day's height by tile size. */
 export const HeadlinerGrid: Component = () => {
   const { days } = useYogsSchedule()
   return (
     <div class="yogs-grid flex flex-col" style={{ '--yogs-rows': ROWS }}>
       <YogsFallingCircles />
       <HeadlinerHeader />
-      <div class="grid grid-cols-7" style={{ height: `calc(var(--yogs-unit) * ${BODY_UNITS + 1})` }}>
+      <div
+        class="grid grid-cols-7"
+        style={{ height: `calc(var(--yogs-unit) * ${BODY_UNITS + 1})` }}
+      >
         <Index each={days()}>{(day) => <DayColumn day={day()} />}</Index>
       </div>
     </div>
   )
 }
 
-/** A day column: the Yogs day header cell, then its streams sharing the column by tile size. */
 const DayColumn: Component<{ day: YogsScheduleDay }> = (props) => {
   const { toDateTime, isToday } = useYogsSchedule()
   const start = () => rangeFromData(props.day.streams)?.start ?? props.day.start
   const today = () => isToday(start())
   return (
-    <section class="flex min-h-0 min-w-0 flex-col" aria-label={toDateTime(start()).toFormat('EEEE d MMMM')}>
+    <section
+      class="flex min-h-0 min-w-0 flex-col"
+      aria-label={toDateTime(start()).toFormat('EEEE d MMMM')}
+    >
       <div class="yogs-cell day @container">
         <div
           class={cn(
@@ -49,7 +50,10 @@ const DayColumn: Component<{ day: YogsScheduleDay }> = (props) => {
             {toDateTime(start()).toFormat("EEE',' MMM d")}
           </p>
           <Show when={today()}>
-            <span class="bg-accent size-[calc(var(--yogs-rem)*0.375)] shrink-0 rounded-full" aria-hidden="true" />
+            <span
+              class="bg-accent size-[calc(var(--yogs-rem)*0.375)] shrink-0 rounded-full"
+              aria-hidden="true"
+            />
             <span class="sr-only">(today)</span>
           </Show>
         </div>

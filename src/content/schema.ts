@@ -25,7 +25,8 @@ export const VodSchema = z.object({
 })
 
 export const StreamSchema = z.object({
-  title: z.string(),
+  /** Optional: many headliners are only their main creator; the loaders then use that creator's name. */
+  title: z.string().optional(),
   subtitle: z.string().optional(),
   description: z.string().optional(),
   markdownDescription: z.string().optional(),

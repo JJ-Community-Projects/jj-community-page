@@ -5,10 +5,9 @@ import { orpcPrivate } from '../../lib/orpc/client.ts'
 import { UpcomingStreamRow } from '../features/schedules/common/StreamCard.tsx'
 import { Button } from '../ui/Button'
 
-/** How many upcoming headliners the strip shows; the rest are on /community/headliner. */
 const SHOWN = 4
 
-/** The next headliners (jj.headliner) and a link to the full headliner schedule. */
+/** The next headliners and a link to the full schedule. */
 export const HeadlinerTicker: Component = () => {
   const headliner = useQuery(() =>
     orpcPrivate.jj.headliner.queryOptions({
@@ -41,7 +40,11 @@ export const HeadlinerTicker: Component = () => {
           <For each={items()}>
             {(item) => (
               <li class="min-w-0">
-                <UpcomingStreamRow stream={item.stream} user={item.owner} streamColor={item.color} />
+                <UpcomingStreamRow
+                  stream={item.stream}
+                  user={item.owner}
+                  streamColor={item.color}
+                />
               </li>
             )}
           </For>

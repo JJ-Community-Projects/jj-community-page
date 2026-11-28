@@ -659,6 +659,8 @@ async function scheduleForExtension(
       for (const s of dayStreams) {
         // Resolve creators referenced by the stream (if any)
         let creators: CreatorType[] | undefined
+        // An untitled stream (content title is optional) is named after its first listed creator
+        let mainCreatorName: string | undefined
         if (Array.isArray(s.creators) && s.creators.length > 0) {
           const list: CreatorType[] = []
           for (const cRef of s.creators) {
@@ -681,6 +683,7 @@ async function scheduleForExtension(
               color,
             })
           }
+          mainCreatorName = list[0]?.name
           creators = list.toSorted((a, b) => a.name.localeCompare(b.name))
         }
 
@@ -695,7 +698,7 @@ async function scheduleForExtension(
         const colorMap = getStreamColors(DateTime.fromJSDate(s.start))
 
         const mapped = {
-          title: s.title,
+          title: s.title ?? mainCreatorName ?? 'TBA',
           subtitle: s.subtitle,
           description: s.description,
           markdownDescription: s.markdownDescription,

@@ -4,27 +4,23 @@ import { useYogsSchedule } from '../yogs-pages/schedule/provider/YogsSchedulePro
 import { useStreamState } from '../yogs-pages/schedule/YogsStreamParts.tsx'
 import { headlinerChannel } from './headlinerChannel.ts'
 
-/**
- * The Yogs stream state for a headliner. Headliners have no known end, so no time range is ever named;
- * one whose time isn't announced (`timeTBD`) shows "TBD" and is never counted down, live or ended.
- */
+/** Yogs stream state for headliners: no end shown; TBD streams are never counted down, live or ended. */
 export const useHeadlinerState = (stream: () => YogsStream) => {
-  const { formatTime, toDateTime } = useYogsSchedule()
+  const { formatTime, toDateTime, now } = useYogsSchedule()
   const state = useStreamState(stream)
   const tbd = () => stream().timeTBD === true
 
   const isLive = () => !tbd() && state.isLive()
-  /** The start time, or "TBD" (formatTime: the viewer's 12/24-hour convention). */
+  /** Start time or "TBD". */
   const time = () => (tbd() ? 'TBD' : formatTime(stream().start))
 
-  /**
-   * "Title, /channel, Tue 1 Dec, 18:00[, live now]" or "…, Wed 2 Dec, time TBD". A TBD start is a
-   * placeholder late in its day, so its date is the listed (London) day, not the viewer's.
-   */
+  /** "Title, /channel, Tue 1 Dec, 18:00[, live now]"; TBD: London date + "time TBD". */
   const label = () => {
     const channel = headlinerChannel(stream())
     const date = tbd()
-      ? DateTime.fromJSDate(stream().start, { zone: 'Europe/London' }).setLocale('en-US')
+      ? DateTime.fromJSDate(stream().start, {
+          zone: 'Europe/London',
+        }).setLocale('en-US')
       : toDateTime(stream().start)
     return [
       stream().title,
@@ -36,15 +32,22 @@ export const useHeadlinerState = (stream: () => YogsStream) => {
       .join(', ')
   }
 
+  /** "2d 3h 04m", then "3h 04m 12s" on the day. */
+  const tileCountdown = () => {
+    const d = DateTime.fromJSDate(stream().start).diff(now())
+    return d.as('day') >= 1
+      ? d.toFormat("d'd' h'h' mm'm'")
+      : d.toFormat("h'h' mm'm' ss's'")
+  }
+
   return {
     tbd,
+    tileCountdown,
     time,
     label,
     isLive,
     wentLive: () => !tbd() && state.wentLive(),
     showCountdown: () => !tbd() && state.showCountdown(),
     ended: () => !tbd() && state.ended(),
-    countdown: state.countdown,
-    shortCountdown: state.shortCountdown,
   }
 }

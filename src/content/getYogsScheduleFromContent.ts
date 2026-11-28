@@ -114,7 +114,7 @@ export async function getScheduleFromContent(
         const owner = await getCreatorFromRef(s.owner)
 
         const mapped: YogsStream = {
-          title: s.title,
+          ...streamTitle(s.title, creators, owner),
           subtitle: s.subtitle,
           description: s.description,
           markdownDescription: s.markdownDescription,
@@ -264,7 +264,7 @@ export async function getScheduleFromContentForCreator(
 
         const owner = await getCreatorFromRef(s.owner)
         const mapped: YogsStream = {
-          title: s.title,
+          ...streamTitle(s.title, creators, owner),
           subtitle: s.subtitle,
           description: s.description,
           markdownDescription: s.markdownDescription,
@@ -335,6 +335,19 @@ export async function getScheduleFromContentForCreator(
     times,
     creators: Array.from(creatorsMap.values()),
   }
+}
+
+/**
+ * A stream's title; without one (a headliner shown only by its main creator) the first creator's (else
+ * the owner's) name, flagged `untitled` so a tile with the creator's picture can leave it out.
+ */
+function streamTitle(
+  title: string | undefined,
+  creators: YogsCreator[] | undefined,
+  owner: YogsCreator | undefined,
+): Pick<YogsStream, 'title' | 'untitled'> {
+  if (title) return { title }
+  return { title: creators?.[0]?.name ?? owner?.name ?? 'TBA', untitled: true }
 }
 
 async function getCreatorFromRef(

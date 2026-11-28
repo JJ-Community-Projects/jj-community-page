@@ -23,7 +23,6 @@ streams:
           - '#28D1AC'
         orientation: TD
       tileSize: 3
-    title: 'High Rollers'
   - creators: [alionaand]
     owner: alionaand
     start: '2026-12-06T18:00:00Z'
@@ -35,7 +34,6 @@ streams:
           - '#D5DC3F'
         orientation: TD
       tileSize: 3
-    title: 'AlionaAnd'
   - creators: [maxggs]
     owner: maxggs
     start: '2026-12-06T19:00:00Z'

@@ -14,17 +14,13 @@ interface HeadlinerScheduleProps {
   schedule: CompactYogsSchedule
 }
 
-/**
- * The headliner schedule (/community/headliner), on the Yogs schedule's provider (days, local time,
- * clock) and styles. Desktop: HeadlinerGrid; below 901px: HeadlinerMobileSchedule. Headliners show
- * their start only (the end is unknown) and link their own channel. Colours come from the content files.
- */
+/** /community/headliner on the Yogs provider and styles: grid on desktop, cards on mobile. */
 export const HeadlinerSchedule: Component<HeadlinerScheduleProps> = (props) => {
   const schedule = expandYogsSchedule(props.schedule)
   return (
     <YogsScheduleProvider schedule={schedule} creators={schedule.creators}>
       <div class="flex w-full flex-col items-center gap-4">
-        {/* The same desktop / mobile switch (and scroll snap) as the Yogs schedule (yogs-schedule.css) */}
+        {/* Yogs desktop / mobile switch and scroll snap (yogs-schedule.css) */}
         <div class="desktop-schedule season-schedule flex w-full flex-col items-center">
           <HeadlinerGrid />
         </div>

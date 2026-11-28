@@ -15,20 +15,23 @@ import { TileGroup } from '../ui/Tile'
 import { cn, focusRing } from '../ui/cn'
 import { downloadHeadlinerIcs } from './headlinerCalendar.ts'
 
-/**
- * Pick headliners and download them as one .ics file (the Yogs export, without a creator filter).
- * Selection is by stream, as several headliners can start at the same time.
- */
-export const HeadlinerCalendarDialog: Component<{ modalSignal: ModalSignal }> = (props) => {
+/** Exports headliners as one .ics file; selected by stream, as several can start at once. */
+export const HeadlinerCalendarDialog: Component<{
+  modalSignal: ModalSignal
+}> = (props) => {
   const { schedule, streams, days } = useYogsSchedule()
   const [selected, setSelected] = createSignal<YogsStream[]>([])
   const [search, setSearch] = createSignal('')
 
   const includes = (stream: YogsStream) => selected().includes(stream)
   const toggle = (stream: YogsStream) =>
-    setSelected(includes(stream) ? selected().filter((s) => s !== stream) : [...selected(), stream])
+    setSelected(
+      includes(stream)
+        ? selected().filter((s) => s !== stream)
+        : [...selected(), stream],
+    )
 
-  // A stream whose time isn't announced (TBD) can't go into a calendar yet
+  // TBD streams can't go into a calendar
   const timed = () => streams().filter((s) => !s.timeTBD)
 
   const matches = (stream: YogsStream) => {
@@ -42,16 +45,21 @@ export const HeadlinerCalendarDialog: Component<{ modalSignal: ModalSignal }> = 
   }
 
   const allSelected = () => selected().length === timed().length
-  const toggleAll = () => setSelected(allSelected() ? [] : timed().filter(matches))
+  const toggleAll = () =>
+    setSelected(allSelected() ? [] : timed().filter(matches))
 
   const download = () => {
-    const year = DateTime.fromJSDate(rangeFromData(schedule.streams)?.start ?? new Date()).year
+    const year = DateTime.fromJSDate(
+      rangeFromData(schedule.streams)?.start ?? new Date(),
+    ).year
     downloadHeadlinerIcs(`JJHeadliners${year}.ics`, selected())
     log('export_schedule', { schedule: schedule.title })
   }
 
-  // Only rendered while open, so after mount: the viewer's offset
-  const offset = () => DateTime.fromJSDate(schedule.streams[0]?.start ?? new Date()).offsetNameShort
+  // Rendered only while open, so this is the viewer's offset
+  const offset = () =>
+    DateTime.fromJSDate(schedule.streams[0]?.start ?? new Date())
+      .offsetNameShort
 
   return (
     <Dialog
@@ -61,13 +69,21 @@ export const HeadlinerCalendarDialog: Component<{ modalSignal: ModalSignal }> = 
       description={`Pick streams, download one .ics file · times in ${offset()}`}
       footer={
         <>
-          <p class="text-fg-muted mr-auto self-center text-sm tabular-nums" aria-live="polite">
+          <p
+            class="text-fg-muted mr-auto self-center text-sm tabular-nums"
+            aria-live="polite"
+          >
             {selected().length} selected
           </p>
           <Button variant="ghost" size="sm" onClick={toggleAll}>
             {allSelected() ? 'Deselect all' : 'Select all'}
           </Button>
-          <Button variant="primary" size="sm" disabled={selected().length == 0} onClick={download}>
+          <Button
+            variant="primary"
+            size="sm"
+            disabled={selected().length == 0}
+            onClick={download}
+          >
             Download .ics
           </Button>
         </>
@@ -95,14 +111,23 @@ export const HeadlinerCalendarDialog: Component<{ modalSignal: ModalSignal }> = 
         </div>
         <For
           each={days().filter((day) => day.streams.some(matches))}
-          fallback={<p class="text-fg-muted py-6 text-center text-sm">No stream matches “{search()}”.</p>}
+          fallback={
+            <p class="text-fg-muted py-6 text-center text-sm">
+              No stream matches “{search()}”.
+            </p>
+          }
         >
           {(day) => (
             <section class="flex flex-col gap-1.5">
               <DateDivider tone="tile">
-                {DateTime.fromJSDate(rangeFromData(day.streams)?.start ?? day.start).toFormat('EEE d MMM')}
+                {DateTime.fromJSDate(
+                  rangeFromData(day.streams)?.start ?? day.start,
+                ).toFormat('EEE d MMM')}
               </DateDivider>
-              <TileGroup pad="none" class="divide-line flex flex-col divide-y overflow-hidden">
+              <TileGroup
+                pad="none"
+                class="divide-line flex flex-col divide-y overflow-hidden"
+              >
                 <For each={day.streams.filter(matches)}>
                   {(stream) => (
                     <button
@@ -120,9 +145,13 @@ export const HeadlinerCalendarDialog: Component<{ modalSignal: ModalSignal }> = 
                         style={{ '--stream-color': stream.color }}
                         aria-hidden="true"
                       />
-                      <span class="min-w-0 flex-1 truncate font-medium">{stream.title}</span>
+                      <span class="min-w-0 flex-1 truncate font-medium">
+                        {stream.title}
+                      </span>
                       <span class="text-fg-muted text-xs tabular-nums">
-                        {DateTime.fromJSDate(stream.start).toLocaleString(DateTime.TIME_SIMPLE)}
+                        {DateTime.fromJSDate(stream.start).toLocaleString(
+                          DateTime.TIME_SIMPLE,
+                        )}
                       </span>
                       <CheckMark checked={includes(stream)} />
                     </button>

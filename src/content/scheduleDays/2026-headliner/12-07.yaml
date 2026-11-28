@@ -23,7 +23,6 @@ streams:
           - '#28D1AC'
         orientation: TD
       tileSize: 3
-    title: 'Victoria Roman'
   - creators: [jackmanifoldtv]
     owner: jackmanifoldtv
     start: '2026-12-07T18:00:00Z'
@@ -47,4 +46,3 @@ streams:
           - '#ED7F49'
         orientation: TD
       tileSize: 3
-    title: 'Zealand'

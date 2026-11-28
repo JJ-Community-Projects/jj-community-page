@@ -1,5 +1,9 @@
 import type { Component } from 'solid-js'
-import { FaRegularCalendar, FaSolidChevronLeft, FaSolidChevronRight } from 'solid-icons/fa'
+import {
+  FaRegularCalendar,
+  FaSolidChevronLeft,
+  FaSolidChevronRight,
+} from 'solid-icons/fa'
 import { useYogsSchedule } from '../yogs-pages/schedule/provider/YogsScheduleProvider.tsx'
 import { ScheduleSettingsMenu } from '../yogs-pages/schedule/header/ScheduleSettingsMenu.tsx'
 import { ScheduleFullscreenButton } from '../yogs-pages/schedule/header/ScheduleFullscreenButton.tsx'
@@ -8,18 +12,17 @@ import { createModalSignal } from '../../lib/createModalSignal.ts'
 import { Button, IconButton } from '../ui/Button'
 import { cn, tileSurface } from '../ui/cn'
 
-// The Yogs header row's controls (YogsScheduleHeader)
-const control = 'size-full rounded-tile font-sans shadow-tile gap-[calc(var(--yogs-rem)*0.5)] px-(--yogs-rem) xl:text-(length:--yogs-rem)'
-const weekArrow = 'size-[calc(var(--yogs-rem)*2)] text-[length:calc(var(--yogs-rem)*0.75)]'
+// Control styles of YogsScheduleHeader
+const control =
+  'size-full rounded-tile font-sans shadow-tile gap-[calc(var(--yogs-rem)*0.5)] px-(--yogs-rem) xl:text-(length:--yogs-rem)'
+const weekArrow =
+  'size-[calc(var(--yogs-rem)*2)] text-[length:calc(var(--yogs-rem)*0.75)]'
 const iconControl = 'size-auto h-full aspect-square rounded-tile font-sans'
 
-/**
- * The Yogs schedule's header row: settings and the title card over the first four days, Export,
- * the week switch and full screen over the last two. No Yogs time (headliners aren't on the Yogs
- * clock) and no filter (one channel each).
- */
+/** The Yogs header row without Yogs time and filter: settings, title, Export, week, full screen. */
 export const HeadlinerHeader: Component = () => {
-  const { schedule, weekIndex, numberOfWeeks, nextWeek, prevWeek } = useYogsSchedule()
+  const { schedule, weekIndex, numberOfWeeks, nextWeek, prevWeek } =
+    useYogsSchedule()
   const calendarModal = createModalSignal()
   const week = () => weekIndex() + 1
   return (
@@ -29,7 +32,12 @@ export const HeadlinerHeader: Component = () => {
           <ScheduleSettingsMenu class="size-full" />
         </div>
         <div class="yogs-cell h-full min-w-0 flex-1">
-          <div class={cn(tileSurface, 'font-babas flex size-full items-center px-[calc(var(--yogs-rem)*0.75)]')}>
+          <div
+            class={cn(
+              tileSurface,
+              'font-babas flex size-full items-center px-[calc(var(--yogs-rem)*0.75)]',
+            )}
+          >
             <p class="min-w-0 truncate text-(length:--yogs-header-text) leading-none">
               {schedule.title} | Week {week()}
             </p>
@@ -37,7 +45,12 @@ export const HeadlinerHeader: Component = () => {
         </div>
       </div>
       <div class="yogs-cell col-start-6 h-full">
-        <Button variant="canvas" class={control} aria-haspopup="dialog" onClick={calendarModal.open}>
+        <Button
+          variant="canvas"
+          class={control}
+          aria-haspopup="dialog"
+          onClick={calendarModal.open}
+        >
           <FaRegularCalendar class="size-(--yogs-rem)" />
           Export
         </Button>

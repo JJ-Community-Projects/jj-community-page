@@ -1,7 +1,14 @@
-import { type Component, Show } from 'solid-js'
+import {
+  type Component,
+  createEffect,
+  createSignal,
+  on,
+  onCleanup,
+  onMount,
+  Show,
+} from 'solid-js'
 import {
   CountdownChip,
-  CreatorStack,
   LiveRing,
   livePop,
 } from '../yogs-pages/schedule/YogsStreamParts.tsx'
@@ -13,32 +20,76 @@ import { LiveBadge } from '../ui/Labels'
 import { HeadlinerChannelLine } from './HeadlinerChannelLine.tsx'
 import { HeadlinerDetailDialog } from './HeadlinerDetailDialog.tsx'
 import { useHeadlinerState } from './useHeadlinerState.ts'
+import { fitFontSize, fitsWidth, fitTitle } from './fitFontSize.ts'
+import { createPointerParallax } from './pointerParallax.ts'
+
+/** Label on the picture; its padding scales with the fitted font. */
+const overlayLabel =
+  'max-w-full bg-black/55 px-[0.5em] py-[0.2em] text-white backdrop-blur-sm'
 
 /**
- * One headliner in its day column: start time, title, channel, avatars and countdown, in the stream's
- * colour. Its height is the stream's share of the day (tile size); opens the stream's details.
+ * Desktop headliner tile: tinted black and white picture (colour on hover) with fitted title and
+ * channel labels, start and countdown below. Its height is the stream's tile size.
  */
 export const HeadlinerTile: Component<{ stream: YogsStream }> = (props) => {
   const stream = () => props.stream
-  const { time, label, isLive, wentLive, showCountdown, ended, countdown } =
+  const { time, label, isLive, wentLive, showCountdown, ended, tileCountdown } =
     useHeadlinerState(stream)
   const modal = createModalSignal()
+  const parallax = createPointerParallax()
+  // A broken picture leaves the stream colour
+  const [failed, setFailed] = createSignal(false)
+  const picture = () => {
+    const creator = stream().creators?.[0]
+    return failed() ? undefined : (creator?.imageUrl ?? creator?.thumbnailUrl)
+  }
+
+  let pictureEl: HTMLSpanElement | undefined
+  let titleEl: HTMLSpanElement | undefined
+  let channelEl: HTMLSpanElement | undefined
+  // Channel first: the title gets the height above it
+  const fit = () => {
+    if (channelEl?.isConnected) fitFontSize(channelEl, fitsWidth)
+    if (titleEl?.isConnected && pictureEl) {
+      const room =
+        pictureEl.clientHeight -
+        (channelEl?.isConnected ? channelEl.offsetHeight : 0)
+      fitTitle(titleEl, room)
+    }
+  }
+  onMount(() => {
+    // The picture follows the tile, not the labels, so fitting can't loop
+    const observer = new ResizeObserver(fit)
+    if (pictureEl) observer.observe(pictureEl)
+    void document.fonts?.ready.then(fit)
+    onCleanup(() => observer.disconnect())
+  })
+  createEffect(
+    on(() => [stream().title, stream().untitled, stream().creators], fit, {
+      defer: true,
+    }),
+  )
 
   return (
     <>
-      {/* A Yogs tile cell (its padding is the gap), sized by the stream's share of the day */}
-      <div class="yogs-tile-cell flex min-h-0" style={{ flex: `${stream().size} 1 0` }}>
+      {/* Yogs tile cell (padding = gap), sized by tile size */}
+      <div
+        class="yogs-tile-cell flex min-h-0"
+        style={{ flex: `${stream().size} 1 0` }}
+      >
         <button
           type="button"
           class={cn(
-            'rounded-tile relative flex size-full flex-col overflow-hidden px-[calc(var(--yogs-rem)*0.625)] py-[calc(var(--yogs-rem)*0.5)] text-left shadow-tile @container',
-            'transition-[filter,box-shadow,scale] duration-200 hover:shadow-tile-hover hover:brightness-105 active:scale-[0.98]',
+            'group rounded-tile shadow-tile @container relative flex size-full flex-col gap-[calc(var(--yogs-rem)*0.25)] overflow-hidden p-[calc(var(--yogs-rem)*0.375)] text-left',
+            'hover:shadow-tile-hover transition-[filter,box-shadow,scale] duration-200 hover:brightness-105 active:scale-[0.98]',
             focusRing,
             ended() && 'opacity-80',
             dataFill,
           )}
           style={dataColors(stream().color)}
           aria-label={label()}
+          onPointerMove={parallax.onPointerMove}
+          onPointerLeave={parallax.onPointerLeave}
           onClick={() => {
             logSlotClick(stream())
             modal.open()
@@ -47,34 +98,79 @@ export const HeadlinerTile: Component<{ stream: YogsStream }> = (props) => {
           <Show when={isLive()}>
             <LiveRing />
           </Show>
-          <span class="flex items-center justify-between gap-1 text-[length:calc(var(--yogs-rem)*0.75)]">
-            <CountdownChip color={stream().color} class="py-[calc(var(--yogs-rem)*0.125)]">
+          <span
+            ref={pictureEl}
+            class="relative flex min-h-0 flex-1 flex-col justify-between rounded-[calc(var(--yogs-rem)*0.5)] bg-black/15 text-left"
+          >
+            <Show when={picture()}>
+              {(src) => (
+                // Clips the parallax; the labels sit outside it
+                <span class="yogs-avatars absolute inset-0 overflow-hidden rounded-[calc(var(--yogs-rem)*0.5)]">
+                  {/* Parallax: the 5% zoom leaves 2.5% a side for the 2% shift */}
+                  <img
+                    src={src()}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    referrerpolicy="no-referrer"
+                    class="absolute inset-0 size-full object-cover grayscale transition-[filter,transform] duration-300 ease-out [--ps:1] group-hover:grayscale-0 group-focus-visible:grayscale-0 motion-safe:group-hover:[--ps:1.05] motion-reduce:transition-none"
+                    style={{
+                      transform:
+                        'translate(calc(var(--px, 0) * -2%), calc(var(--py, 0) * -2%)) scale(var(--ps))',
+                    }}
+                    onError={() => setFailed(true)}
+                  />
+                  {/* Stream-colour tint (hue only), off on hover / focus */}
+                  <span
+                    class="absolute inset-0 bg-(--tint) opacity-45 mix-blend-color transition-opacity duration-300 group-hover:opacity-0 group-focus-visible:opacity-0 motion-reduce:transition-none"
+                    style={{ '--tint': stream().color }}
+                    aria-hidden="true"
+                  />
+                </span>
+              )}
+            </Show>
+            {/* Unclipped, so the labels set their own corners */}
+            <Show when={!stream().untitled}>
+              <span
+                ref={titleEl}
+                class={cn(
+                  overlayLabel,
+                  'relative max-w-1/2 self-start rounded-tl-[calc(var(--yogs-rem)*0.5)] rounded-br-[calc(var(--yogs-rem)*0.375)] p-[0.4em]',
+                  // Banner (fitTitle): full width, square bottom edge
+                  'data-wide:w-full data-wide:max-w-full data-wide:rounded-tr-[calc(var(--yogs-rem)*0.5)] data-wide:rounded-br-none',
+                  'text-[length:calc(var(--yogs-rem)*0.6875)] leading-tight font-bold text-balance uppercase',
+                )}
+              >
+                {stream().title}
+              </span>
+            </Show>
+            <HeadlinerChannelLine
+              ref={(el) => (channelEl = el)}
+              stream={stream()}
+              nowrap
+              class={cn(
+                overlayLabel,
+                'relative mt-auto self-end rounded-tl-[calc(var(--yogs-rem)*0.375)] text-[length:calc(var(--yogs-rem)*0.625)] leading-tight font-semibold uppercase',
+              )}
+            />
+          </span>
+          {/* One size for both, shrinking on narrow tiles (cqi) */}
+          <span class="flex shrink-0 items-center justify-between gap-[0.25em] text-[length:min(calc(var(--yogs-rem)*0.625),8cqi)]">
+            <CountdownChip
+              color={stream().color}
+              class="px-[0.5em] py-[calc(var(--yogs-rem)*0.125)]"
+            >
               {time()}
             </CountdownChip>
             <Show when={isLive()}>
               <LiveBadge class={cn('shrink-0', wentLive() && livePop)} />
             </Show>
-          </span>
-          <span class="my-auto flex flex-col items-center gap-0.5 py-1 text-center">
-            <span class="line-clamp-3 text-[length:calc(var(--yogs-rem)*0.875)] leading-tight font-bold break-words uppercase">
-              {stream().title}
-            </span>
-            {/* The channel, as the graphic's labels (the subtitle is in the dialog) */}
-            <HeadlinerChannelLine
-              stream={stream()}
-              class="max-w-full text-[length:calc(var(--yogs-rem)*0.625)] leading-tight font-semibold uppercase opacity-90"
-            />
-          </span>
-          <span class="flex items-end justify-between gap-1">
-            <Show when={stream().creators?.length} fallback={<span />}>
-              <CreatorStack creators={stream().creators!} max={4} class="yogs-avatars" />
-            </Show>
-            <Show when={showCountdown()}>
+            <Show when={!isLive() && showCountdown()}>
               <CountdownChip
                 color={stream().color}
-                class="py-[calc(var(--yogs-rem)*0.125)] text-[length:calc(var(--yogs-rem)*0.625)]"
+                class="px-[0.5em] py-[calc(var(--yogs-rem)*0.125)]"
               >
-                {countdown()}
+                {tileCountdown()}
               </CountdownChip>
             </Show>
           </span>

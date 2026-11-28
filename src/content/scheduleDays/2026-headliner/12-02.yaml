@@ -11,7 +11,6 @@ streams:
           - '#D5DC3F'
         orientation: TD
       tileSize: 3
-    title: 'DazUnlocked'
   - creators: [s0ph]
     owner: s0ph
     start: '2026-12-02T19:00:00Z'
@@ -23,7 +22,6 @@ streams:
           - '#D5DC3F'
         orientation: TD
       tileSize: 3
-    title: 's0ph'
   - creators: [jojosolos]
     owner: jojosolos
     start: '2026-12-02T19:00:00Z'
@@ -50,4 +48,3 @@ streams:
           - '#795ADB'
         orientation: TD
       tileSize: 3
-    title: 'brookesharks'
