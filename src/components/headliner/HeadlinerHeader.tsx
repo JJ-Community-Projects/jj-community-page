@@ -21,10 +21,19 @@ const iconControl = 'size-auto h-full aspect-square rounded-tile font-sans'
 
 /** The Yogs header row without Yogs time and filter: settings, title, Export, week, full screen. */
 export const HeadlinerHeader: Component = () => {
-  const { schedule, weekIndex, numberOfWeeks, nextWeek, prevWeek } =
-    useYogsSchedule()
+  const {
+    schedule,
+    weekIndex,
+    numberOfWeeks,
+    nextWeek,
+    prevWeek,
+    toDateTime,
+    mounted,
+  } = useYogsSchedule()
   const calendarModal = createModalSignal()
   const week = () => weekIndex() + 1
+  // The viewer's zone once mounted (London before), so it stays hidden until then
+  const zone = () => toDateTime(schedule.start).offsetNameShort ?? ''
   return (
     <div class="yogs-header data-height grid w-full grid-cols-7">
       <div class="col-span-4 flex h-full">
@@ -35,11 +44,26 @@ export const HeadlinerHeader: Component = () => {
           <div
             class={cn(
               tileSurface,
-              'font-babas flex size-full items-center px-[calc(var(--yogs-rem)*0.75)]',
+              'font-babas flex size-full items-center justify-between gap-[calc(var(--yogs-rem)*0.75)] px-[calc(var(--yogs-rem)*0.75)]',
             )}
           >
             <p class="min-w-0 truncate text-(length:--yogs-header-text) leading-none">
               {schedule.title} | Week {week()}
+            </p>
+            {/* As the Yogs header's "Yogs time" */}
+            <p
+              class={cn(
+                'flex shrink-0 flex-col items-end leading-none',
+                !mounted() && 'invisible',
+              )}
+              title="Times are shown in this timezone"
+            >
+              <span class="text-fg-muted text-(length:--yogs-header-label-text)">
+                Timezone
+              </span>
+              <span class="text-(length:--yogs-header-time-text)">
+                {zone()}
+              </span>
             </p>
           </div>
         </div>
