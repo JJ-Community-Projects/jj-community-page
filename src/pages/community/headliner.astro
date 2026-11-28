@@ -41,9 +41,10 @@ const jsonLd = [
 
 <PageShell width="full" title={title} description={description} canonical={canonical} jsonLd={jsonLd}>
   <div class="flex w-full flex-col items-center gap-4">
+    {/* As on /yogs: the grid's own bar names the event; the h1 stays for screen readers and search engines */}
     <PageHeader
       title={title}
-      subtitle={`The headliner streams of the Jingle Jam ${year} in your timezone.`}
+      hideTitle
       back={{ href: '/community', label: 'Community' }}
     />
     <div id="schedule" class="min-h-32 w-full scroll-mt-3">
