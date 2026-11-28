@@ -33,7 +33,7 @@ export const YogsSeasonSchedule: Component<YogsSeasonScheduleProps> = (
 
 /**
  * The season layout: grid / timeline, a panel with "Updated" + disclaimer + Yogscast
- * links + community note, headliner ticker, Yogs & Friends. Shared by /yogs and by the PWA / embed
+ * links + community note, Yogs & Friends, headliner ticker. Shared by /yogs and by the PWA / embed
  * loader, which fetches the schedule first.
  */
 export const YogsSeasonBody: Component<{ schedule: YogsSchedule }> = (props) => {
@@ -53,8 +53,8 @@ export const YogsSeasonBody: Component<{ schedule: YogsSchedule }> = (props) => 
               <UpdatedAt />
             </YogsScheduleNotice>
           </Tile>
-          <Ticker />
           <YogsAndFriends creators={schedule.creators} />
+          <Ticker />
         </div>
       </CreatorFilterProvider>
     </YogsScheduleProvider>
