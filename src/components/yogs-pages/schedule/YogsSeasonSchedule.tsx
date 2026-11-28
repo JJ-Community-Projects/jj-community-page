@@ -1,5 +1,4 @@
 import { type Component, Show } from 'solid-js'
-import { Countdown } from '../../ui/Countdown'
 import { Tile } from '../../ui/Tile'
 import { cn } from '../../ui/cn'
 import { QueryClientProvider } from '@tanstack/solid-query'
@@ -19,12 +18,6 @@ import {
   expandYogsSchedule,
 } from '../../../lib/utils/compactYogsSchedule.ts'
 import type { YogsSchedule } from '../../../lib/orpc/private/yogs/contract.ts'
-import {
-  useIsAfterJJEnd,
-  useIsBeforeJJ,
-  useJJStartCountdown,
-} from '../../../lib/utils/jjDates.ts'
-import { useNow } from '../../../lib/utils/useNow.ts'
 
 interface YogsSeasonScheduleProps {
   schedule: CompactYogsSchedule
@@ -39,7 +32,7 @@ export const YogsSeasonSchedule: Component<YogsSeasonScheduleProps> = (
 ) => <YogsSeasonBody schedule={expandYogsSchedule(props.schedule)} />
 
 /**
- * The season layout: countdown, grid / timeline, a panel with "Updated" + disclaimer + Yogscast
+ * The season layout: grid / timeline, a panel with "Updated" + disclaimer + Yogscast
  * links + community note, headliner ticker, Yogs & Friends. Shared by /yogs and by the PWA / embed
  * loader, which fetches the schedule first.
  */
@@ -49,7 +42,6 @@ export const YogsSeasonBody: Component<{ schedule: YogsSchedule }> = (props) => 
     <YogsScheduleProvider schedule={schedule} creators={schedule.creators}>
       <CreatorFilterProvider>
         <div class={'flex w-full flex-col items-center justify-center gap-4'}>
-          <CollectionCountdown />
           <div class="desktop-schedule season-schedule flex w-full flex-col items-center justify-center">
             <DesktopWeek />
           </div>
@@ -79,31 +71,6 @@ const DesktopWeek: Component = () => {
     >
       <YogsScheduleWeek />
     </div>
-  )
-}
-
-const CollectionCountdown: Component = () => {
-  const now = useNow()
-  const isBeforeJJ = useIsBeforeJJ()
-  const isAfterJJEnd = useIsAfterJJEnd()
-  const jjStartCountdown = useJJStartCountdown()
-
-  const showCountdown = () => {
-    const isNov = now().month === 11
-    const isDec = now().month === 12
-    return isBeforeJJ() && !isAfterJJEnd() && (isNov || isDec)
-  }
-
-  return (
-    <Show when={showCountdown()}>
-      <Tile pad="sm" class="flex justify-center">
-        <Countdown
-          size="sm"
-          label="The collection goes live in"
-          duration={jjStartCountdown()}
-        />
-      </Tile>
-    </Show>
   )
 }
 

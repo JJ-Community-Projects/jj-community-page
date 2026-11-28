@@ -1,5 +1,4 @@
 import { type Component, createMemo, createSignal, For, Show } from 'solid-js'
-import { useIsJJ } from '../../../../lib/utils/jjDates.ts'
 import { createI18n, I18nProvider } from 'solid-i18n'
 import { QueryClient } from '@tanstack/query-core'
 import { QueryClientProvider, useQuery } from '@tanstack/solid-query'
@@ -22,7 +21,6 @@ import type {
 import { DateTime } from 'luxon'
 import { useNow } from '../../../../lib/utils/useNow.ts'
 import { HeadlinerTicker } from '../../../headliner/HeadlinerTicker.tsx'
-import { JJStartCountdown } from '../../../ui/Countdown'
 import { Accordion, AccordionItem } from '../../../ui/Accordion'
 import { LiveBadge } from '../../../ui/Labels'
 import { Alert, Spinner } from '../../../ui/Status'
@@ -46,7 +44,6 @@ export const CommunitySchedulesPage: Component<{
 }
 
 const Body: Component = () => {
-  const isJJ = useIsJJ()
   const scheduleQuery = useQuery(() =>
     orpcPrivate.jj.fullSchedule.queryOptions({
       staleTime: 60_000 * 12,
@@ -56,11 +53,6 @@ const Body: Component = () => {
 
   return (
     <div class="flex w-full flex-col gap-3">
-      <Show when={!isJJ()}>
-        <Tile class="flex justify-center">
-          <JJStartCountdown size="sm" />
-        </Tile>
-      </Show>
       <div class="flex w-full items-start gap-3">
         <aside class="hidden shrink-0 lg:block" aria-label="Charities">
           <CommunityCharitiesOverview />

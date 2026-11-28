@@ -230,10 +230,16 @@ const ogImage = preRenderdImageExists
 
   {scheduleAvailable ? (
     <div class="flex w-full flex-col items-center gap-4">
-      <PageHeader
-        title={`Yogscast Jingle Jam ${year} Schedule`}
-        subtitle={`The Yogscast Jingle Jam ${year} in your timezone with links to participants, VODs and more.`}
-      />
+      {showSchedule && currentSchedule ? (
+        // The grid's own bar names the event, so the visible page title is left out; the h1 stays
+        // for screen readers and search engines
+        <h1 class="sr-only">Yogscast Jingle Jam {year} Schedule</h1>
+      ) : (
+        <PageHeader
+          title={`Yogscast Jingle Jam ${year} Schedule`}
+          subtitle={`The Yogscast Jingle Jam ${year} in your timezone with links to participants, VODs and more.`}
+        />
+      )}
 
       {showSchedule && currentSchedule ? (
         <div id="schedule" class="min-h-32 w-full scroll-mt-3">

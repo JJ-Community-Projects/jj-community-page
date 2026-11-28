@@ -11,6 +11,7 @@ import jj_image_dark_2x from '../../../images/Jingle_Jam_Logo_DARK_168.webp'
 import { SITE_URL } from '../../../lib/utils/canonical.ts'
 import { DonateIcon } from '../../common/icons/JJIcons'
 import { cn, focusRing, tileSurface } from '../../ui/cn'
+import { HeaderCountdown } from './HeaderCountdown'
 import { MobileNav } from './MobileNav'
 import { ThemeMenu } from './ThemeSwitch'
 import { currentHref, isActive, mainNav, pwaNav } from './navItems'
@@ -33,6 +34,12 @@ const now = new Date()
 const year = now.getFullYear()
 const showDonate =
   now > new Date(`${year}-12-01T17:00:00Z`) && now < new Date(`${year}-12-14T23:59:59Z`)
+
+// The countdown to the next Jingle Jam, hidden while it runs: 1 Dec 17:00 UK until 15 Dec 00:00 UK
+// (UK time is UTC in December). From 15 Dec it counts to next year's start (jjDates).
+const showCountdown = !(
+  now >= new Date(`${year}-12-01T17:00:00Z`) && now < new Date(`${year}-12-15T00:00:00Z`)
+)
 
 const items =
   nav === 'pwa'
@@ -145,7 +152,11 @@ const linkClass = (active: boolean) =>
       </li>
     </ul>
   </nav>
-  <MobileNav client:load items={items} current={current} />
+  {/* Next to the menu button on mobile; top right of the viewport from md up (MobileNav is md:hidden) */}
+  <div class="flex items-center gap-2 md:absolute md:top-3 md:right-4">
+    {showCountdown && <HeaderCountdown client:only="solid-js" />}
+    <MobileNav client:load items={items} current={current} />
+  </div>
 </header>
 {
   showBetaNotice && (

@@ -4,6 +4,8 @@ import { JJStartCountdown, JJStartTimes } from '../ui/Countdown'
 interface Props {
   /** Passed on to JJStartTimes, e.g. `max-w-lg`. */
   timesClass?: string
+  /** The big countdown above the start times: home page only, the site header has the countdown. */
+  countdown?: boolean
 }
 
 // Both islands are client:only and render nothing on the server. The boxes keep their measured
@@ -14,9 +16,13 @@ const timezone = (Astro.request as Request & { cf?: { timezone?: string } }).cf?
 const ukVisitor = timezone === 'Europe/London'
 ---
 
-<div class="flex min-h-[5.25rem] w-full justify-center sm:min-h-[5.5rem]">
-  <JJStartCountdown client:only="solid-js" />
-</div>
+{
+  Astro.props.countdown && (
+    <div class="flex min-h-[5.25rem] w-full justify-center sm:min-h-[5.5rem]">
+      <JJStartCountdown client:only="solid-js" />
+    </div>
+  )
+}
 <div
   class:list={[
     'w-full sm:min-h-[4.75rem]',

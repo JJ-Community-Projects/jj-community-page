@@ -1,7 +1,7 @@
 import { type Component, For, Show } from 'solid-js'
 import { createI18n, I18nProvider } from 'solid-i18n'
 import { useLocale } from '@kobalte/core'
-import { useIsBeforeJJ, useIsJJ } from '../../../lib/utils/jjDates.ts'
+import { useIsBeforeJJ } from '../../../lib/utils/jjDates.ts'
 import { QueryClientProvider } from '@tanstack/solid-query'
 import { QueryClient } from '@tanstack/query-core'
 import {
@@ -24,7 +24,6 @@ import { CurrencyProvider } from '../../common/CurrencyProvider.tsx'
 import { HeadlinerTicker } from '../../headliner/HeadlinerTicker.tsx'
 import { TagCatalogContext } from '../../../lib/useTagSearch.ts'
 import type { CatalogTag } from '../../../lib/tagCatalog.ts'
-import { JJStartCountdown } from '../../ui/Countdown'
 import { Segmented } from '../../ui/Form'
 import { Button } from '../../ui/Button'
 import { DateDivider } from '../../ui/Labels'
@@ -54,7 +53,6 @@ export const CommunityPage: Component<{
 }
 
 const _CommunityPage: Component = () => {
-  const isJJ = useIsJJ()
   const isBefore = useIsBeforeJJ()
   const { community } = useCommunityPage()
 
@@ -73,9 +71,6 @@ const _CommunityPage: Component = () => {
                   : 'No fundraisers found.'
               }
             />
-            <Show when={!isJJ()}>
-              <JJStartCountdown />
-            </Show>
           </Tile>
         </Show>
       </Show>
@@ -130,14 +125,8 @@ export const FundraiserToolbar: Component<{ title: string }> = (props) => {
 const Body: Component = () => {
   const { sortBy, selectedTagIds, addSelectedTag, removeSelectedTag } =
     useCommunityPage()
-  const isJJ = useIsJJ()
   return (
     <div class="flex w-full flex-col gap-3">
-      <Show when={!isJJ()}>
-        <Tile class="flex justify-center">
-          <JJStartCountdown size="sm" />
-        </Tile>
-      </Show>
       <div class="flex w-full items-start gap-3">
         <aside class="hidden shrink-0 lg:block" aria-label="Charities">
           <CommunityCharitiesOverview />

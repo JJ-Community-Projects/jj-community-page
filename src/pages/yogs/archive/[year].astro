@@ -62,7 +62,7 @@ const archiveYears = (await getCollection('schedules'))
   <div class="flex w-full flex-col items-center gap-4">
     <PageHeader
       title={`Yogscast Jingle Jam ${year} Schedule`}
-      subtitle={`Every stream of the Yogscast Jingle Jam ${year} with participants and VODs.`}
+      hideTitle
       back={{ href: '/yogs', label: 'Current schedule' }}
     />
     <YogsArchiveNav years={archiveYears} current={Number(year)} />

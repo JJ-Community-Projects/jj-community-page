@@ -2,7 +2,7 @@ import { type Component, createMemo, Match, Show, Switch } from 'solid-js'
 import { QueryClientProvider, useQuery } from '@tanstack/solid-query'
 import { orpcPrivate } from '../../../lib/orpc/client.ts'
 import { QueryClient } from '@tanstack/query-core'
-import { JJStartCountdown, JJStartTimes } from '../../ui/Countdown'
+import { JJStartTimes } from '../../ui/Countdown'
 import { Tile } from '../../ui/Tile'
 import { Alert } from '../../ui/Status'
 import { PlaceholderSchedule } from './placeholder/PlaceholderSchedule.tsx'
@@ -45,7 +45,7 @@ const ConfigLoader: Component = () => {
   )
 }
 
-/** Before the schedule is shown: countdown and start times. */
+/** Before the schedule is shown: start times (the countdown is in the site header). */
 const NotAnnounced: Component = () => (
   <Tile class="mx-auto flex w-full max-w-2xl flex-col items-center gap-3 text-center">
     <h1 class="text-xl font-bold tracking-tight sm:text-2xl">
@@ -55,7 +55,6 @@ const NotAnnounced: Component = () => (
       The Yogscast Jingle Jam in your timezone with links to participants, VODs
       and more.
     </p>
-    <JJStartCountdown />
     <JJStartTimes class="max-w-lg" />
     <p class="text-sm">
       The <span class={'font-bold'}>Yogscast Jingle Jam Schedule</span> will be

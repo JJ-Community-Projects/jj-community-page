@@ -3,7 +3,6 @@ import PageShell from '../../layouts/PageShell.astro'
 import { OverlayConfiguration } from '../../components/features/overlay/overview/OverlayConfiguration.tsx'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Tile } from '../../components/ui/Tile'
-import { JJStartCountdown } from '../../components/ui/Countdown'
 import { serverClientPublic } from '../../lib/orpc/serverClient'
 
 const { data: contentHidden } = await serverClientPublic.overlays.visibility.getHidden(
@@ -38,7 +37,6 @@ const user = Astro.locals.user
           The overlays show the Jingle Jam charities, community fundraisers, donation matches and your
           stream schedule in OBS browser sources.
         </p>
-        <JJStartCountdown client:only="solid-js" />
       </Tile>
     ) : (
       <OverlayConfiguration client:only="solid-js" user={user} level={2} />

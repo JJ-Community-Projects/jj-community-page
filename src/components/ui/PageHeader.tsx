@@ -11,6 +11,8 @@ type PageHeaderProps = {
   /** Below the subtitle, e.g. a countdown. */
   children?: JSX.Element
   align?: 'start' | 'center'
+  /** Keeps the h1 for screen readers and search engines only, when the content already names the page. */
+  hideTitle?: boolean
   class?: string
 }
 
@@ -47,7 +49,12 @@ export const PageHeader: Component<PageHeaderProps> = (props) => {
           centered() && 'items-center sm:justify-center',
         )}
       >
-        <h1 class="min-w-0 text-2xl font-bold tracking-tight text-balance sm:text-3xl">
+        <h1
+          class={cn(
+            'min-w-0 text-2xl font-bold tracking-tight text-balance sm:text-3xl',
+            props.hideTitle && 'sr-only',
+          )}
+        >
           {props.title}
         </h1>
         <Show when={actions()}>
