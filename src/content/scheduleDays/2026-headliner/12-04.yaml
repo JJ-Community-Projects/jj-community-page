@@ -1,0 +1,52 @@
+date: '2026-12-04'
+streams:
+  - creators: [ultraw]
+    owner: ultraw
+    start: '2026-12-04T15:00:00Z'
+    end: '2026-12-04T18:00:00Z'
+    style:
+      background:
+        colors:
+          - '#D5DC3F'
+          - '#D5DC3F'
+        orientation: TD
+      tileSize: 3
+    title: 'Ultraw'
+  - creators: [yogscast]
+    owner: yogscast
+    start: '2026-12-04T17:00:00Z'
+    end: '2026-12-04T20:00:00Z'
+    style:
+      background:
+        colors:
+          - '#3584BE'
+          - '#3584BE'
+        orientation: TD
+      tileSize: 3
+    title: 'QUIZ NIGHT'
+  - creators: [sneegsnag]
+    owner: sneegsnag
+    start: '2026-12-04T21:00:00Z'
+    end: '2026-12-05T00:00:00Z'
+    style:
+      background:
+        colors:
+          - '#E50E51'
+          - '#E50E51'
+        orientation: TD
+      tileSize: 3
+    title: 'JAMS 3'
+    subtitle: 'LOADS OF CREATORS!'
+    description: 'THE JINGLE JAM'
+  - creators: [smosh]
+    owner: smosh
+    start: '2026-12-04T23:00:00Z'
+    end: '2026-12-05T02:00:00Z'
+    style:
+      background:
+        colors:
+          - '#795ADB'
+          - '#795ADB'
+        orientation: TD
+      tileSize: 4
+    title: 'KARAOKE'

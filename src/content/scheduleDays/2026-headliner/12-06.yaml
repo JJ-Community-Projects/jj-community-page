@@ -1,0 +1,52 @@
+date: '2026-12-06'
+streams:
+  - creators: [yogscast]
+    owner: yogscast
+    start: '2026-12-06T17:00:00Z'
+    end: '2026-12-06T20:00:00Z'
+    style:
+      background:
+        colors:
+          - '#3584BE'
+          - '#3584BE'
+        orientation: TD
+      tileSize: 4
+    title: 'POKER'
+  - creators: [high_rollers]
+    owner: high_rollers
+    start: '2026-12-06T17:00:00Z'
+    end: '2026-12-06T20:00:00Z'
+    style:
+      background:
+        colors:
+          - '#28D1AC'
+          - '#28D1AC'
+        orientation: TD
+      tileSize: 3
+    title: 'High Rollers'
+  - creators: [alionaand]
+    owner: alionaand
+    start: '2026-12-06T18:00:00Z'
+    end: '2026-12-06T21:00:00Z'
+    style:
+      background:
+        colors:
+          - '#D5DC3F'
+          - '#D5DC3F'
+        orientation: TD
+      tileSize: 3
+    title: 'AlionaAnd'
+  - creators: [maxggs]
+    owner: maxggs
+    start: '2026-12-06T19:00:00Z'
+    end: '2026-12-06T22:00:00Z'
+    style:
+      background:
+        colors:
+          - '#E50E51'
+          - '#E50E51'
+        orientation: TD
+      tileSize: 3
+    title: 'BLOCK WARS'
+    subtitle: 'JOINING EVERY SMP'
+    description: 'LOADS OF CREATORS!'

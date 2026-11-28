@@ -1,0 +1,39 @@
+date: '2026-12-05'
+streams:
+  - creators: [gametheory]
+    owner: gametheory
+    start: '2026-12-05T14:00:00Z'
+    end: '2026-12-05T17:00:00Z'
+    style:
+      background:
+        colors:
+          - '#28D1AC'
+          - '#28D1AC'
+        orientation: TD
+      tileSize: 3
+    title: 'The Game Theorists'
+  - creators: [rtgame]
+    owner: rtgame
+    start: '2026-12-05T14:00:00Z'
+    end: '2026-12-05T17:00:00Z'
+    style:
+      background:
+        colors:
+          - '#E50E51'
+          - '#E50E51'
+        orientation: TD
+      tileSize: 3
+    title: 'HOUSE FLIPPER TOURNAMENT'
+  - creators: [tubbo]
+    owner: tubbo
+    start: '2026-12-05T18:00:00Z'
+    end: '2026-12-05T21:00:00Z'
+    style:
+      background:
+        colors:
+          - '#ED7F49'
+          - '#ED7F49'
+        orientation: TD
+      tileSize: 7
+    title: 'MCSR BOXING'
+    subtitle: 'LOADS OF CREATORS!'

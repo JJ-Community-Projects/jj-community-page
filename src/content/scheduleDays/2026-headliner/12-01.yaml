@@ -1,0 +1,50 @@
+date: '2026-12-01'
+streams:
+  - creators: [norollsbarred]
+    owner: norollsbarred
+    start: '2026-12-01T17:00:00Z'
+    end: '2026-12-01T20:00:00Z'
+    style:
+      background:
+        colors:
+          - '#E50E51'
+          - '#E50E51'
+        orientation: TD
+      tileSize: 3
+    title: 'No Rolls Barred'
+  - creators: [yogscast]
+    owner: yogscast
+    start: '2026-12-01T17:00:00Z'
+    end: '2026-12-01T20:00:00Z'
+    style:
+      background:
+        colors:
+          - '#3584BE'
+          - '#3584BE'
+        orientation: TD
+      tileSize: 4
+    title: 'JINGLE CATS'
+  - creators: [knightenator]
+    owner: knightenator
+    start: '2026-12-01T19:00:00Z'
+    end: '2026-12-01T22:00:00Z'
+    style:
+      background:
+        colors:
+          - '#28D1AC'
+          - '#28D1AC'
+        orientation: TD
+      tileSize: 3
+    title: 'knightenator'
+  - creators: [mcroft07]
+    owner: mcroft07
+    start: '2026-12-01T19:00:00Z'
+    end: '2026-12-01T22:00:00Z'
+    style:
+      background:
+        colors:
+          - '#795ADB'
+          - '#795ADB'
+        orientation: TD
+      tileSize: 3
+    title: 'MCroft07'

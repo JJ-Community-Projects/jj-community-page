@@ -1,0 +1,50 @@
+date: '2026-12-07'
+streams:
+  - creators: [lucyflight]
+    owner: lucyflight
+    start: '2026-12-07T12:00:00Z'
+    end: '2026-12-07T15:00:00Z'
+    style:
+      background:
+        colors:
+          - '#795ADB'
+          - '#795ADB'
+        orientation: TD
+      tileSize: 3
+    title: 'MINECRAFT WORLD RECORD ATTEMPT'
+  - creators: [vickyroman_idol]
+    owner: vickyroman_idol
+    start: '2026-12-07T13:00:00Z'
+    end: '2026-12-07T16:00:00Z'
+    style:
+      background:
+        colors:
+          - '#28D1AC'
+          - '#28D1AC'
+        orientation: TD
+      tileSize: 3
+    title: 'Victoria Roman'
+  - creators: [jackmanifoldtv]
+    owner: jackmanifoldtv
+    start: '2026-12-07T18:00:00Z'
+    end: '2026-12-07T21:00:00Z'
+    style:
+      background:
+        colors:
+          - '#28D1AC'
+          - '#28D1AC'
+        orientation: TD
+      tileSize: 4
+    title: 'JACK & HARRY 24 HOURS'
+  - creators: [zealand]
+    owner: zealand
+    start: '2026-12-07T18:00:00Z'
+    end: '2026-12-07T21:00:00Z'
+    style:
+      background:
+        colors:
+          - '#ED7F49'
+          - '#ED7F49'
+        orientation: TD
+      tileSize: 3
+    title: 'Zealand'

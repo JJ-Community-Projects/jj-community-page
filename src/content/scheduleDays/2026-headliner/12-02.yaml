@@ -1,0 +1,53 @@
+date: '2026-12-02'
+streams:
+  - creators: [dazunlocked]
+    owner: dazunlocked
+    start: '2026-12-02T09:00:00Z'
+    end: '2026-12-02T12:00:00Z'
+    style:
+      background:
+        colors:
+          - '#D5DC3F'
+          - '#D5DC3F'
+        orientation: TD
+      tileSize: 3
+    title: 'DazUnlocked'
+  - creators: [s0ph]
+    owner: s0ph
+    start: '2026-12-02T19:00:00Z'
+    end: '2026-12-02T22:00:00Z'
+    style:
+      background:
+        colors:
+          - '#D5DC3F'
+          - '#D5DC3F'
+        orientation: TD
+      tileSize: 3
+    title: 's0ph'
+  - creators: [jojosolos]
+    owner: jojosolos
+    start: '2026-12-02T19:00:00Z'
+    end: '2026-12-02T22:00:00Z'
+    style:
+      background:
+        colors:
+          - '#E50E51'
+          - '#E50E51'
+        orientation: TD
+      tileSize: 4
+    title: 'NAKED & AFRAID'
+    subtitle: 'JINGLE JAM 2026'
+    description: 'JOINING EVERY SMP · LOADS OF CREATORS!'
+  - creators: [brookesharks]
+    owner: brookesharks
+    start: '2026-12-02T20:00:00Z'
+    end: '2026-12-02T20:59:00Z'
+    timeTBD: true
+    style:
+      background:
+        colors:
+          - '#795ADB'
+          - '#795ADB'
+        orientation: TD
+      tileSize: 3
+    title: 'brookesharks'
