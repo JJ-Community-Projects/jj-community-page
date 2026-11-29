@@ -1,5 +1,6 @@
 ---
 import YogsBanner from '../../components/yogs-pages/common/YogsBanner.astro'
+import ScheduleLinks from '../../components/shared/ScheduleLinks.astro'
 export const prerender = false
 import PageShell from '../../layouts/PageShell.astro'
 import {
@@ -227,6 +228,7 @@ const ogImage = preRenderdImageExists
   preloadDisplayFont
 >
   <YogsBanner/>
+  <ScheduleLinks current="yogs" class="mb-4" />
 
   {scheduleAvailable ? (
     <div class="flex w-full flex-col items-center gap-4">

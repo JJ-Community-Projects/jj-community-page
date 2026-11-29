@@ -3,8 +3,10 @@ export const prerender = false
 import { CommunitySchedulesPage } from '../../components/features/schedules/community/CommunitySchedules.tsx'
 import { getEntry } from 'astro:content'
 import PageShell from '../../layouts/PageShell.astro'
+import ScheduleLinks from '../../components/shared/ScheduleLinks.astro'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Tile } from '../../components/ui/Tile'
+import { Button } from '../../components/ui/Button'
 import JJStartInfo from '../../components/common/JJStartInfo.astro'
 import { serverClientPublic } from '../../lib/orpc/serverClient'
 import { getConfigYear } from '../../lib/utils/configYear'
@@ -38,6 +40,11 @@ const charityData =
   canonical="https://jinglejam.ostof.dev/community/schedule"
 >
   <div class="flex flex-col gap-3">
+  <ScheduleLinks current="community">
+    <Button href="/community/schedule-experimental" variant="canvas" size="sm">
+      Experimental schedule
+    </Button>
+  </ScheduleLinks>
   <PageHeader
     title={`Jingle Jam ${year} Community Schedule`}
     subtitle={HIDE_CONTENT ? 'The schedule will be available when the Jingle Jam starts!' : undefined}

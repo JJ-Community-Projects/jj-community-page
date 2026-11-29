@@ -1,8 +1,10 @@
 ---
-// Experimental community schedule layout (week grid + day grid). Not linked, not in the sitemap,
-// noindex. Loads the real schedule; on localhost it uses public/test-community-schedule.json.
+// Experimental community schedule layout (week grid + day grid). Linked from /community/schedule
+// only; not in the sitemap, noindex. Loads the real schedule; on localhost it uses
+// public/test-community-schedule.json.
 export const prerender = true
 import PageShell from '../../layouts/PageShell.astro'
+import ScheduleLinks from '../../components/shared/ScheduleLinks.astro'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { CommunityScheduleExperimental } from '../../components/community-schedule/CommunityScheduleExperimental.tsx'
 ---
@@ -15,10 +17,10 @@ import { CommunityScheduleExperimental } from '../../components/community-schedu
   description="Experimental layout of the Jingle Jam community schedule."
 >
   <div class="flex w-full flex-col gap-3">
+    <ScheduleLinks current="community" />
     <PageHeader
       title="Community Schedule"
       subtitle="Experimental layout"
-      back={{ href: '/community/schedule', label: 'Schedule' }}
     />
     <CommunityScheduleExperimental client:only="solid-js" />
   </div>

@@ -1,0 +1,31 @@
+---
+import { Button } from '../ui/Button'
+
+type Schedule = 'yogs' | 'headliner' | 'community'
+
+interface Props {
+  /** The schedule this page shows; the buttons link to the other two. */
+  current: Schedule
+  class?: string
+}
+
+const schedules: { id: Schedule; href: string; label: string }[] = [
+  { id: 'yogs', href: '/yogs', label: 'Yogscast schedule' },
+  { id: 'headliner', href: '/community/headliner', label: 'Headliner schedule' },
+  { id: 'community', href: '/community/schedule', label: 'Community schedule' },
+]
+
+const { current, class: className } = Astro.props
+---
+
+<nav aria-label="Other schedules" class:list={['flex w-full flex-wrap justify-center gap-2', className]}>
+  {schedules
+    .filter((schedule) => schedule.id !== current)
+    .map((schedule) => (
+      <Button href={schedule.href} variant="canvas" size="sm">
+        {schedule.label}
+      </Button>
+    ))}
+  {/* Extra buttons after the two, e.g. the experimental layout on /community/schedule */}
+  <slot />
+</nav>
