@@ -34,8 +34,8 @@
 .yogs-grid,
 .yogs-frame {
   --yogs-pad: 0.5rem;
-  /* No taller than the viewport, so the snapped panel shows the whole week. --page-w, not 100vw, so
-     the grid doesn't change size behind dialogs (global.css) */
+  /* No taller than the viewport, so the snapped panel (gridSnap.ts) shows the whole week. --page-w,
+     not 100vw, so the grid doesn't change size behind dialogs (global.css) */
   --yogs-unit: min(
     (
         min(100cqi, var(--page-w) * 0.8, max(1600px, var(--page-w) * 0.6)) -
@@ -261,19 +261,6 @@ html[data-yogs-avatars='off'] .yogs-grid .yogs-avatars {
 
 .yogs-tile-cell {
   padding: calc(var(--yogs-tile-gap) / 2);
-}
-
-/* Desktop: scrolling near the grid snaps it to the top, so the whole week is in view */
-@media (min-width: 901px) {
-  html:has(.desktop-schedule .yogs-grid) {
-    scroll-snap-type: y proximity;
-  }
-
-  .desktop-schedule .yogs-grid {
-    scroll-snap-align: start;
-    /* None: the cells' padding keeps the cards off the edge */
-    scroll-margin-top: 0;
-  }
 }
 
 .timezone {

@@ -9,6 +9,7 @@ import {
 } from '../../../lib/utils/compactYogsSchedule.ts'
 import { YogsAndFriends } from '../creators/YogsAndFriends.tsx'
 import { YogsScheduleNotice } from '../common/YogsScheduleNotice.tsx'
+import { useGridSnap } from './gridSnap.ts'
 
 interface YogsResponsiveScheduleProps {
   schedule: CompactYogsSchedule
@@ -26,6 +27,7 @@ export const YogsResponsiveSchedule: Component<YogsResponsiveScheduleProps> = (
   props,
 ) => {
   const schedule = expandYogsSchedule(props.schedule)
+  useGridSnap()
   return (
     <YogsScheduleProvider schedule={schedule} creators={schedule.creators}>
       <CreatorFilterProvider>
