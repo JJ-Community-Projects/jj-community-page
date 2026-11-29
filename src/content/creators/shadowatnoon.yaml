@@ -13,7 +13,7 @@ links:
     url: https://www.twitch.tv/shadowatnoon
   - name: BlueSky
     type: bsky
-    url: https://bsky.app/profile/shadowatnoon.bsky.social
+    url: https://bsky.app/profile/shadowatnoon.onlyhippos.com
 style:
   primaryColor: '#FF90C0'
   accentColor: '#49D9B5'
