@@ -102,7 +102,7 @@ const joinNamesGrammatically = (names: string[], max = names.length) => {
 
 // Base values
 const baseTitle = `Yogscast Jingle Jam ${year} Schedule`
-const baseDescription = `Yogscast Jingle Jam ${year} schedule in your timezone: every stream with participants, VODs and more - maintained by the community.`
+const baseDescription = `The Yogscast Jingle Jam ${year} schedule, converted to your timezone. See who's in each stream, filter by creator, and catch up on VODs afterwards.`
 
 // Build dynamic title/description when filtered
 let title = baseTitle
@@ -112,15 +112,15 @@ if (filteredCreators && filteredCreators.length > 0) {
   const names = filteredCreators.map((c) => c.name)
   if (names.length === 1) {
     title = `Yogscast Jingle Jam ${year} Schedule - ${names[0]}`
-    description = `Schedule for ${names[0]} - Yogscast Jingle Jam ${year} schedule with streams, participants, and VODs - maintained by the community.`
+    description = `Every Yogscast Jingle Jam ${year} stream with ${names[0]}, with start times in your timezone and VODs once they're up.`
   } else if (names.length <= 4) {
     const list = joinNamesGrammatically(names)
     title = `Yogscast Jingle Jam ${year} Schedule - ${list}`
-    description = `Schedule with ${list} - Yogscast Jingle Jam ${year} schedule with streams, participants, and VODs - maintained by the community.`
+    description = `Every Yogscast Jingle Jam ${year} stream with ${list}, with start times in your timezone and VODs once they're up.`
   } else {
     const list = joinNamesGrammatically(names, 4)
     title = `Yogscast Jingle Jam ${year} Schedule - ${list}`
-    description = `Schedule with ${list} - Yogscast Jingle Jam ${year} schedule with streams, participants, and VODs - maintained by the community.`
+    description = `Every Yogscast Jingle Jam ${year} stream with ${list}, with start times in your timezone and VODs once they're up.`
   }
 }
 
@@ -128,8 +128,8 @@ if (filteredCreators && filteredCreators.length > 0) {
 if (!scheduleAvailable) {
   title = `Yogscast Jingle Jam ${upcomingYear} Schedule`
   description = lastYear
-    ? `Yogscast Jingle Jam ${upcomingYear} schedule: countdown to the start and the ${lastYear} schedule until the new one is announced - maintained by the community.`
-    : `Yogscast Jingle Jam ${upcomingYear} schedule: countdown to the start until the new schedule is announced - maintained by the community.`
+    ? `The Yogscast Jingle Jam ${upcomingYear} schedule isn't out yet. Count down to the start, and browse the ${lastYear} streams until it's announced.`
+    : `The Yogscast Jingle Jam ${upcomingYear} schedule isn't out yet. Count down to the start here until it's announced.`
   if (filteredCreators && filteredCreators.length > 0) {
     const names = filteredCreators.map((c) => c.name)
     title = `Yogscast Jingle Jam ${upcomingYear} Schedule - ${joinNamesGrammatically(names, 4)}`

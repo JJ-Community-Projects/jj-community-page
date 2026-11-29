@@ -84,8 +84,8 @@ const pageTitle = !name
 const pageDescription = !name
   ? undefined
   : scheduleYear
-    ? `${name} on the Jingle Jam Community site: Jingle Jam ${scheduleYear} stream schedule, upcoming streams, Tiltify fundraiser and social links.`
-    : `${name} on the Jingle Jam Community site: Tiltify fundraiser, social links, friends and teams for the Jingle Jam.`
+    ? `When ${name} is streaming for Jingle Jam ${scheduleYear}, what's coming up next, and where to donate to their fundraiser.`
+    : `${name}'s Jingle Jam fundraiser, teams and links to their channels.`
 
 // Avatar border in the server-rendered header: only a hex colour goes into the style attribute
 const userAccentColor = user?.style.accentColor ?? ''

@@ -50,7 +50,7 @@ const pageTitle = ownerName
   : schedule ? pageTitleBase : 'Jingle Jam Schedule'
 const streamCount = schedule?.streams.length ?? 0
 const pageDescription = schedule
-  ? `${ownerName ? `${ownerName}'s ` : ''}Jingle Jam ${schedule.data.year} stream schedule "${pageTitleBase}": ${streamCount} ${streamCount === 1 ? 'stream' : 'streams'} with times in your timezone and the next streams coming up.`
+  ? `${ownerName ? `${ownerName}'s ` : ''}Jingle Jam ${schedule.data.year} schedule "${pageTitleBase}": ${streamCount} ${streamCount === 1 ? 'stream' : 'streams'} in your timezone, starting with the next one.`
   : undefined
 ---
 

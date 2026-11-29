@@ -44,7 +44,7 @@ const pageTitle = team ? `${team.name} - Jingle Jam Team` : 'Jingle Jam Team';
 const teamDescription = team?.description?.replace(/\s+/g, ' ').trim() || undefined;
 const pageDescription = teamDescription
   ? teamDescription.length > 155 ? `${teamDescription.slice(0, 154).trimEnd()}…` : teamDescription
-  : team ? `${team.name} is a Jingle Jam community team: see its members and their upcoming streams.` : undefined;
+  : team ? `${team.name} is fundraising together for Jingle Jam. See who's in the team and when they stream next.` : undefined;
 
 ---
 

@@ -22,11 +22,11 @@ const filterCreators = () => {
 
 const filteredCreators = filterCreators();
 
-let description = `Yogscast Jingle Jam ${year} Interactive Schedule with additional information made by the Community.`
+let description = `The Yogscast Jingle Jam ${year} schedule, converted to your timezone. See who's in each stream, filter by creator, and catch up on VODs afterwards.`
 
 if (filteredCreators) {
   if (filteredCreators.length === 1) {
-    description = `The Yogscast Jingle Jam ${year} Schedule for ${filteredCreators[0].name}`
+    description = `Every Yogscast Jingle Jam ${year} stream with ${filteredCreators[0].name}, with start times in your timezone and VODs once they're up.`
   } else if (filteredCreators.length <= 3) {
     let nameStr = ''
     const filteredCreatorsLastIndex = filteredCreators.length - 1
@@ -38,7 +38,7 @@ if (filteredCreators) {
         nameStr += ' and '
       }
     }
-    description = `The Yogscast Jingle Jam ${year} Schedule for ${nameStr}`
+    description = `Every Yogscast Jingle Jam ${year} stream with ${nameStr}, with start times in your timezone and VODs once they're up.`
   } else {
     let nameStr = ''
     for (let i = 0; i < 3; i++) {
@@ -49,7 +49,7 @@ if (filteredCreators) {
         nameStr += ' and more'
       }
     }
-    description = `The Yogscast Jingle Jam ${year} Schedule for ${nameStr}`
+    description = `Every Yogscast Jingle Jam ${year} stream with ${nameStr}, with start times in your timezone and VODs once they're up.`
   }
 }
 ---
