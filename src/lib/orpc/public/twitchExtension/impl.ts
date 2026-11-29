@@ -66,6 +66,7 @@ import {
 } from './demo.ts'
 import { putCache } from '../../../services/kvCache.ts'
 import { getScheduleFromContentForCreator } from '../../../../content/getYogsScheduleFromContent.ts'
+import { extensionCreatorAvatar, extensionCreatorAvatarById } from './extensionAvatar.ts'
 import type {
   ContentCreator,
   ContentTwitchUser,
@@ -667,11 +668,7 @@ async function scheduleForExtension(
             const cEntry = await getEntry(cRef)
             if (!cEntry) continue
             const cd = cEntry.data
-            const imageUrl: string | undefined = twitchThumbnail(
-              cd?.profileImage?.medium ||
-                cd?.profileImage?.large ||
-                cd?.profileImage?.small,
-            )
+            const imageUrl = await extensionCreatorAvatar(cd)
             const links = cd.links?.filter((c) => c.type === 'twitch').at(0)
             const url: string = links?.url ?? ''
             const color: string = cd?.style?.primaryColor || '#000000'
@@ -992,7 +989,8 @@ async function getYogsStream(channelId: string): Promise<{
       '2025',
       creator.id,
     )
-    const streams = yogsSchedule.streams.map((s) => {
+    const streams = []
+    for (const s of yogsSchedule.streams) {
       const lst = []
       if (s.subtitle) {
         lst.push(s.subtitle)
@@ -1001,20 +999,26 @@ async function getYogsStream(channelId: string): Promise<{
         lst.push(s.description)
       }
       const desc = lst.join(' - ')
-      return {
+      const creators = s.creators
+        ? await Promise.all(
+            s.creators.map(async (c) => ({
+              ...c,
+              imageUrl: await extensionCreatorAvatarById(c.id, c.imageUrl),
+            })),
+          )
+        : undefined
+      streams.push({
         title: s.title,
         subtitle: 'Watch on the Yogscast channel',
         description: desc,
         markdownDescription: s.markdownDescription,
         start: s.start,
         end: s.end,
-        creators: s.creators
-          ?.map((c) => ({ ...c, imageUrl: twitchThumbnail(c.imageUrl) }))
-          .toSorted((a, b) => a.name.localeCompare(b.name)),
+        creators: creators?.toSorted((a, b) => a.name.localeCompare(b.name)),
         vods: s.vods,
         color: s.color,
-      }
-    })
+      })
+    }
     return {
       streams,
       twitchUser: twitchUser.data,
