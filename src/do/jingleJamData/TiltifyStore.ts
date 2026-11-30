@@ -28,6 +28,14 @@ const MAX_KEYS_PER_DELETE = 128
 const INSERTED_KEY = 'd1:jj:inserted'
 type InsertedRows = { year: number; causes: string[]; campaigns: string[] }
 
+// Event year of the stored campaigns (F-98).
+const CAMPAIGNS_YEAR_KEY = 'campaigns:year'
+const CAMPAIGN_KEY_PREFIXES = [
+  'campaign:api:',
+  'campaign-goal:api:',
+  'campaign-previous-goal:api:',
+]
+
 // A JJ API cause plus the event year it was stored for (absent on causes stored before the stamp).
 export type StoredCause = JJCause & { year?: number }
 
@@ -37,7 +45,7 @@ export type StoredCause = JJCause & { year?: number }
 //
 // Owns storage keys: `campaign:api:*`, `campaign-goal:api:*`,
 // `campaign-previous-goal:api:*`, `cause:raw:*`, `socials:tiltify`,
-// `strarr:tiltify:socials:twitch`, `d1:jj:inserted`, and event metadata (`date`, `event:year`,
+// `strarr:tiltify:socials:twitch`, `d1:jj:inserted`, `campaigns:year`, and event metadata (`date`, `event:year`,
 // `raised`, `collections`, `donations`).
 export class TiltifyStore {
   constructor(
@@ -164,6 +172,7 @@ export class TiltifyStore {
       await this.updateGoalsAfterSetCampaigns(all)
       // Only after a complete fetch: a partial one (catch below) doesn't say which campaigns are gone.
       await this.deleteUnlistedCampaigns(all)
+      await this.updateCampaignsYear(all.length === 0)
     } catch (e) {
       console.error('refreshAllCampaigns failed', e)
       // Best-effort: still persist whatever we have
@@ -174,6 +183,37 @@ export class TiltifyStore {
         } catch (e2) {
           console.error('refreshAllCampaigns setCampaigns partial failed', e2)
         }
+      }
+    }
+  }
+
+  // An empty list under a new event year means "no campaigns yet": drop last year's (F-98).
+  // Without a marker, only before the event (raised 0), so a mid-event glitch keeps the goals.
+  private async updateCampaignsYear(listIsEmpty: boolean) {
+    const year = await this.getEventYear()
+    if (year === undefined) return
+    const storedYear = await this.storage.get<number>(CAMPAIGNS_YEAR_KEY)
+    if (storedYear === year) return
+
+    if (listIsEmpty) {
+      const yearChanged =
+        storedYear !== undefined || (await this.getRaised()) === 0
+      if (!yearChanged) return
+      await this.deleteAllCampaigns()
+      const inserted = await this.storage.get<InsertedRows>(INSERTED_KEY)
+      if (inserted?.year === year && inserted.campaigns.length > 0) {
+        await this.storage.put(INSERTED_KEY, { ...inserted, campaigns: [] })
+      }
+    }
+    await this.storage.put(CAMPAIGNS_YEAR_KEY, year)
+  }
+
+  // By prefix: goal keys can outlive their campaign.
+  private async deleteAllCampaigns() {
+    for (const prefix of CAMPAIGN_KEY_PREFIXES) {
+      const keys = Array.from((await this.storage.list({ prefix })).keys())
+      for (const batch of chunk(keys, MAX_KEYS_PER_DELETE)) {
+        await this.storage.delete(batch)
       }
     }
   }
