@@ -65,6 +65,7 @@ import {
   demoUserSchedule,
 } from './demo.ts'
 import { putCache } from '../../../services/kvCache.ts'
+import { inlineCauseLogo, inlineCauseLogos } from '../../../services/causeLogos.ts'
 import { getScheduleFromContentForCreator } from '../../../../content/getYogsScheduleFromContent.ts'
 import { extensionCreatorAvatar, extensionCreatorAvatarById } from './extensionAvatar.ts'
 import type {
@@ -500,8 +501,12 @@ const causes = os.causesContract
 
     const campaign = await stub.getCampaignDisplay(input.channelId)
 
-    // Prefer precomputed causes display from DO
-    const causesDisplay = await stub.getCausesDisplay()
+    // Prefer precomputed causes display from DO. Logos go out inline (see causeLogos.ts).
+    const display = await stub.getCausesDisplay()
+    const causesDisplay = display && {
+      ...display,
+      causes: await inlineCauseLogos(context.env.KV, display.causes),
+    }
     if (causesDisplay) {
       if (!campaign) {
         return causesDisplay
@@ -527,7 +532,8 @@ const causes = os.causesContract
     }
 
     // Fallback: compute from raw data if precomputed display is unavailable
-    const causes = await stub.getCausesTV()
+    const rawCauses = await stub.getCausesTV()
+    const causes = rawCauses && (await inlineCauseLogos(context.env.KV, rawCauses))
     const usdRate = await stub.getDollarConversionRate()
     const eurRate = await stub.getGbpToEurRate()
     if (!causes) {
@@ -874,9 +880,10 @@ const userData = os.userDataContract
     const userData = cachedUserData && withTwitchThumbnail(cachedUserData)
     if (userData) {
       if (userData.tiltifyCauseId) {
-        const cachedCause = await loadCause(
+        // Logos go out inline (see causeLogos.ts); a cause stored before that is inlined on read.
+        const cachedCause = await inlineCauseLogo(
           context.env.KV,
-          userData.tiltifyCauseId,
+          await loadCause(context.env.KV, userData.tiltifyCauseId),
         )
         if (cachedCause) {
           return {
@@ -884,7 +891,10 @@ const userData = os.userDataContract
             cause: cachedCause,
           }
         }
-        const cause = await stub.getTVCause(userData.tiltifySlug)
+        const cause = await inlineCauseLogo(
+          context.env.KV,
+          await stub.getTVCause(userData.tiltifySlug),
+        )
         if (cause) {
           await storeCause(context.env.KV, cause)
         }
@@ -933,14 +943,17 @@ const userData = os.userDataContract
 
     const causeId = campaign.tiltifyCauseId
     if (causeId) {
-      const cachedCause = await loadCause(context.env.KV, causeId)
+      const cachedCause = await inlineCauseLogo(
+        context.env.KV,
+        await loadCause(context.env.KV, causeId),
+      )
       if (cachedCause) {
         return {
           campaign,
           cause: cachedCause,
         }
       }
-      const cause = await stub.getTVCause(causeId)
+      const cause = await inlineCauseLogo(context.env.KV, await stub.getTVCause(causeId))
       if (cause) {
         await storeCause(context.env.KV, cause)
       }
