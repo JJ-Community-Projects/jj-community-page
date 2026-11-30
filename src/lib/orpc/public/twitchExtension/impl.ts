@@ -893,7 +893,7 @@ const userData = os.userDataContract
         }
         const cause = await inlineCauseLogo(
           context.env.KV,
-          await stub.getTVCause(userData.tiltifySlug),
+          await stub.getTVCause(userData.tiltifyCauseId),
         )
         if (cause) {
           await storeCause(context.env.KV, cause)
