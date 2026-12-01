@@ -138,9 +138,10 @@ export const YogsStreamTile: Component<YogsStreamTileProps> = (props) => {
           type="button"
           disabled={isTBA()}
           class={cn(
-            'rounded-tile relative flex size-full flex-col items-center justify-center overflow-hidden p-[calc(var(--yogs-rem)*0.25)] text-center @container',
+            'rounded-tile @container relative flex size-full flex-col items-center justify-center overflow-hidden p-[calc(var(--yogs-rem)*0.25)] text-center',
             'transition-[filter,box-shadow,opacity,scale] duration-200',
-            !isTBA() && 'hover:shadow-tile-hover hover:brightness-105 active:scale-[0.98]',
+            !isTBA() &&
+              'hover:shadow-tile-hover hover:brightness-105 active:scale-[0.98]',
             // White on the canvas reads better than accent next to the data colours; focus undims
             focusRing,
             'focus-visible:outline-white',
@@ -168,11 +169,6 @@ export const YogsStreamTile: Component<YogsStreamTileProps> = (props) => {
               showVods() && 'mt-[calc(var(--yogs-rem)*0.75)]',
             )}
           >
-            <Show when={isLive() && tileSize() > 1}>
-              <LiveBadge
-                class={cn(liveBadgeSize, wentLive() && livePop)}
-              />
-            </Show>
             {/* After the size class: cn drops a leading-* that comes before a text size */}
             <p
               class={cn(titleClass(tileSize(), !!subtitle()), 'leading-tight')}
@@ -181,6 +177,9 @@ export const YogsStreamTile: Component<YogsStreamTileProps> = (props) => {
             </p>
             <Show when={subtitle() && tileSize() > 1}>
               <p class={subtitleClass(tileSize())}>{subtitle()}</p>
+            </Show>
+            <Show when={isLive() && tileSize() > 1}>
+              <LiveBadge class={cn(liveBadgeSize, wentLive() && livePop)} />
             </Show>
             <Show when={showCountdown()}>
               <CountdownChip color={color()} class={countdownSize(tileSize())}>
