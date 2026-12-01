@@ -2,7 +2,7 @@ import { env } from 'cloudflare:workers'
 import type { APIRoute } from 'astro'
 import { accounts, userSocials } from '../../../../lib/db/schema/auth-schema.ts'
 import { and, eq } from 'drizzle-orm'
-import { TiltifyAPI, type TiltifyUserResponse, } from '../../../../lib/TiltifyAPI.ts'
+import { TiltifyAPI, type TiltifyUserData, type TiltifyUserResponse } from '../../../../lib/TiltifyAPI.ts'
 import { TwitchAPI } from '../../../../lib/twitchAPI.ts'
 import { linkTwitchChannel } from '../../../../lib/services/twitchChannels.ts'
 import {
@@ -74,6 +74,27 @@ export const GET: APIRoute = async (ctx) => {
     .get()
 
   if (existingAccount) {
+    // A Tiltify rename shows at once, not only after the 2-hourly updateTiltifyProfiles run (F-106)
+    if (profileChanged(existingAccount.meta, tiltifyUser.data)) {
+      try {
+        await db
+          .update(accounts)
+          .set({
+            providerUsername: tiltifyUsername,
+            meta: tiltifyUser.data,
+            updatedAt: new Date(),
+          })
+          .where(
+            and(
+              eq(accounts.provider, 'tiltify'),
+              eq(accounts.providerId, tiltifyId),
+            ),
+          )
+      } catch (e) {
+        // Do not block login on a failed profile refresh
+        console.error('api/auth/tiltify/callback', 'profile refresh failed', loggableError(e))
+      }
+    }
     const sessionToken = generateSessionToken()
     const session = await createSession(
       ctx,
@@ -146,4 +167,15 @@ export const GET: APIRoute = async (ctx) => {
   setSessionTokenCookie(ctx, sessionToken, session.expiresAt)
   // const stub = await getRPCUserDO(ctx, session.userId)
   return ctx.redirect(`/dashboard`)
+}
+
+/** Whether the fields the site shows from the stored Tiltify profile differ from the fresh one. */
+function profileChanged(stored: unknown, fresh: TiltifyUserData): boolean {
+  const old = (stored ?? {}) as Partial<TiltifyUserData>
+  return (
+    old.username !== fresh.username ||
+    old.slug !== fresh.slug ||
+    old.url !== fresh.url ||
+    old.avatar?.src !== fresh.avatar?.src
+  )
 }
