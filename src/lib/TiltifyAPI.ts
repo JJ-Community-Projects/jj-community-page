@@ -326,32 +326,33 @@ export class TiltifyAPI {
     }
   }
 
+  // The HTTP status on failure (0: no response or an unreadable body), so the caller can count
+  // failures by cause. Error bodies aren't read: a 429 or 5xx page need not be JSON (F-104).
   async getUserBySlug(
     slug: string,
-    token?: string | null,
-  ): Promise<TiltifyUserResponse | null> {
-    if (!token) {
-      token = await this.getAppToken()
-    }
-    if (!token) {
-      return null
-    }
-    const resp = await fetch(
-      `https://v5api.tiltify.com/api/public/users/by/slug/${slug}`,
-      {
-        method: 'GET',
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json',
+    token: string,
+  ): Promise<
+    { ok: true; user: TiltifyUserResponse } | { ok: false; status: number }
+  > {
+    try {
+      const resp = await fetch(
+        `https://v5api.tiltify.com/api/public/users/by/slug/${encodeURIComponent(slug)}`,
+        {
+          method: 'GET',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
         },
-      },
-    )
-    if (!resp.ok) {
-      const b = await resp.json()
-      console.error('getTiltifyUserBySlug error:', slug, b)
-      return null
+      )
+      if (!resp.ok) {
+        await resp.body?.cancel()
+        return { ok: false, status: resp.status }
+      }
+      return { ok: true, user: (await resp.json()) as TiltifyUserResponse }
+    } catch {
+      return { ok: false, status: 0 }
     }
-    return resp.json() as Promise<TiltifyUserResponse>
   }
 
   async getUserById(

@@ -140,44 +140,43 @@ export class DisplayBuilder {
       const tiltifyUsers = await this.tiltify.getTiltifyUsersMap()
       const rawCampaigns = await this.tiltify.getCampaigns()
       const matchState = await this.donationMatches.getState()
+      const accountChannels = await this.tiltify.getAccountTwitchChannels()
+      const invalidLogins = new Set(await this.twitch.getInvalidTwitchLogins())
+      const liveLogins = new Set(
+        (await this.twitch.getLiveLogins()).map((l) => l.toLowerCase()),
+      )
 
       // Build display items for ALL campaigns
       const displayEntries: Record<string, JJCampaignTVType> = {}
       const allDisplayList: JJCampaignTVType[] = await Promise.all(
         rawCampaigns.map(async (c) => {
           const userSlug = c.user.slug
-          let isLive = false
-          try {
-            const val = await this.twitch.getCampaignLive(userSlug)
-            isLive = !!val
-          } catch (e) {
-            console.error(
-              'buildAndStoreCampaignsDisplay',
-              'error getting live flag',
-              userSlug,
-              e,
-            )
-          }
-
-          const user = tiltifyUsers.get(userSlug)
+          const login = this.tiltify.campaignTwitchLogin(
+            userSlug,
+            tiltifyUsers.get(userSlug),
+            accountChannels,
+          )
+          // A Twitch link needs no stored Twitch record (F-104): the account's channel row, else
+          // the record validateTwitchChannels stored, else just the login (Tiltify avatar).
+          // Logins Twitch reported as unknown get no link.
           let twitch: JJCampaignTVType['twitch'] | undefined = undefined
-          const twitchSocial =
-            tiltifySlugToTwitchLoginMap.get(userSlug) ?? user?.social.twitch
-          let login = twitchSocial ? normalizeTwitchLogin(twitchSocial) : ''
           let twitchId = ''
-          if (login) {
-            let twitchAvatar: string | undefined
-            const tuser = await this.twitch.getTwitchUserByLogin(login)
-            if (tuser) {
-              twitchAvatar = (tuser as any)?.profile_image_url
-              twitchId = (tuser as any)?.id ?? ''
-              const displayName = (tuser as any)?.display_name
-              twitch = {
-                name: displayName ?? login,
-                avatar: twitchAvatar ?? c.user.avatar ?? '',
-                isLive,
-                url: `https://twitch.tv/${login}`,
-              }
+          if (login && !invalidLogins.has(login)) {
+            const account = accountChannels.get(userSlug.toLowerCase())
+            const channel =
+              account?.login === login
+                ? {
+                    id: account.id,
+                    display_name: account.displayName,
+                    profile_image_url: account.profileImageUrl ?? undefined,
+                  }
+                : await this.twitch.getTwitchUserByLogin(login)
+            twitchId = channel?.id ?? ''
+            twitch = {
+              name: channel?.display_name || login,
+              avatar: channel?.profile_image_url || c.user.avatar || '',
+              isLive: liveLogins.has(login),
+              url: `https://twitch.tv/${login}`,
             }
           }
 

@@ -11,6 +11,7 @@ import { jjCampaign, jjCauses } from '../../lib/db/schema/jj-api-schema.ts'
 import type { BatchItem } from 'drizzle-orm/batch'
 import { and, eq, getTableColumns } from 'drizzle-orm'
 import { accounts } from '../../lib/db/schema/auth-schema.ts'
+import { twitchChannelSchema } from '../../lib/db/schema/twitch-channel-schema.ts'
 import { loggableError } from '../../lib/db/loggableError.ts'
 import {
   normalizeTwitchLogin,
@@ -39,12 +40,34 @@ const CAMPAIGN_KEY_PREFIXES = [
 // A JJ API cause plus the event year it was stored for (absent on causes stored before the stamp).
 export type StoredCause = JJCause & { year?: number }
 
+// Tiltify profile lookups in flight at once in loadAllTiltifySocials.
+const SOCIALS_CONCURRENCY = 6
+// Site accounts' linked Twitch channels by Tiltify slug, refreshed by loadAllTiltifySocials.
+const ACCOUNT_TWITCH_KEY = 'socials:accountTwitch'
+
+// The normalized login of a Twitch link, or '' unless it is a well-formed login. Tiltify socials
+// are free text, and the live check joins logins into one Helix query per 50 unencoded: one
+// malformed value fails the whole batch (F-104). A leading "@" is dropped ("@name").
+const TWITCH_LOGIN = /^[a-z0-9_]{1,25}$/
+function twitchLoginOrEmpty(value: string | undefined | null) {
+  const login = normalizeTwitchLogin(value).replace(/^@/, '')
+  return TWITCH_LOGIN.test(login) ? login : ''
+}
+
+// A site account's linked Twitch channel (twitch_channels row); `login` is normalized.
+export type AccountTwitchChannel = {
+  id: string
+  login: string
+  displayName: string
+  profileImageUrl: string | null
+}
+
 // Source-of-truth cache for Jingle Jam API data: campaigns, causes, event
 // metadata, per-campaign goal tracking and Tiltify user/social records. Also
 // persists derived rows to D1.
 //
 // Owns storage keys: `campaign:api:*`, `campaign-goal:api:*`,
-// `campaign-previous-goal:api:*`, `cause:raw:*`, `socials:tiltify`,
+// `campaign-previous-goal:api:*`, `cause:raw:*`, `socials:tiltify`, `socials:accountTwitch`,
 // `strarr:tiltify:socials:twitch`, `d1:jj:inserted`, `campaigns:year`, and event metadata (`date`, `event:year`,
 // `raised`, `collections`, `donations`).
 export class TiltifyStore {
@@ -93,9 +116,13 @@ export class TiltifyStore {
     await this.storage.put(entries)
   }
 
+  // A creator's campaign by their Tiltify user slug (what the overlays pass as `user`), else by
+  // campaign id. Not by campaign slug: that read missed the creator's own campaign and could
+  // return another creator's whose campaign slug equals this user slug (F-103).
   public async getCampaign(userRef: string) {
+    if (!userRef) return undefined
     const campaign = await this.storage.get<JJCampaign>(
-      this.campaignKey(userRef),
+      this.campaignKeyUserSlug(userRef),
     )
     if (campaign) {
       return campaign
@@ -117,11 +144,18 @@ export class TiltifyStore {
     >
   }
 
+  // By id: campaign slugs are only unique per Tiltify user, so slug keys of different users'
+  // campaigns ("jingle-jam-2026") overwrite each other and listing them drops campaigns (F-103).
+  // In slug order (then id), as the slug listing returned them.
   public async getCampaigns() {
     const map = (await this.storage.list({
-      prefix: 'campaign:api:slug:',
+      prefix: 'campaign:api:id:',
     })) as Map<string, unknown>
-    return Array.from(map.values()) as JJCampaign[]
+    return (Array.from(map.values()) as JJCampaign[]).sort(
+      (a, b) =>
+        (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0) ||
+        (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
+    )
   }
 
   public async getCampaignsForCause(causeId: string) {
@@ -479,30 +513,60 @@ export class TiltifyStore {
   }
 
   // --- Tiltify socials / users ---
+  // One profile per campaign owner, a few requests at a time: all at once (~350 during the event)
+  // lost profiles to failed requests, and the extension then had no Twitch link for them (F-104).
+  // A failed lookup keeps the owner's stored profile; owners without a campaign are dropped.
   public async loadAllTiltifySocials() {
-    const campaigns = await this.getCampaigns()
+    const slugs = [
+      ...new Set(
+        (await this.getCampaigns())
+          .map((c) => c.user?.slug)
+          .filter((s): s is string => Boolean(s)),
+      ),
+    ]
+    await this.loadAccountTwitchChannels()
     const api = new TiltifyAPI(this.env)
     const token = await api.getAppToken()
     if (!token) {
       console.error('loadAllTiltifySocials', 'no token')
       return
     }
-    const users = await Promise.all(
-      campaigns.map((c) => {
-        return api.getUserBySlug(c.user.slug, token)
-      }),
-    )
-      .then((r) => r.filter((u) => u !== null))
-      .then((r) => r.map((u) => u.data))
+    const previous = await this.getTiltifyUsersMap()
+    const users: TiltifyUserData[] = []
+    const failed: Record<string, number> = {}
+    for (const batch of chunk(slugs, SOCIALS_CONCURRENCY)) {
+      const results = await Promise.all(
+        batch.map((slug) => api.getUserBySlug(slug, token)),
+      )
+      results.forEach((r, i) => {
+        if (r.ok) {
+          users.push(r.user.data)
+          return
+        }
+        failed[r.status] = (failed[r.status] ?? 0) + 1
+        const kept = previous.get(batch[i]!)
+        if (kept) users.push(kept)
+      })
+    }
     await this.storage.put('socials:tiltify', users)
 
-    const twitch = users
-      .map((u) => u.social.twitch)
+    const socials = users
+      .map((u) => u.social?.twitch)
       .filter((s) => s !== undefined)
+    const twitch = socials
       .map((s) => normalizeTwitchLogin(s))
       .filter((s) => s.length > 0)
 
     await this.storage.put('strarr:tiltify:socials:twitch', twitch)
+    console.log('loadAllTiltifySocials', {
+      owners: slugs.length,
+      stored: users.length,
+      failedByStatus: failed,
+      twitch: twitch.length,
+      // Twitch links that aren't a login (free text): no link in the extension, not polled
+      twitchMalformed: socials.filter((s) => s.trim() && !twitchLoginOrEmpty(s))
+        .length,
+    })
   }
 
   public getTiltifyUsers() {
@@ -514,13 +578,83 @@ export class TiltifyStore {
     return new Map(users?.map((u) => [u.slug, u]) ?? [])
   }
 
-  // Returns all Twitch channels (logins) referenced by current campaigns
+  // The Twitch channel linked to each site account, by the account's Tiltify slug (lower case).
+  // The community page already shows these; the extension needs them for owners whose Tiltify
+  // profile has no Twitch link (F-104). Stored with the socials (every 3 h) rather than read from
+  // D1 on every 30 s display build (BG-2).
+  public async getAccountTwitchChannels(): Promise<
+    Map<string, AccountTwitchChannel>
+  > {
+    const stored =
+      await this.storage.get<[string, AccountTwitchChannel][]>(
+        ACCOUNT_TWITCH_KEY,
+      )
+    return new Map(stored ?? [])
+  }
+
+  // One channel per slug: the lowest Twitch id wins.
+  private async loadAccountTwitchChannels() {
+    const rows = await getDB(this.env)
+      .select({
+        tiltifySlug: accounts.tiltifySlug,
+        id: twitchChannelSchema.id,
+        login: twitchChannelSchema.login,
+        displayName: twitchChannelSchema.displayName,
+        profileImageUrl: twitchChannelSchema.profileImageUrl,
+      })
+      .from(accounts)
+      .innerJoin(
+        twitchChannelSchema,
+        eq(twitchChannelSchema.userId, accounts.userId),
+      )
+      .where(eq(accounts.provider, 'tiltify'))
+      .orderBy(twitchChannelSchema.id)
+      .all()
+    const out = new Map<string, AccountTwitchChannel>()
+    for (const { tiltifySlug, ...channel } of rows) {
+      const slug = tiltifySlug?.toLowerCase()
+      const login = normalizeTwitchLogin(channel.login)
+      if (!slug || !login || out.has(slug)) continue
+      out.set(slug, { ...channel, login })
+    }
+    await this.storage.put(ACCOUNT_TWITCH_KEY, [...out])
+  }
+
+  // Twitch login of a campaign owner (normalized, '' if none): the hand-kept map first, then the
+  // site account's linked channel (a Helix record), then the Tiltify profile's Twitch link, the
+  // only free-text source, so the only one checked for shape (F-104).
+  public campaignTwitchLogin(
+    userSlug: string,
+    user: TiltifyUserData | undefined,
+    accountChannels: Map<string, AccountTwitchChannel>,
+  ) {
+    const known =
+      tiltifySlugToTwitchLoginMap.get(userSlug) ??
+      accountChannels.get(userSlug.toLowerCase())?.login
+    return known
+      ? normalizeTwitchLogin(known)
+      : twitchLoginOrEmpty(user?.social?.twitch)
+  }
+
+  // Normalized Twitch logins of the current campaigns' owners (see campaignTwitchLogin)
   public async getAllTwitchLogins() {
-    const users = await this.getTiltifyUsers()
-    return (users
-      ?.map((c) => tiltifySlugToTwitchLoginMap.get(c.slug) ?? c.social.twitch)
-      .filter((c) => c !== undefined)
-      .filter((c) => normalizeTwitchLogin(c)) ?? []) as string[]
+    const [campaigns, users, accountChannels] = await Promise.all([
+      this.getCampaigns(),
+      this.getTiltifyUsersMap(),
+      this.getAccountTwitchChannels(),
+    ])
+    const logins = new Set<string>()
+    for (const c of campaigns) {
+      const slug = c.user?.slug
+      if (!slug) continue
+      const login = this.campaignTwitchLogin(
+        slug,
+        users.get(slug),
+        accountChannels,
+      )
+      if (login) logins.add(login)
+    }
+    return [...logins]
   }
 
   public async getAllYoutubeLogins() {

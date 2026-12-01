@@ -98,8 +98,19 @@ export class TwitchTracker {
     return this.storage.get<boolean>(`campaign:live:${userSlug}`)
   }
 
+  // Validated logins plus the current campaign owners' (F-104): a login reached through an
+  // account link or a fresh Tiltify profile shows live before the next validation (6 h). Helix
+  // returns nothing for a login that doesn't exist; known-invalid logins are left out.
   public async checkLiveStreams() {
-    const logins = await this.getStringArray('twitch:validLogins')
+    const [valid, current, invalid] = await Promise.all([
+      this.getStringArray('twitch:validLogins'),
+      this.tiltify.getAllTwitchLogins(),
+      this.getStringArray('twitch:invalidLogins'),
+    ])
+    const invalidSet = new Set(invalid)
+    const logins = [...new Set([...valid, ...current])].filter(
+      (l) => !invalidSet.has(l),
+    )
     const api = new TwitchAPI(this.env)
     const accessToken = await api.getAppToken()
     const liveStreamsIds: string[] = []

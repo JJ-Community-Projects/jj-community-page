@@ -7,6 +7,7 @@ import {
   type StreamTVType,
 } from './contract.ts'
 import { twitchThumbnail } from '../../../utils/twitchImages.ts'
+import { normalizeTwitchLogin } from '../../../../do/utils/twitchLogins.ts'
 import { getCollection, getEntries, getEntry } from 'astro:content'
 import { hasAstroContext } from '../../middleware/hasAstroContext.ts'
 import { getStreamColors } from '../../../../functions/jjDatesToColors.ts'
@@ -454,15 +455,16 @@ const campaigns = os.campaignsContract
         return { count: 0, campaigns: [], date: new Date(dateStr) }
       }
 
-      // Merge latest live state into precomputed list
+      // Merge latest live state into precomputed list, by the login in the channel URL: the
+      // name is the display name, which need not match the login (F-104)
       const mergedList = campaignsDisplay.campaigns.map((item) => {
-        if (item?.twitch?.name) {
-          const name = String(item.twitch.name).toLowerCase()
+        if (item?.twitch) {
+          const login = normalizeTwitchLogin(item.twitch.url)
           return withTwitchThumbnail({
             ...item,
             twitch: {
               ...item.twitch,
-              isLive: liveSet.has(name),
+              isLive: login !== '' && liveSet.has(login),
             },
           })
         }
