@@ -5,6 +5,9 @@ links:
   - name: YouTube
     type: youtube
     url: https://www.youtube.com/@thespiffingbrit
+  - name: Twitch
+    type: twitch
+    url: https://www.twitch.tv/thespiffingbrit
 name: Spiff
 link: https://www.youtube.com/@thespiffingbrit
 profileImage:
@@ -13,3 +16,4 @@ profileImage:
 style:
   accentColor: '#3050c8'
   primaryColor: '#3880c8'
+twitchUser: thespiffingbrit
