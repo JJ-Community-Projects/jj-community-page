@@ -263,6 +263,76 @@ html[data-yogs-avatars='off'] .yogs-grid .yogs-avatars {
   padding: calc(var(--yogs-tile-gap) / 2);
 }
 
+/* Joined tiles, like the poster: a neck in the tile colour across the gap to the tile above, its sides
+   hollowed by the gap's rounded ends. On the lower tile's cell (data-join, YogsStreamTile), behind the
+   tiles and their focus rings. Always there, so a week switch or a filter fades it in and out */
+.yogs-join {
+  position: relative;
+}
+
+.yogs-join::before {
+  /* The gap's rounded ends */
+  --yogs-join-r: calc(var(--yogs-tile-gap) / 2);
+  /* Runs under both tiles, so a pressed (scaled) tile stays joined */
+  --yogs-join-overlap: calc(var(--yogs-rem) * 0.25);
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: calc(var(--yogs-join-r) * -1 - var(--yogs-join-overlap));
+  left: 50%;
+  /* 12% of the tile at its narrowest, as on the poster */
+  width: calc(12% + var(--yogs-tile-gap));
+  height: calc(var(--yogs-tile-gap) + 2 * var(--yogs-join-overlap));
+  translate: -50% 0;
+  background: var(--data);
+  mask:
+    radial-gradient(
+      circle at 0 50%,
+      #0000 calc(var(--yogs-join-r) - 0.5px),
+      #000 var(--yogs-join-r)
+    ),
+    radial-gradient(
+      circle at 100% 50%,
+      #0000 calc(var(--yogs-join-r) - 0.5px),
+      #000 var(--yogs-join-r)
+    );
+  mask-composite: intersect;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+[data-theme='dark'] .yogs-join::before {
+  background: var(--data-dim);
+}
+
+.yogs-join[data-join]::before {
+  opacity: 1;
+}
+
+/* A tile the week switch adds fades in (slotMorph.ts): its connector too, not at once. Not on load */
+@starting-style {
+  :root:active-view-transition .yogs-join[data-join]::before {
+    opacity: 0;
+  }
+}
+
+/* Beside see-through tiles only the gap, or the part under them would show; half a pixel more, or
+   the edges leave a seam */
+.yogs-join[data-join='ended']::before,
+.yogs-join[data-join='dimmed']::before {
+  --yogs-join-overlap: 0.5px;
+}
+
+.yogs-join[data-join='ended']::before {
+  opacity: 0.8;
+}
+
+.yogs-join[data-join='dimmed']::before {
+  opacity: 0.4;
+  filter: saturate(0);
+}
+
 .timezone {
   width: var(--yogs-unit);
   height: var(--yogs-unit);

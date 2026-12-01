@@ -24,6 +24,8 @@ import {
 
 interface YogsStreamTileProps {
   stream: YogsStream
+  /** The stream above in the same day: a tile of the same colour is joined to it (yogs-schedule.css). */
+  prev?: YogsStream
 }
 
 const text = 'text-pretty font-bold uppercase'
@@ -111,6 +113,15 @@ export const YogsStreamTile: Component<YogsStreamTileProps> = (props) => {
     tileSize() > 1 && !showCountdown() && !!stream().vods?.length
   // Filtered-out tiles stay clickable and focusable, only dimmed
   const dimmed = () => !isSlotPartOfFilter(stream())
+  // The connector to the tile above, as on the poster: only between tiles of the same colour that
+  // are both shown or both dimmed. Above an ended tile, the stream has ended too
+  const join = () => {
+    const prev = props.prev
+    if (!prev || prev.color !== color()) return undefined
+    if (!isSlotPartOfFilter(prev) !== dimmed()) return undefined
+    if (dimmed()) return 'dimmed'
+    return ended() ? 'ended' : 'on'
+  }
 
   let content!: HTMLDivElement
   onMount(() => {
@@ -130,8 +141,13 @@ export const YogsStreamTile: Component<YogsStreamTileProps> = (props) => {
   return (
     <>
       <div
-        class="yogs-tile-cell"
-        style={{ height: `calc(${tileSize()} * var(--yogs-unit))` }}
+        class="yogs-tile-cell yogs-join"
+        data-join={join()}
+        // The data colours on the cell, so its connector has them too
+        style={{
+          height: `calc(${tileSize()} * var(--yogs-unit))`,
+          ...dataColors(color()),
+        }}
       >
         {/* A TBA tile stays a <button> (slotMorph finds tiles by it), disabled: no hover, no dialog */}
         <button
@@ -149,7 +165,6 @@ export const YogsStreamTile: Component<YogsStreamTileProps> = (props) => {
             'focus-visible:opacity-100 focus-visible:saturate-100',
             dataFill,
           )}
-          style={dataColors(color())}
           aria-label={label()}
           onClick={() => {
             if (isTBA()) return
