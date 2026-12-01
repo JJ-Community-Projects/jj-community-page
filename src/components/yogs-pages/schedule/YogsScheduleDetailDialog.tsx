@@ -48,7 +48,7 @@ export const YogsScheduleDetailDialog: Component<
 > = (props) => {
   const stream = () => props.stream
   const color = () => stream().color ?? '#ff0000'
-  const { now } = useYogsSchedule()
+  const { now, toDateTime } = useYogsSchedule()
 
   const start = () => DateTime.fromJSDate(stream().start)
   const end = () => DateTime.fromJSDate(stream().end)
@@ -64,15 +64,17 @@ export const YogsScheduleDetailDialog: Component<
     return d.toFormat("dd'd' hh'h' mm'm' ss's'")
   }
 
-  // "Mon 1 Dec · 15:00 – 18:00 GMT+1", in the viewer's timezone and locale
+  // "Mon 1 Dec · 15:00 – 18:00 GMT+1"
   const when = () => {
-    const day = start().toLocaleString({
+    const start = toDateTime(stream().start)
+    const end = toDateTime(stream().end)
+    const day = start.toLocaleString({
       weekday: 'short',
       day: 'numeric',
       month: 'short',
     })
     const time = (dt: DateTime) => dt.toLocaleString(DateTime.TIME_SIMPLE)
-    return `${day} · ${time(start())} – ${time(end())} ${start().offsetNameShort ?? ''}`
+    return `${day} · ${time(start)} – ${time(end)} ${start.offsetNameShort ?? ''}`
   }
 
   const creators = () =>

@@ -25,7 +25,7 @@ interface CalendarDialogDialogProps {
  * the file (events, ids, name) is the same as before the redesign.
  */
 export const CalendarDialog: Component<CalendarDialogDialogProps> = props => {
-  const {schedule, streams, days} = useYogsSchedule()
+  const {schedule, streams, days, toDateTime} = useYogsSchedule()
   const {filteredStreams, isSlotPartOfFilter, isEmpty} = useCreatorFilter()
   const [selectedSlots, setSelectedSlots] = createSignal<YogsStream[]>([])
   const [search, setSearch] = createSignal('')
@@ -109,8 +109,8 @@ export const CalendarDialog: Component<CalendarDialogDialogProps> = props => {
   const toggleAll = () =>
     allSelected() ? setSelectedSlots([]) : setSelectedSlots(streams().filter(isInSearch))
 
-  // Only rendered while open, so after mount: the viewer's offset
-  const offset = () => DateTime.fromJSDate(schedule.streams[0]?.start ?? new Date()).offsetNameShort
+  // Only rendered while open, so after mount
+  const offset = () => toDateTime(schedule.streams[0]?.start ?? new Date()).offsetNameShort
 
   return (
     <Dialog
@@ -159,7 +159,7 @@ export const CalendarDialog: Component<CalendarDialogDialogProps> = props => {
           fallback={<p class="text-fg-muted py-6 text-center text-sm">No stream matches “{search()}”.</p>}
         >
           {day => {
-            const start = DateTime.fromJSDate(rangeFromData(day.streams)?.start ?? day.start)
+            const start = toDateTime(rangeFromData(day.streams)?.start ?? day.start)
             return (
               <section class="flex flex-col gap-1.5">
                 <DateDivider tone="tile">{start.toFormat('EEE d MMM')}</DateDivider>
@@ -183,7 +183,7 @@ export const CalendarDialog: Component<CalendarDialogDialogProps> = props => {
                         />
                         <span class="min-w-0 flex-1 truncate font-medium">{slot.title}</span>
                         <span class="text-fg-muted text-xs tabular-nums">
-                          {DateTime.fromJSDate(slot.start).toLocaleString(DateTime.TIME_SIMPLE)}
+                          {toDateTime(slot.start).toLocaleString(DateTime.TIME_SIMPLE)}
                         </span>
                         <CheckMark checked={includes(slot)}/>
                       </button>

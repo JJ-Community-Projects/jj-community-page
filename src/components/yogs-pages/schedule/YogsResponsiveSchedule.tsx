@@ -29,7 +29,11 @@ export const YogsResponsiveSchedule: Component<YogsResponsiveScheduleProps> = (
   const schedule = expandYogsSchedule(props.schedule)
   useGridSnap()
   return (
-    <YogsScheduleProvider schedule={schedule} creators={schedule.creators}>
+    <YogsScheduleProvider
+      schedule={schedule}
+      creators={schedule.creators}
+      timezoneSetting
+    >
       <CreatorFilterProvider>
         <div class="desktop-schedule flex w-full flex-col items-center">
           <YogsScheduleWeek />

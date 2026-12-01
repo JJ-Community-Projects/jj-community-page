@@ -73,7 +73,7 @@ const Header: Component = () => {
       </div>
       <DayRow
         date={toDateTime(start()).toFormat("EEE',' MMM d")}
-        today={isToday(start())}
+        today={isToday(day())}
         live={liveNow()}
       />
     </div>

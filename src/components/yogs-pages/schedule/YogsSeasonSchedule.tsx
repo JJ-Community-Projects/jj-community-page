@@ -41,7 +41,11 @@ export const YogsSeasonBody: Component<{ schedule: YogsSchedule }> = (props) => 
   const schedule = props.schedule
   useGridSnap()
   return (
-    <YogsScheduleProvider schedule={schedule} creators={schedule.creators}>
+    <YogsScheduleProvider
+      schedule={schedule}
+      creators={schedule.creators}
+      timezoneSetting
+    >
       <CreatorFilterProvider>
         <div class={'flex w-full flex-col items-center justify-center gap-4'}>
           <div class="desktop-schedule season-schedule flex w-full flex-col items-center justify-center">

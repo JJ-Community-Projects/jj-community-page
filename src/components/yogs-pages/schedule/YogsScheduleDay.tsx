@@ -25,10 +25,10 @@ interface ScheduleDayHeaderProps {
 }
 
 const ScheduleDayHeader: Component<ScheduleDayHeaderProps> = (props) => {
-  const { toDateTime, isToday } = useYogsSchedule()
+  const { toDateTime, isToday, nextDate } = useYogsSchedule()
 
   const start = () => rangeFromData(props.day.streams)?.start ?? props.day.start
-  const today = () => isToday(start())
+  const today = () => isToday(props.day)
 
   return (
     <div class="yogs-cell day @container">
@@ -40,16 +40,21 @@ const ScheduleDayHeader: Component<ScheduleDayHeaderProps> = (props) => {
         )}
         aria-current={today() ? 'date' : undefined}
       >
-        {/* In parts for the week switch (slotMorph.ts) */}
-        <p class="text-[length:clamp(1rem,13cqi,var(--yogs-rem)*1.625)] leading-none tracking-wider">
-          <span data-date-part="weekday">{toDateTime(start()).toFormat("EEE','")}</span>{' '}
-          <span data-date-part="month">{toDateTime(start()).toFormat('MMM')}</span>{' '}
-          <span data-date-part="day">{toDateTime(start()).toFormat('d')}</span>
-        </p>
-        <Show when={today()}>
-          <span class="bg-accent size-[calc(var(--yogs-rem)*0.375)] shrink-0 rounded-full" aria-hidden="true" />
-          <span class="sr-only">(today)</span>
-        </Show>
+        <div class="flex flex-col items-center gap-[calc(var(--yogs-rem)*0.125)]">
+          {/* In parts for the week switch (slotMorph.ts) */}
+          <p class="text-[length:clamp(1rem,13cqi,var(--yogs-rem)*1.625)] leading-none tracking-wider">
+            <span data-date-part="weekday">{toDateTime(start()).toFormat("EEE','")}</span>{' '}
+            <span data-date-part="month">{toDateTime(start()).toFormat('MMM')}</span>{' '}
+            <span data-date-part="day">{toDateTime(start()).toFormat('d')}</span>
+          </p>
+          <Show when={nextDate(props.day)}>
+            {(next) => (
+              <p class="text-fg-muted text-[length:clamp(0.625rem,8cqi,var(--yogs-rem))] leading-none tracking-wider">
+                to {next().toFormat("EEE',' MMM d")}
+              </p>
+            )}
+          </Show>
+        </div>
       </div>
     </div>
   )

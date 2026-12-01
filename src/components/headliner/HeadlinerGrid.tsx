@@ -31,7 +31,7 @@ export const HeadlinerGrid: Component = () => {
 const DayColumn: Component<{ day: YogsScheduleDay }> = (props) => {
   const { toDateTime, isToday } = useYogsSchedule()
   const start = () => rangeFromData(props.day.streams)?.start ?? props.day.start
-  const today = () => isToday(start())
+  const today = () => isToday(props.day)
   return (
     <section
       class="flex min-h-0 min-w-0 flex-col"

@@ -1,5 +1,5 @@
-import { createContext, createSignal, onMount, type ParentComponent, useContext, } from 'solid-js'
-import type { YogsCreator, YogsSchedule, } from '../../../../lib/orpc/private/yogs/contract.ts'
+import { createContext, createMemo, createSignal, onMount, type ParentComponent, useContext, } from 'solid-js'
+import type { YogsCreator, YogsSchedule, YogsScheduleDay } from '../../../../lib/orpc/private/yogs/contract.ts'
 import { DateTime } from 'luxon'
 import { useNextJJEndDate } from '../../../../lib/utils/jjDates.ts'
 import { createModalSignal } from '../../../../lib/createModalSignal.ts'
@@ -7,9 +7,13 @@ import { useNow } from '../../../../lib/utils/useNow.ts'
 import { rangeFromData } from '../../../../lib/utils/rangeFromData.ts'
 import type { SwitchTransition } from '../crossfade.ts'
 
+export type ScheduleZone = 'local' | 'london'
+const ZONE_KEY = 'yogs-timezone'
+
 const useYogsScheduleHook = (
   schedule: YogsSchedule,
   _creators: YogsCreator[],
+  timezoneSetting: boolean,
 ) => {
   const [weekIndex, setWeekIndex] = createSignal<number>(0)
   const [dayIndex, setDayIndex] = createSignal<number>(0)
@@ -103,12 +107,34 @@ const useYogsScheduleHook = (
 
   // The server render and the first client render (hydration) must produce the same markup, so
   // times are shown in London time with a fixed locale and nothing depends on the clock until the
-  // island is mounted; then dates switch to the viewer's timezone and countdowns / live state start.
+  // island is mounted; then dates switch to the chosen timezone and countdowns / live state start.
   const [mounted, setMounted] = createSignal(false)
-  onMount(() => setMounted(true))
+  const [zone, setZoneSignal] = createSignal<ScheduleZone>('local')
+  onMount(() => {
+    if (timezoneSetting) {
+      try {
+        if (localStorage.getItem(ZONE_KEY) === 'london') setZoneSignal('london')
+      } catch {}
+    }
+    setMounted(true)
+    const today = todayIndex()
+    if (today >= 0) {
+      setDayIndex(today)
+      const week = schedule.weeks.findIndex((w) => w.days.includes(days()[today]))
+      if (week >= 0) setWeekIndex(week)
+    }
+  })
+  const setZone = (next: ScheduleZone) => {
+    setZoneSignal(next)
+    try {
+      if (next === 'london') localStorage.setItem(ZONE_KEY, 'london')
+      else localStorage.removeItem(ZONE_KEY)
+    } catch {}
+  }
+  const zoneName = () => (zone() === 'london' ? 'Europe/London' : 'local')
   const toDateTime = (date: Date) =>
     mounted()
-      ? DateTime.fromJSDate(date)
+      ? DateTime.fromJSDate(date, { zone: zoneName() })
       : DateTime.fromJSDate(date, { zone: 'Europe/London' }).setLocale('en-US')
   /** A time of day in the viewer's 12/24-hour convention; 24-hour until mounted (hydration). */
   const formatTime = (date: Date) =>
@@ -131,16 +157,36 @@ const useYogsScheduleHook = (
     mounted() &&
     clock().toMillis() >= scheduleStart &&
     clock().toMillis() <= scheduleEnd
-  /** The date is today in the viewer's timezone, while the schedule is running. */
-  const isToday = (date: Date) =>
-    isRunning() && DateTime.fromJSDate(date).hasSame(clock(), 'day')
   /** When a day's streams start (the day's own start is midnight London). */
   const dayStart = (index: number) => {
     const d = days()[index]
     return rangeFromData(d.streams)?.start ?? d.start
   }
-  /** Index of today's day while the schedule is running, else -1. */
-  const todayIndex = () => days().findIndex((_, i) => isToday(dayStart(i)))
+  /**
+   * Index of today's day while the schedule is running, else -1: the day whose streams are on now,
+   * between days the one starting today. Far east of London a day's streams run past midnight, so
+   * the start date alone would point at the next day while this one is still live.
+   */
+  const todayIndex = createMemo(() => {
+    if (!isRunning()) return -1
+    const t = clock().toMillis()
+    const live = days().findIndex((d) => {
+      const range = rangeFromData(d.streams)
+      return !!range && range.start.getTime() <= t && t < range.end.getTime()
+    })
+    if (live >= 0) return live
+    const today = clock().setZone(zoneName())
+    return days().findIndex((_, i) => toDateTime(dayStart(i)).hasSame(today, 'day'))
+  })
+  const isToday = (day: YogsScheduleDay) => todayIndex() >= 0 && days()[todayIndex()] === day
+  /** Far east of London a day's later streams start on the next date: that date, else undefined. */
+  const nextDate = (day: YogsScheduleDay) => {
+    const starts = day.streams.map((s) => s.start.getTime())
+    if (!starts.length) return undefined
+    const first = toDateTime(new Date(Math.min(...starts)))
+    const last = toDateTime(new Date(Math.max(...starts)))
+    return last.hasSame(first, 'day') ? undefined : last
+  }
   const goToToday = () => {
     const i = todayIndex()
     if (i < 0 || i === dayIndex()) return
@@ -151,6 +197,8 @@ const useYogsScheduleHook = (
   const exportModalSignal = createModalSignal()
   return {
     mounted,
+    zone,
+    setZone,
     toDateTime,
     formatTime,
     formatTimeStacked,
@@ -158,6 +206,7 @@ const useYogsScheduleHook = (
     yogsTime,
     isRunning,
     isToday,
+    nextDate,
     schedule,
     streams,
     creators,
@@ -185,6 +234,7 @@ const useYogsScheduleHook = (
 interface YogsScheduleProps {
   schedule: YogsSchedule
   creators: YogsCreator[]
+  timezoneSetting?: boolean
 }
 
 const YogsScheduleContext =
@@ -193,7 +243,11 @@ const YogsScheduleContext =
 export const YogsScheduleProvider: ParentComponent<YogsScheduleProps> = (
   props,
 ) => {
-  const hook = useYogsScheduleHook(props.schedule, props.creators)
+  const hook = useYogsScheduleHook(
+    props.schedule,
+    props.creators,
+    props.timezoneSetting ?? false,
+  )
   return (
     <YogsScheduleContext.Provider value={hook}>
       {props.children}

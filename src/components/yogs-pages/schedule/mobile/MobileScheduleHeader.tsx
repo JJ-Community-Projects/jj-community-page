@@ -14,15 +14,16 @@ import {
   FaSolidRotateLeft,
 } from 'solid-icons/fa'
 import { Button, IconButton } from '../../../ui/Button'
-import { cn, focusRing, tileSurface } from '../../../ui/cn'
+import { cn, tileSurface } from '../../../ui/cn'
 import { LiveBadge } from '../../../ui/Labels'
+import { MobileScheduleSettingsMenu } from '../header/ScheduleSettingsMenu.tsx'
 
 /**
  * Sticky header of the mobile timeline: title and Yogs time, then the day with prev / next (D4: arrows only).
  * While a filter is active the list shows every matching day, so the day row becomes the filter summary.
  */
 export const MobileScheduleHeader: Component = () => {
-  const { schedule, day, toDateTime, isToday, mounted, now, yogsTime } =
+  const { schedule, day, toDateTime, isToday, nextDate, mounted, now, yogsTime } =
     useYogsSchedule()
   const { isEmpty } = useCreatorFilter()
 
@@ -61,7 +62,8 @@ export const MobileScheduleHeader: Component = () => {
       <Show when={isEmpty()} fallback={<FilterSummary />}>
         <DayRow
           date={toDateTime(start()).toFormat("EEE',' MMM d")}
-          today={isToday(start())}
+          next={nextDate(day())?.toFormat("EEE',' MMM d")}
+          today={isToday(day())}
           live={liveNow()}
         />
       </Show>
@@ -69,12 +71,13 @@ export const MobileScheduleHeader: Component = () => {
   )
 }
 
-const DayRow: Component<{ date: string; today: boolean; live: boolean }> = (
-  props,
-) => {
-  const { nextDay, prevDay, isRunning, todayIndex, dayIndex, goToToday } =
-    useYogsSchedule()
-  const awayFromToday = () => todayIndex() >= 0 && todayIndex() !== dayIndex()
+const DayRow: Component<{
+  date: string
+  next?: string
+  today: boolean
+  live: boolean
+}> = (props) => {
+  const { nextDay, prevDay } = useYogsSchedule()
   return (
     <div class="flex items-center justify-between gap-2">
       <IconButton variant="ghost" aria-label="Previous day" onClick={prevDay}>
@@ -87,31 +90,11 @@ const DayRow: Component<{ date: string; today: boolean; live: boolean }> = (
       >
         <p class="font-babas flex items-center gap-1.5 text-xl leading-none tracking-wider">
           {props.date}
-          <Show when={props.today}>
-            <span class="bg-accent size-1.5 rounded-full" aria-hidden="true" />
-            <span class="sr-only">(today)</span>
-          </Show>
         </p>
-        {/* While the event runs this line is always there, so the sticky header keeps its height */}
-        <Show when={isRunning()}>
-          <div class="flex h-5 items-center">
-            <Show when={props.live}>
-              <LiveBadge label="Live now" />
-            </Show>
-            <Show when={awayFromToday()}>
-              <button
-                type="button"
-                class={cn(
-                  'bg-accent text-xxs hover:bg-accent-600 inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-bold tracking-wide text-white uppercase',
-                  focusRing,
-                )}
-                onClick={goToToday}
-              >
-                <FaSolidRotateLeft class="size-2.5" aria-hidden="true" />
-                Back to today
-              </button>
-            </Show>
-          </div>
+        <Show when={props.next}>
+          <p class="font-babas text-fg-muted text-sm leading-none tracking-wider">
+            to {props.next}
+          </p>
         </Show>
       </div>
       <IconButton variant="ghost" aria-label="Next day" onClick={nextDay}>
@@ -147,15 +130,22 @@ const FilterSummary: Component = () => {
   )
 }
 
-/** Filter and Export under the header, always visible (the dialogs live in MobileYogsSchedule). */
+/**
+ * Settings, Filter, Export and, while the event runs, Back to today under the header, always visible
+ * (the dialogs live in MobileYogsSchedule).
+ */
 export const MobileScheduleControls: Component = () => {
-  const { filterModalSignal, exportModalSignal } = useYogsSchedule()
+  const { filterModalSignal, exportModalSignal, isRunning, todayIndex, dayIndex, goToToday } =
+    useYogsSchedule()
   const { isEmpty, filter } = useCreatorFilter()
+  // A filter lists every matching day, so there is no day to go back from
+  const awayFromToday = () => isEmpty() && todayIndex() >= 0 && todayIndex() !== dayIndex()
   return (
-    <div class="grid grid-cols-2 gap-2">
+    <div class="flex gap-2">
+      <MobileScheduleSettingsMenu />
       <Button
         variant={isEmpty() ? 'canvas' : 'accent'}
-        class="w-full shadow-tile"
+        class="flex-1 shadow-tile"
         aria-haspopup="dialog"
         onClick={filterModalSignal.open}
       >
@@ -167,13 +157,24 @@ export const MobileScheduleControls: Component = () => {
       </Button>
       <Button
         variant="canvas"
-        class="w-full"
+        class="flex-1"
         aria-haspopup="dialog"
         onClick={exportModalSignal.open}
       >
         <FaRegularCalendar class="size-4" />
         Export
       </Button>
+      <Show when={isRunning()}>
+        <IconButton
+          variant="canvas"
+          aria-label="Back to today"
+          title="Back to today"
+          disabled={!awayFromToday()}
+          onClick={goToToday}
+        >
+          <FaSolidRotateLeft class="size-4" aria-hidden="true" />
+        </IconButton>
+      </Show>
     </div>
   )
 }
