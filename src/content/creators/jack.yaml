@@ -4,6 +4,12 @@ links:
   - name: Twitter
     type: twitter
     url: https://twitter.com/jah_bailey
+  - name: BlueSky
+    type: bsky
+    url: https://bsky.app/profile/bailey.yogscast.com
   - name: Instagram
     type: instagram
     url: https://www.instagram.com/jackbaileyart
+profileImage:
+  large: https://cdn.bsky.app/img/avatar/plain/did:plc:6uxzzt3p2ijjbotuztmysvog/bafkreielcyz27qhof2ldesudjdxknezwpj3xyhnsvkhzcshaabk2ow3jia@jpeg
+  small: https://cdn.bsky.app/img/avatar_thumbnail/plain/did:plc:6uxzzt3p2ijjbotuztmysvog/bafkreielcyz27qhof2ldesudjdxknezwpj3xyhnsvkhzcshaabk2ow3jia@jpeg
