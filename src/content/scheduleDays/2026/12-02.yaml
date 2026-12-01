@@ -12,6 +12,10 @@ streams:
       tileSize: 3
     title: 'COSY ADVENTURES'
     subtitle: 'BOBA & BRIONY'
+    vods:
+      - type: youtube
+        label: Youtube Live
+        link: https://www.youtube.com/watch?v=6pEKNvs1Rv0
   - creators: [tom, lewis, ravs]
     start: '2026-12-02T14:00:00Z'
     end: '2026-12-02T17:00:00Z'
@@ -24,7 +28,11 @@ streams:
       tileSize: 3
     title: 'TABS'
     subtitle: 'WITH TOM WHEEL BOY & FRIENDS'
-  - creators: [boba, briony, ravs, ben, lydia]
+    vods:
+      - type: youtube
+        label: Youtube Live
+        link: https://www.youtube.com/watch?v=p6FAIyo-X04
+  - creators: [boba, briony, ravs, ben, lydia, osie]
     start: '2026-12-02T17:00:00Z'
     end: '2026-12-02T20:00:00Z'
     style:
@@ -36,6 +44,10 @@ streams:
       tileSize: 3
     title: 'CHAINED TOGETHER'
     subtitle: 'BUT WE''RE ACTUALLY CHAINED TOGETHER IRL'
+    vods:
+      - type: youtube
+        label: Youtube Live
+        link: https://www.youtube.com/watch?v=XbrYJ5QQScY
   - creators: [pedguin, rtgame]
     start: '2026-12-02T20:00:00Z'
     end: '2026-12-02T23:00:00Z'
@@ -48,3 +60,7 @@ streams:
       tileSize: 3
     title: 'DREAD HUNGER LOBBY'
     subtitle: 'PEDGUIN & FRIENDS'
+    vods:
+      - type: youtube
+        label: Youtube Live
+        link: https://www.youtube.com/watch?v=EBbZhoYoe5w
