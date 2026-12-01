@@ -7,6 +7,11 @@ links:
   - name: BlueSky
     type: bsky
     url: https://bsky.app/profile/nina.yogscast.com
+  - name: Twitch
+    type: twitch
+    url: https://www.twitch.tv/ninaserena
+link: https://www.twitch.tv/ninaserena
 profileImage:
   large: https://cdn.bsky.app/img/avatar/plain/did:plc:x4nlxy6p4nykqdtaqvrmptds/bafkreifvopj2h6m23qwguklqdgqcy2tkqvakk2pmqy6b2oaclo5qecqv4u@jpeg
   small: https://cdn.bsky.app/img/avatar_thumbnail/plain/did:plc:x4nlxy6p4nykqdtaqvrmptds/bafkreifvopj2h6m23qwguklqdgqcy2tkqvakk2pmqy6b2oaclo5qecqv4u@jpeg
+twitchUser: ninaserena
