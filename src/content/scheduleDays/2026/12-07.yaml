@@ -11,6 +11,7 @@ streams:
         orientation: TD
       tileSize: 3
     title: 'RYTHIAN & NILESY FIGHT SOME DEMONS'
+    titleLines: ['RYTHIAN & NILESY', 'FIGHT SOME', 'DEMONS']
   - creators: [rtgame, lewis, lolipopgi, boba]
     start: '2026-12-07T14:00:00Z'
     end: '2026-12-07T17:00:00Z'
@@ -22,6 +23,7 @@ streams:
         orientation: TD
       tileSize: 3
     title: 'RTGAME''S WII SH%T'
+    titleLines: ['RTGAME''S', 'WII SH%T']
     subtitle: 'RTGAME, LEWIS, LOLIP & BOBA'
   - creators: [boba, rythian, kirsty, briony, mscupcakes, zoey]
     start: '2026-12-07T17:00:00Z'
@@ -34,6 +36,7 @@ streams:
         orientation: TD
       tileSize: 3
     title: 'ULTIMATE YOGSCAST GEOGUESSR TOURNEY'
+    titleLines: ['ULTIMATE', 'YOGSCAST', 'GEOGUESSR', 'TOURNEY']
   - creators: [pedguin, osie, duncan, lolipopgi, pyrion]
     start: '2026-12-07T20:00:00Z'
     end: '2026-12-07T23:00:00Z'
@@ -45,4 +48,5 @@ streams:
         orientation: TD
       tileSize: 3
     title: 'FARMING SIM IN PROJECT ZOMBOID'
+    titleLines: ['FARMING SIM', 'IN PROJECT', 'ZOMBOID']
     subtitle: 'PEDGUIN, OSIE, DUNCAN, LOLIP & PYRION'

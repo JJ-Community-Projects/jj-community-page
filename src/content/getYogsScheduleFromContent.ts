@@ -115,6 +115,7 @@ export async function getScheduleFromContent(
 
         const mapped: YogsStream = {
           ...streamTitle(s.title, creators, owner),
+          titleLines: s.titleLines,
           subtitle: s.subtitle,
           description: s.description,
           markdownDescription: s.markdownDescription,
@@ -265,6 +266,7 @@ export async function getScheduleFromContentForCreator(
         const owner = await getCreatorFromRef(s.owner)
         const mapped: YogsStream = {
           ...streamTitle(s.title, creators, owner),
+          titleLines: s.titleLines,
           subtitle: s.subtitle,
           description: s.description,
           markdownDescription: s.markdownDescription,

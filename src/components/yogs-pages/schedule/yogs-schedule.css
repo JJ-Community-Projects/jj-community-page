@@ -235,6 +235,16 @@ html[data-yogs-avatars='off'] .yogs-grid .yogs-avatars {
   display: none;
 }
 
+/* reserveCss (titleFit.ts) */
+html[data-yogs-avatars='off'] .yogs-grid {
+  --yogs-avatars: 0;
+}
+
+/* cqh for titleFit.ts */
+.yogs-tile {
+  container-type: size;
+}
+
 @media (prefers-reduced-motion: reduce) {
   /* Both tint sets at half strength, standing still */
   .yogs-grid::before,
@@ -263,24 +273,20 @@ html[data-yogs-avatars='off'] .yogs-grid .yogs-avatars {
   padding: calc(var(--yogs-tile-gap) / 2);
 }
 
-/* Joined tiles, like the poster: a neck in the tile colour across the gap to the tile above, its sides
-   hollowed by the gap's rounded ends. On the lower tile's cell (data-join, YogsStreamTile), behind the
-   tiles and their focus rings. Always there, so a week switch or a filter fades it in and out */
+/* Poster-style connector to the tile above (data-join, YogsStreamTile) */
 .yogs-join {
   position: relative;
 }
 
 .yogs-join::before {
-  /* The gap's rounded ends */
   --yogs-join-r: calc(var(--yogs-tile-gap) / 2);
-  /* Runs under both tiles, so a pressed (scaled) tile stays joined */
+  /* Under both tiles, so a pressed tile stays joined */
   --yogs-join-overlap: calc(var(--yogs-rem) * 0.25);
   content: '';
   position: absolute;
   z-index: -1;
   top: calc(var(--yogs-join-r) * -1 - var(--yogs-join-overlap));
   left: 50%;
-  /* 12% of the tile at its narrowest, as on the poster */
   width: calc(12% + var(--yogs-tile-gap));
   height: calc(var(--yogs-tile-gap) + 2 * var(--yogs-join-overlap));
   translate: -50% 0;
@@ -310,15 +316,14 @@ html[data-yogs-avatars='off'] .yogs-grid .yogs-avatars {
   opacity: 1;
 }
 
-/* A tile the week switch adds fades in (slotMorph.ts): its connector too, not at once. Not on load */
+/* Fade in with tiles added by the week switch */
 @starting-style {
   :root:active-view-transition .yogs-join[data-join]::before {
     opacity: 0;
   }
 }
 
-/* Beside see-through tiles only the gap, or the part under them would show; half a pixel more, or
-   the edges leave a seam */
+/* See-through tiles: no overlap */
 .yogs-join[data-join='ended']::before,
 .yogs-join[data-join='dimmed']::before {
   --yogs-join-overlap: 0.5px;

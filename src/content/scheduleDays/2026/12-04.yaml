@@ -11,6 +11,7 @@ streams:
         orientation: TD
       tileSize: 3
     title: 'PIXEL PIXIES'
+    titleLines: ['PIXEL', 'PIXIES']
     subtitle: 'BOUPHE & GEE'
   - creators: [bouphe, kirsty, briony, pedguin, sips, ravs]
     start: '2026-12-04T14:00:00Z'
@@ -23,6 +24,7 @@ streams:
         orientation: TD
       tileSize: 3
     title: 'THE SECRET SANTA SHOW'
+    titleLines: ['THE SECRET', 'SANTA SHOW']
     subtitle: 'WITH SANTA BOUPHE & FRIENDS'
   - creators: [simon_clark, kirsty, briony, rtgame, sips, ravs]
     start: '2026-12-04T17:00:00Z'
@@ -35,6 +37,7 @@ streams:
         orientation: TD
       tileSize: 3
     title: 'DR SIMON CLARK''S POINTLESS GAME SHOW'
+    titleLines: ['DR SIMON CLARK''S', 'POINTLESS', 'GAME SHOW']
     subtitle: 'WITH LOADS OF YOGS'
   - creators: [nilesy, rythian, zylus, kirsty]
     start: '2026-12-04T20:00:00Z'
@@ -47,4 +50,5 @@ streams:
         orientation: TD
       tileSize: 3
     title: 'THE PROTESSIONAL STREM'
+    titleLines: ['THE', 'PROTESSIONAL', 'STREM']
     subtitle: 'WITH NILESY & FRIENDS!'

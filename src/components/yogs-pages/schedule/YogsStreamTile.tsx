@@ -1,6 +1,8 @@
 import {
   type Component,
   createEffect,
+  createMemo,
+  Index,
   on,
   onCleanup,
   onMount,
@@ -21,6 +23,19 @@ import {
   useStreamState,
   VodIcons,
 } from './YogsStreamParts.tsx'
+import {
+  AVATARS_MIN_SIZE,
+  fitTitle,
+  fittedBlockWidth,
+  reserveCss,
+  SUBTITLE_GAP,
+  SUBTITLE_LEADING,
+  SUBTITLE_SIZE,
+  SUBTITLE_TRACKING,
+  TITLE_LEADING,
+  TITLE_TRACKING,
+  type TitleFit,
+} from './titleFit.ts'
 
 interface YogsStreamTileProps {
   stream: YogsStream
@@ -28,11 +43,12 @@ interface YogsStreamTileProps {
   prev?: YogsStream
 }
 
+// Poster lines (titleFit.ts)
+const lineStyle = 'whitespace-nowrap uppercase'
+
+// Plain title without `titleLines`
 const text = 'text-pretty font-bold uppercase'
 
-// Font sizes by slot size, in container units of the tile: at 1280px they match the old fluid sizes.
-// Their caps are multiples of --yogs-rem (yogs-schedule.css), so they keep growing with big grids.
-// `--fit` (set by fitText) shrinks a long title and subtitle together until they fit the tile.
 const titleClass = (size: number, hasSubtitle: boolean) => {
   if (size === 1) return cn(text, 'line-clamp-1 text-(length:--yogs-rem) tracking-wide')
   if (size === 2) {
@@ -54,18 +70,16 @@ const subtitleClass = (size: number) =>
 const MIN_FIT = 0.6
 const FIT_STEP = 0.05
 
-/** Room the text keeps free in its tile, so a long title doesn't touch the edges. */
-const FIT_SLACK_PX = 4
-
-/** The text block doesn't fit the tile (with the slack): too tall, or a word wider than the tile. */
+/** Centred text spilling out at the top or bottom, or a line wider than the tile */
 const overflows = (el: HTMLElement) => {
-  const parts = [...el.children]
-  if (parts.length === 0) return false
-  const height =
-    parts.at(-1)!.getBoundingClientRect().bottom -
-    parts[0].getBoundingClientRect().top
+  const first = el.firstElementChild
+  const last = el.lastElementChild
+  if (!first || !last) return false
+  // Rects, not scrollHeight: that rounds
+  const box = el.getBoundingClientRect()
   return (
-    height > el.clientHeight - FIT_SLACK_PX ||
+    first.getBoundingClientRect().top < box.top - 1 ||
+    last.getBoundingClientRect().bottom > box.bottom + 1 ||
     [...el.querySelectorAll('p')].some((p) => p.scrollWidth > p.clientWidth + 1)
   )
 }
@@ -87,13 +101,13 @@ const fitText = (el: HTMLElement) => {
 const liveBadgeSize =
   'text-[length:calc(var(--yogs-rem)*0.625)]/[1.2] gap-[calc(var(--yogs-rem)*0.25)] px-[calc(var(--yogs-rem)*0.5)] py-[calc(var(--yogs-rem)*0.125)] [&>span]:size-[calc(var(--yogs-rem)*0.375)]'
 
-// text-xxs, text-xs and text-sm (sizes and line heights) in --yogs-rem
+// Keep in step with CHIP_GAP_REM and countdownRem (titleFit.ts)
+const chipGap = 'mt-[calc(var(--yogs-rem)*0.25)]'
+
 const countdownSize = (size: number) =>
-  size <= 1
+  size <= 2
     ? 'text-[length:calc(var(--yogs-rem)*0.625)]/[1.2]'
-    : size <= 2
-      ? 'text-[length:calc(var(--yogs-rem)*0.75)]/[1.333]'
-      : 'text-[length:calc(var(--yogs-rem)*0.875)]/[1.429]'
+    : 'text-[length:calc(var(--yogs-rem)*0.75)]/[1.333]'
 
 export const YogsStreamTile: Component<YogsStreamTileProps> = (props) => {
   const modal = createModalSignal()
@@ -113,8 +127,7 @@ export const YogsStreamTile: Component<YogsStreamTileProps> = (props) => {
     tileSize() > 1 && !showCountdown() && !!stream().vods?.length
   // Filtered-out tiles stay clickable and focusable, only dimmed
   const dimmed = () => !isSlotPartOfFilter(stream())
-  // The connector to the tile above, as on the poster: only between tiles of the same colour that
-  // are both shown or both dimmed. Above an ended tile, the stream has ended too
+  // Connector to the same-coloured tile above
   const join = () => {
     const prev = props.prev
     if (!prev || prev.color !== color()) return undefined
@@ -122,6 +135,24 @@ export const YogsStreamTile: Component<YogsStreamTileProps> = (props) => {
     if (dimmed()) return 'dimmed'
     return ended() ? 'ended' : 'on'
   }
+
+  const showLive = () => isLive() && tileSize() > 1
+  const showAvatars = () => tileSize() >= AVATARS_MIN_SIZE && !!stream().creators?.length
+
+  const fit = createMemo(() => {
+    const lines = stream().titleLines
+    return tileSize() > 1 && lines?.length ? fitTitle(lines, subtitle()) : undefined
+  })
+  const blockWidth = (poster: TitleFit) =>
+    fittedBlockWidth(
+      poster,
+      reserveCss({
+        size: tileSize(),
+        avatars: showAvatars(),
+        countdown: showCountdown(),
+        live: showLive(),
+      }),
+    )
 
   let content!: HTMLDivElement
   onMount(() => {
@@ -143,7 +174,7 @@ export const YogsStreamTile: Component<YogsStreamTileProps> = (props) => {
       <div
         class="yogs-tile-cell yogs-join"
         data-join={join()}
-        // The data colours on the cell, so its connector has them too
+        // On the cell for the connector
         style={{
           height: `calc(${tileSize()} * var(--yogs-unit))`,
           ...dataColors(color()),
@@ -154,7 +185,7 @@ export const YogsStreamTile: Component<YogsStreamTileProps> = (props) => {
           type="button"
           disabled={isTBA()}
           class={cn(
-            'rounded-tile @container relative flex size-full flex-col items-center justify-center overflow-hidden p-[calc(var(--yogs-rem)*0.25)] text-center',
+            'rounded-tile yogs-tile relative flex size-full flex-col items-center justify-center overflow-hidden p-[calc(var(--yogs-rem)*0.25)] text-center',
             'transition-[filter,box-shadow,opacity,scale] duration-200',
             !isTBA() &&
               'hover:shadow-tile-hover hover:brightness-105 active:scale-[0.98]',
@@ -180,34 +211,84 @@ export const YogsStreamTile: Component<YogsStreamTileProps> = (props) => {
             data-slot-text
             class={cn(
               'flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-0',
-              // Keeps the text below the VOD icons; fitText shrinks it into the rest
-              showVods() && 'mt-[calc(var(--yogs-rem)*0.75)]',
+              // The VOD icon row (RESERVE_REM.top), shown or not
+              tileSize() > 1 && 'mt-[calc(var(--yogs-rem)*0.75)]',
             )}
+            style={{ '--block': fit() ? blockWidth(fit()!) : undefined }}
           >
-            {/* After the size class: cn drops a leading-* that comes before a text size */}
-            <p
-              class={cn(titleClass(tileSize(), !!subtitle()), 'leading-tight')}
+            <Show
+              when={fit()}
+              fallback={
+                <>
+                  {/* After the size class: cn drops a leading-* that comes before a text size */}
+                  <p class={cn(titleClass(tileSize(), !!subtitle()), 'leading-tight')}>{title()}</p>
+                  <Show when={subtitle() && tileSize() > 1}>
+                    <p class={subtitleClass(tileSize())}>{subtitle()}</p>
+                  </Show>
+                </>
+              }
             >
-              {title()}
-            </p>
-            <Show when={subtitle() && tileSize() > 1}>
-              <p class={subtitleClass(tileSize())}>{subtitle()}</p>
-            </Show>
-            <Show when={isLive() && tileSize() > 1}>
-              <LiveBadge class={cn(liveBadgeSize, wentLive() && livePop)} />
-            </Show>
-            <Show when={showCountdown()}>
-              <CountdownChip color={color()} class={countdownSize(tileSize())}>
-                {countdown()}
-              </CountdownChip>
+              {(poster) => (
+                <>
+                  <Index each={poster().lines}>
+                    {(line) => (
+                      <p
+                        class={lineStyle}
+                        style={{
+                          'font-size': `calc(var(--block) / ${line().em.toFixed(4)} * var(--fit, 1))`,
+                          'line-height': TITLE_LEADING,
+                          'letter-spacing': `${TITLE_TRACKING}em`,
+                        }}
+                      >
+                        {line().text}
+                      </p>
+                    )}
+                  </Index>
+                  <Show when={poster().subtitleLines.length}>
+                    <div
+                      style={{
+                        'font-size': `calc(${SUBTITLE_SIZE * 100}cqi * var(--fit, 1))`,
+                        'margin-top': `${SUBTITLE_GAP}em`,
+                      }}
+                    >
+                      <Index each={poster().subtitleLines}>
+                        {(line) => (
+                          <p
+                            class={lineStyle}
+                            style={{
+                              'line-height': SUBTITLE_LEADING,
+                              'letter-spacing': `${SUBTITLE_TRACKING}em`,
+                            }}
+                          >
+                            {line()}
+                          </p>
+                        )}
+                      </Index>
+                    </div>
+                  </Show>
+                </>
+              )}
             </Show>
           </div>
-          <Show when={tileSize() > 1 && stream().creators?.length}>
-            <CreatorStack
-              creators={stream().creators!}
-              max={5}
-              class="yogs-avatars shrink-0 pt-[calc(var(--yogs-rem)*0.25)] pb-[calc(var(--yogs-rem)*0.125)]"
-            />
+          {/* Bottom of the tile */}
+          <Show when={showLive() || showCountdown() || showAvatars()}>
+            <div class="flex shrink-0 flex-col items-center">
+              <Show when={showLive()}>
+                <LiveBadge class={cn(liveBadgeSize, chipGap, wentLive() && livePop)} />
+              </Show>
+              <Show when={showCountdown()}>
+                <CountdownChip color={color()} class={cn(countdownSize(tileSize()), chipGap)}>
+                  {countdown()}
+                </CountdownChip>
+              </Show>
+              <Show when={showAvatars()}>
+                <CreatorStack
+                  creators={stream().creators!}
+                  max={5}
+                  class="yogs-avatars pt-[calc(var(--yogs-rem)*0.125)] pb-[calc(var(--yogs-rem)*0.125)]"
+                />
+              </Show>
+            </div>
           </Show>
           <Show when={showVods()}>
             <VodIcons

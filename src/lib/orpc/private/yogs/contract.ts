@@ -31,6 +31,8 @@ export const VOD = z.object({
 
 export const StreamSchema = z.object({
   title: z.string(),
+  /** Poster line breaks for the grid tile */
+  titleLines: z.array(z.string()).optional(),
   subtitle: z.string().optional(),
   description: z.string().optional(),
   markdownDescription: z.string().optional(),

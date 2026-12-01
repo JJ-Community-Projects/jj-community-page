@@ -11,6 +11,7 @@ streams:
         orientation: TD
       tileSize: 3
     title: 'COSY ADVENTURES'
+    titleLines: ['COSY', 'ADVENTURES']
     subtitle: 'BOBA & BRIONY'
     vods:
       - type: youtube
@@ -27,6 +28,7 @@ streams:
         orientation: TD
       tileSize: 3
     title: 'TABS'
+    titleLines: ['TABS']
     subtitle: 'WITH TOM WHEEL BOY & FRIENDS'
     vods:
       - type: youtube
@@ -43,6 +45,7 @@ streams:
         orientation: TD
       tileSize: 3
     title: 'CHAINED TOGETHER'
+    titleLines: ['CHAINED', 'TOGETHER']
     subtitle: 'BUT WE''RE ACTUALLY CHAINED TOGETHER IRL'
     vods:
       - type: youtube
@@ -59,6 +62,7 @@ streams:
         orientation: TD
       tileSize: 3
     title: 'DREAD HUNGER LOBBY'
+    titleLines: ['DREAD', 'HUNGER', 'LOBBY']
     subtitle: 'PEDGUIN & FRIENDS'
     vods:
       - type: youtube
