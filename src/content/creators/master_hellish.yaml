@@ -1,0 +1,20 @@
+name: Master Hellish
+type: friend
+link: https://www.twitch.tv/master_hellish
+twitchUser: master_hellish
+links:
+  - name: Twitch
+    type: twitch
+    url: https://www.twitch.tv/master_hellish
+  - name: YouTube
+    type: youtube
+    url: https://www.youtube.com/@MasterHellish
+  - name: BlueSky
+    type: bsky
+    url: https://bsky.app/profile/masterhellish.net
+  - name: Twitter
+    type: twitter
+    url: https://x.com/masterhellish
+profileImage:
+  large: https://static-cdn.jtvnw.net/jtv_user_pictures/ddb5c082-4256-424b-bed0-397025a9d5b7-profile_image-300x300.png
+  small: https://static-cdn.jtvnw.net/jtv_user_pictures/ddb5c082-4256-424b-bed0-397025a9d5b7-profile_image-70x70.png
