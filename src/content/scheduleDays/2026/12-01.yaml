@@ -12,6 +12,10 @@ streams:
       tileSize: 3
     title: 'TRIMMING THE TREE!'
     subtitle: 'OFFICE CAM'
+    vods:
+      - type: youtube
+        label: Youtube Live
+        link: https://www.youtube.com/watch?v=U2vyUtajdfc
   - creators: [ tom, ben ]
     start: '2026-12-01T14:00:00Z'
     end: '2026-12-01T17:00:00Z'
@@ -24,6 +28,10 @@ streams:
       tileSize: 3
     title: 'TOM & BEN GET WARMED UP'
     subtitle: 'HYPE STREAM'
+    vods:
+      - type: youtube
+        label: Youtube Live
+        link: https://www.youtube.com/watch?v=v0-NktUAC70
   - creators: [ lewis, simon ]
     start: '2026-12-01T17:00:00Z'
     end: '2026-12-01T20:00:00Z'
@@ -36,6 +44,10 @@ streams:
       tileSize: 3
     title: 'JINGLE CATS'
     subtitle: 'LEWIS & SIMON'
+    vods:
+      - type: youtube
+        label: Youtube Live
+        link: https://www.youtube.com/watch?v=mraXKCww1jg
   - creators: [ lewis, duncan, spiff, rythian, pedguin, kirsty, daltos, longest_johns ]
     start: '2026-12-01T20:00:00Z'
     end: '2026-12-01T23:00:00Z'
@@ -48,3 +60,7 @@ streams:
       tileSize: 3
     title: 'TRAINS & GIN'
     subtitle: 'LEWIS, DUNCAN, SPIFF & FRIENDS'
+    vods:
+      - type: youtube
+        label: Youtube Live
+        link: https://www.youtube.com/watch?v=yr0ojSY7xlI
