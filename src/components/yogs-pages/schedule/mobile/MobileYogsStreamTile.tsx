@@ -7,8 +7,8 @@ import { useYogsSchedule } from '../provider/YogsScheduleProvider.tsx'
 import {
   CreatorStack,
   livePop,
+  StreamIcons,
   useStreamState,
-  VodIcons,
 } from '../YogsStreamParts.tsx'
 import {
   cn,
@@ -18,6 +18,7 @@ import {
   focusRing,
   tileSurface,
 } from '../../../ui/cn'
+import { hasCampaigns } from '../../../../lib/utils/withTiltifyCampaigns.ts'
 
 /** Height of one row (`min-h-14`); MobileYogsSchedule reserves a day with it. */
 export const MOBILE_ROW_REM = 3.5
@@ -104,12 +105,21 @@ export const MobileYogsStreamTile: Component<MobileScheduleBodyProps> = (
           </Show>
         </span>
         <span class="text-fg-muted flex shrink-0 flex-col items-end justify-center gap-1 py-2 pr-2">
+          {/* Countdown before the start, VOD icons after; the Tiltify logo either way */}
           <Show
-            when={showCountdown()}
-            fallback={<VodIcons stream={stream()} />}
+            when={
+              showCountdown() ||
+              hasCampaigns(stream()) ||
+              !!stream().vods?.length
+            }
           >
-            <span class="text-xxs font-medium tabular-nums">
-              {shortCountdown()}
+            <span class="flex items-center gap-1.5">
+              <Show when={showCountdown()}>
+                <span class="text-xxs font-medium tabular-nums">
+                  {shortCountdown()}
+                </span>
+              </Show>
+              <StreamIcons stream={stream()} vods={!showCountdown()} />
             </span>
           </Show>
           <Show when={stream().creators?.length}>

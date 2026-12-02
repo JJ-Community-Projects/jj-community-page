@@ -20,9 +20,10 @@ import {
   CreatorStack,
   LiveRing,
   livePop,
+  StreamIcons,
   useStreamState,
-  VodIcons,
 } from './YogsStreamParts.tsx'
+import { hasCampaigns } from '../../../lib/utils/withTiltifyCampaigns.ts'
 import {
   AVATARS_MIN_SIZE,
   fitTitle,
@@ -125,6 +126,8 @@ export const YogsStreamTile: Component<YogsStreamTileProps> = (props) => {
   // VODs exist after the start only
   const showVods = () =>
     tileSize() > 1 && !showCountdown() && !!stream().vods?.length
+  // The top icon row (reserved space, RESERVE_REM.top): VODs and/or the Tiltify logo
+  const showIcons = () => tileSize() > 1 && (showVods() || hasCampaigns(stream()))
   // Filtered-out tiles stay clickable and focusable, only dimmed
   const dimmed = () => !isSlotPartOfFilter(stream())
   // Connector to the same-coloured tile above
@@ -290,9 +293,10 @@ export const YogsStreamTile: Component<YogsStreamTileProps> = (props) => {
               </Show>
             </div>
           </Show>
-          <Show when={showVods()}>
-            <VodIcons
+          <Show when={showIcons()}>
+            <StreamIcons
               stream={props.stream}
+              vods={showVods()}
               class="yogs-vods absolute top-[calc(var(--yogs-rem)*0.25)] right-[calc(var(--yogs-rem)*0.375)]"
             />
           </Show>

@@ -13,6 +13,8 @@ import type {
   YogsVOD,
 } from '../../../lib/orpc/private/yogs/contract.ts'
 import { YogsStreamUtils } from '../../../lib/utils/YogsStreamUtils.ts'
+import { campaignCreators } from '../../../lib/utils/withTiltifyCampaigns.ts'
+import { TiltifyIcon } from '../../common/icons/JJIcons.tsx'
 import {
   logCreatorFromSlotClick,
   logCreatorSlotFilterClick,
@@ -80,6 +82,8 @@ export const YogsScheduleDetailDialog: Component<
   const creators = () =>
     [...(stream().creators ?? [])].sort((a, b) => a.name.localeCompare(b.name))
   const vods = () => stream().vods ?? []
+  // Creators' own Tiltify campaigns (current /yogs only)
+  const fundraisers = () => campaignCreators(stream())
 
   return (
     <Dialog
@@ -147,6 +151,17 @@ export const YogsScheduleDetailDialog: Component<
           </section>
         </Show>
 
+        <Show when={fundraisers().length > 0}>
+          <section class="flex flex-col gap-1.5">
+            <h3 class={sectionLabel}>Fundraisers</h3>
+            <div class="flex flex-wrap gap-2">
+              <For each={fundraisers()}>
+                {(creator) => <CampaignButton creator={creator} />}
+              </For>
+            </div>
+          </section>
+        </Show>
+
         <Show when={creators().length > 0}>
           <section class="flex flex-col gap-1.5">
             <h3 class={sectionLabel}>Creators</h3>
@@ -203,6 +218,26 @@ const VodButton: Component<{ vod: YogsVOD }> = (props) => {
     </Button>
   )
 }
+
+/** A creator's own Tiltify campaign: their name on the button, the campaign's title as a tooltip. */
+const CampaignButton: Component<{ creator: YogsCreator }> = (props) => (
+  <Show when={props.creator.campaign}>
+    {(campaign) => (
+      <Button
+        href={campaign().url}
+        target="_blank"
+        rel="noopener noreferrer"
+        size="sm"
+        brand="tiltify"
+        title={campaign().name}
+        aria-label={`${props.creator.name} on Tiltify: ${campaign().name}`}
+      >
+        <TiltifyIcon class="size-4" />
+        {props.creator.name}
+      </Button>
+    )}
+  </Show>
+)
 
 interface StreamCreatorProps {
   creator: YogsCreator

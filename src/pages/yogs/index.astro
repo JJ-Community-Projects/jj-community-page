@@ -11,7 +11,7 @@ import {
   serverClientPrivate,
   serverClientPublic,
 } from '../../lib/orpc/serverClient'
-import { getCollection } from 'astro:content'
+import { getCollection, getEntry } from 'astro:content'
 import { YogsResponsiveSchedule } from '../../components/yogs-pages/schedule/YogsResponsiveSchedule.tsx'
 import { YogsSeasonSchedule } from '../../components/yogs-pages/schedule/YogsSeasonSchedule.tsx'
 import { YogsScheduleNotice } from '../../components/yogs-pages/common/YogsScheduleNotice.tsx'
@@ -20,6 +20,7 @@ import JJStartInfo from '../../components/common/JJStartInfo.astro'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Tile } from '../../components/ui/Tile'
 import { compactYogsSchedule } from '../../lib/utils/compactYogsSchedule.ts'
+import { withTiltifyCampaigns } from '../../lib/utils/withTiltifyCampaigns.ts'
 import {
   getBreadcrumbList,
   getJingleJamEventSeries,
@@ -62,13 +63,18 @@ const lastYear = scheduleAvailable ? undefined : archiveYears.at(0)
 // the content collection); `web:config.showSchedule` can still hold it back.
 let showSchedule = true
 let currentSchedule: YogsSchedule | undefined
+// Creators' own Tiltify campaigns of the configured year (bundled content, no lookup). Only the current
+// schedule gets them: never last year's on the hub, never the archive.
+let campaigns: Record<string, { name: string; url: string }> | undefined
 if (scheduleAvailable) {
-  const [config, live] = await Promise.all([
+  const [config, live, campaignsEntry] = await Promise.all([
     serverClientPrivate.yogs.config({}, context),
     serverClientPrivate.yogs.schedule({}, context),
+    getEntry('tiltifyCampaigns', String(year)),
   ])
   showSchedule = config.data?.showSchedule ?? true
   currentSchedule = live.data ?? (await getYogsScheduleFromContent(year))
+  campaigns = campaignsEntry?.data.campaigns
 }
 const lastSchedule = lastYear
   ? await getPastYogsScheduleFromContent(lastYear)
@@ -246,7 +252,7 @@ const ogImage = preRenderdImageExists
       {showSchedule && currentSchedule ? (
         <div id="schedule" class="min-h-32 w-full scroll-mt-3">
           <YogsSeasonSchedule
-            schedule={compactYogsSchedule(currentSchedule)}
+            schedule={withTiltifyCampaigns(compactYogsSchedule(currentSchedule), campaigns)}
             client:load
           />
         </div>

@@ -1,0 +1,42 @@
+# Each creator's own Tiltify campaign for Jingle Jam 2026, by creator id (creators/<id>.yaml).
+# One campaign per creator, no team campaigns. Shown only on the current /yogs schedule.
+campaigns:
+  boba:
+    name: "Become with Boba's Community!"
+    url: https://tiltify.com/@bobawitch/become-with-bobas-community
+  briony:
+    name: "Jingle Jam 2026 - WWF!"
+    url: https://tiltify.com/@brionykay/jingle-jam-2026-wwf
+  harry:
+    name: "BLEBJAM - CALM x War Child - Jingle Jam 2026"
+    url: https://tiltify.com/@hrry/blebjam-calm-x-war-child-jingle-jam-2026
+  kirsty:
+    name: "Jingle Jam 2026 for WWF"
+    url: https://tiltify.com/@crustydoggo/jingle-jam-2026-for-wwf
+  lolipopgi:
+    name: "Livestream Fundraiser for Jingle Jam & WWF 2026"
+    url: https://tiltify.com/@lolipopgi/lolipjjwwf26
+  mscupcakes:
+    name: "mscupcakes JINGLE JAM 2026"
+    url: https://tiltify.com/@mscupcakes/copy-mscupcakes-jingle-jam-2025-0c647ba6-7249-420d-a633-5e3745dd762a
+  osie:
+    name: "Fundraiser for Jingle Jam 2026"
+    url: https://tiltify.com/@osie/fundraiser-for-jingle-jam-2026
+  pedguin:
+    name: "Pedguin's 2026 Jingle Jam Fundraiser"
+    url: https://tiltify.com/@pedguin/pedguins-2026-jingle-jam-fundraiser
+  ravs:
+    name: "Ravs War Child X CALM Jingly Jangly 2026 Extravaganza"
+    url: https://tiltify.com/@ravs/ravs-war-child-x-calm-jingly-jangly-2026-extravaganza
+  rtgame:
+    name: "RTGame Jingles Your Jam 2026"
+    url: https://tiltify.com/@rtgamecrowd/rtgame-jingles-your-jam-2026
+  simon_clark:
+    name: "drsimonclark Jingle Jam 2026"
+    url: https://tiltify.com/@drsimonclark/drsimonclark-jingle-jam-2026
+  sips:
+    name: "sips big huge jingle jam 2026 fundraising jamboree"
+    url: https://tiltify.com/@sips/sips-jinglejam2026
+  spiff:
+    name: "Spiffmas Charity Fundraiser (Jingle Jam 2026)"
+    url: https://tiltify.com/@thespiffingbrit/spiffmas

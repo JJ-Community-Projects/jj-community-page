@@ -1,6 +1,8 @@
 import { type Component, createMemo, For, Show } from 'solid-js'
 import { DateTime } from 'luxon'
 import { BiLogosTwitch, BiLogosYoutube } from 'solid-icons/bi'
+import { TiltifyIcon } from '../../common/icons/JJIcons.tsx'
+import { hasCampaigns } from '../../../lib/utils/withTiltifyCampaigns.ts'
 import { isColorLight } from '../../../lib/utils/textColors.ts'
 import { YogsStreamUtils } from '../../../lib/utils/YogsStreamUtils.ts'
 import type {
@@ -109,16 +111,24 @@ export const LiveRing: Component = () => (
   />
 )
 
-export const VodIcons: Component<{ stream: YogsStream; class?: string }> = (
-  props,
-) => {
+/**
+ * The small icon row of a slot: the Tiltify logo when a creator has a Tiltify campaign (current /yogs
+ * only), then the VOD platforms. `vods={false}` leaves the VODs out (before the start).
+ */
+export const StreamIcons: Component<{
+  stream: YogsStream
+  vods?: boolean
+  class?: string
+}> = (props) => {
   const { mounted } = useYogsSchedule()
-  const types = () => props.stream.vods?.map((vod) => vod.type) ?? []
+  const types = () =>
+    props.vods === false ? [] : (props.stream.vods?.map((vod) => vod.type) ?? [])
+  const campaign = () => hasCampaigns(props.stream)
 
   // Drawn after hydration only: as inline SVGs in every tile they were a sixth of the server-rendered
   // page. The row keeps its height meanwhile.
   return (
-    <Show when={types().length > 0}>
+    <Show when={campaign() || types().length > 0}>
       <div
         class={cn(
           'flex min-h-[calc(var(--yogs-rem,1rem)*0.75)] items-center gap-[calc(var(--yogs-rem,1rem)*0.375)] opacity-80',
@@ -127,6 +137,9 @@ export const VodIcons: Component<{ stream: YogsStream; class?: string }> = (
         aria-hidden="true"
       >
         <Show when={mounted()}>
+          <Show when={campaign()}>
+            <TiltifyIcon class="size-[calc(var(--yogs-rem,1rem)*0.75)]" />
+          </Show>
           <Show when={types().includes('twitch')}>
             <BiLogosTwitch class="size-[calc(var(--yogs-rem,1rem)*0.75)]" />
           </Show>

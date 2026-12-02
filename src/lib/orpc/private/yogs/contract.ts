@@ -21,6 +21,13 @@ export const CreatorSchema = z.object({
   thumbnailUrl: z.string().optional(),
   color: z.string(),
   links: z.array(CreatorLink).optional(),
+  /** The creator's own Tiltify campaign this year; only set on the current /yogs page (content `tiltifyCampaigns`). */
+  campaign: z
+    .object({
+      name: z.string(),
+      url: z.string(),
+    })
+    .optional(),
 })
 
 export const VOD = z.object({

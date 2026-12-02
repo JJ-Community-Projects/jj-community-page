@@ -150,5 +150,20 @@ export const CharitiesStaticSchema = z.object({
   charities: z.array(CharityStaticSchema),
 })
 
+/** A creator's own campaign page, `https://tiltify.com/@<user>/<campaign>`; team campaigns (`/+<team>/…`) don't count. */
+export const PERSONAL_TILTIFY_CAMPAIGN = /^https:\/\/tiltify\.com\/@[^/?#]+\/[^/?#]+$/
+
+export const TiltifyCampaignSchema = z.object({
+  name: z.string(),
+  url: z
+    .url()
+    .regex(PERSONAL_TILTIFY_CAMPAIGN, 'Must be a personal campaign: https://tiltify.com/@<user>/<campaign>'),
+})
+
+/** `tiltifyCampaigns/<year>.yaml`: each creator's own campaign of that year, by creator id. */
+export const TiltifyCampaignsSchema = z.object({
+  campaigns: z.record(z.string(), TiltifyCampaignSchema),
+})
+
 export type CharityStatic = z.infer<typeof CharityStaticSchema>
 export type CharitiesStatic = z.infer<typeof CharitiesStaticSchema>

@@ -1,7 +1,14 @@
 import { defineCollection } from 'astro:content'
 import { glob } from 'astro/loaders'
 import { z } from 'astro/zod'
-import { CharitiesStaticSchema, CreatorSchema, ScheduleDaySchema, ScheduleSchema, TwitchUserSchema, } from './content/schema.ts'
+import {
+  CharitiesStaticSchema,
+  CreatorSchema,
+  ScheduleDaySchema,
+  ScheduleSchema,
+  TiltifyCampaignsSchema,
+  TwitchUserSchema,
+} from './content/schema.ts'
 
 const yamlLoader = (dir: string) => glob({ base: `./src/content/${dir}`, pattern: '**/*.{yaml,yml}' })
 
@@ -38,7 +45,14 @@ const charitiesCollection = defineCollection({
   schema: CharitiesStaticSchema,
 })
 
+// One file per year; only the current year's is read, by /yogs
+const tiltifyCampaignsCollection = defineCollection({
+  loader: yamlLoader('tiltifyCampaigns'),
+  schema: TiltifyCampaignsSchema,
+})
+
 export const collections = {
+  tiltifyCampaigns: tiltifyCampaignsCollection,
   creators: creators,
   schedules: schedules,
   scheduleDays: scheduleDays,
