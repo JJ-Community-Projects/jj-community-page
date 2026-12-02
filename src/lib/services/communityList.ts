@@ -9,8 +9,8 @@ import { normalizeTwitchLogin } from '../../do/utils/twitchLogins.ts'
 import { tiltifyThumbnail } from '../utils/tiltifyImages.ts'
 import { twitchThumbnail } from '../utils/twitchImages.ts'
 
-// The community page lists the top N campaigns by raised, plus every account holder.
-export const COMMUNITY_TOP_N = 100
+// The community page lists the top N campaigns by raised, plus every account holder with a campaign.
+export const COMMUNITY_TOP_N = 200
 
 export interface CommunityListSources {
   /** All account holders (`getUsers`) */
@@ -62,8 +62,8 @@ function compareFundraisers(a: CommunityFundraiser, b: CommunityFundraiser) {
   return a.key < b.key ? -1 : a.key > b.key ? 1 : 0
 }
 
-// Merges the top N campaigns with all account holders (overlap = same lowercased
-// Tiltify slug) and sorts by dono match → live → raised (GBP desc) → name.
+// Merges the top N campaigns with the account holders who have a campaign this year (overlap =
+// same lowercased Tiltify slug) and sorts by dono match → live → raised (GBP desc) → name.
 export function buildCommunityList(
   {
     users,
@@ -104,18 +104,19 @@ export function buildCommunityList(
     const key = slugKey(u.tiltifySlug)
     if (!key || items.has(key)) continue
     const c = bySlug.get(key)
-    const login = normalizeTwitchLogin(u.twitchLogin || c?.twitch)
+    if (!c) continue
+    const login = normalizeTwitchLogin(u.twitchLogin || c.twitch)
     items.set(key, {
       key,
       name: u.username,
       avatar: tileAvatar(memberAvatar(u, c)),
-      charity: c ? charityOf(c) : null,
-      raised: c?.raised ?? null,
-      tiltifyUrl: c?.tiltifyUrl ?? u.tiltifyUrl,
+      charity: charityOf(c),
+      raised: c.raised,
+      tiltifyUrl: c.tiltifyUrl,
       profileUrl: `/${key}`,
       twitchUrl: login ? `https://twitch.tv/${login}` : null,
       isLive: login ? live.has(login) : false,
-      hasActiveDonationMatch: c?.hasActiveDonationMatch ?? false,
+      hasActiveDonationMatch: c.hasActiveDonationMatch,
       tags: u.tags.map(({ tagId, name, slug, color, usage }) => ({
         id: tagId,
         name,
