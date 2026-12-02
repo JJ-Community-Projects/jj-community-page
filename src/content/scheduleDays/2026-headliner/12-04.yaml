@@ -37,15 +37,3 @@ streams:
     title: 'JAMS 3'
     subtitle: 'LOADS OF CREATORS!'
     description: 'THE JINGLE JAM'
-  - creators: [smosh]
-    owner: smosh
-    start: '2026-12-04T23:00:00Z'
-    end: '2026-12-05T02:00:00Z'
-    style:
-      background:
-        colors:
-          - '#795ADB'
-          - '#795ADB'
-        orientation: TD
-      tileSize: 4
-    title: 'KARAOKE'

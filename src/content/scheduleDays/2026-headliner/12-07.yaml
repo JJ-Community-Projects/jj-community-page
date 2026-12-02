@@ -23,18 +23,6 @@ streams:
           - '#28D1AC'
         orientation: TD
       tileSize: 3
-  - creators: [jackmanifoldtv]
-    owner: jackmanifoldtv
-    start: '2026-12-07T18:00:00Z'
-    end: '2026-12-07T21:00:00Z'
-    style:
-      background:
-        colors:
-          - '#28D1AC'
-          - '#28D1AC'
-        orientation: TD
-      tileSize: 4
-    title: 'JACK & HARRY 24 HOURS'
   - creators: [zealand]
     owner: zealand
     start: '2026-12-07T18:00:00Z'

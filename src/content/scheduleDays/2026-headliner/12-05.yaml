@@ -1,5 +1,17 @@
 date: '2026-12-05'
 streams:
+  - creators: [smosh]
+    owner: smosh
+    start: '2026-12-05T11:00:00Z'
+    end: '2026-12-05T14:00:00Z'
+    style:
+      background:
+        colors:
+          - '#795ADB'
+          - '#795ADB'
+        orientation: TD
+      tileSize: 4
+    title: 'KARAOKE'
   - creators: [gametheory]
     owner: gametheory
     start: '2026-12-05T14:00:00Z'

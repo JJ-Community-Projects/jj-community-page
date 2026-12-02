@@ -36,15 +36,3 @@ streams:
     title: 'NAKED & AFRAID'
     subtitle: 'JINGLE JAM 2026'
     description: 'JOINING EVERY SMP · LOADS OF CREATORS!'
-  - creators: [brookesharks]
-    owner: brookesharks
-    start: '2026-12-02T20:00:00Z'
-    end: '2026-12-02T20:59:00Z'
-    timeTBD: true
-    style:
-      background:
-        colors:
-          - '#795ADB'
-          - '#795ADB'
-        orientation: TD
-      tileSize: 3

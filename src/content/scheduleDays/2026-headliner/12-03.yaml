@@ -1,5 +1,16 @@
 date: '2026-12-03'
 streams:
+  - creators: [brookesharks]
+    owner: brookesharks
+    start: '2026-12-03T11:00:00Z'
+    end: '2026-12-03T14:00:00Z'
+    style:
+      background:
+        colors:
+          - '#795ADB'
+          - '#795ADB'
+        orientation: TD
+      tileSize: 3
   - creators: [mini-muka]
     owner: mini-muka
     start: '2026-12-03T14:00:00Z'
