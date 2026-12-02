@@ -34,17 +34,20 @@ export const config = os.config
     return { showSchedule: showUserFundraiser ?? true }
   })
 
+// Local dev: no caching, so content edits show up at once
+const noCache = import.meta.env.DEV
+
 export const schedule = os.schedule
   .use(
-    cacheMiddleware({
-      maxAge: 300,
-      sMaxAge: 300,
-      staleWhileRevalidate: 150,
-    }),
+    cacheMiddleware(
+      noCache
+        ? { maxAge: 0, sMaxAge: 0, staleWhileRevalidate: 0 }
+        : { maxAge: 300, sMaxAge: 300, staleWhileRevalidate: 150 },
+    ),
   )
   .handler(async ({ context }) => {
     try {
-      const yogsSchedule = await loadYogsSchedule(context.env.KV)
+      const yogsSchedule = noCache ? null : await loadYogsSchedule(context.env.KV)
 
       if (yogsSchedule) {
         return yogsSchedule
@@ -72,7 +75,7 @@ export const schedule = os.schedule
         }
       }
       const result = await getYogsScheduleFromContent(year ?? 2024)
-      await storeYogsSchedule(context.env.KV, result, 300)
+      if (!noCache) await storeYogsSchedule(context.env.KV, result, 300)
       return result
     } catch (e) {
       console.error('yogs.schedule', e)
