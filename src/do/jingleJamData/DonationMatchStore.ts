@@ -1,4 +1,7 @@
-import { TiltifyAPI } from '../../lib/TiltifyAPI.ts'
+import {
+  TiltifyAPI,
+  type TiltifyDonationMatch,
+} from '../../lib/TiltifyAPI.ts'
 import type { JJCampaign } from '../types/JJAPIModel.ts'
 import { chunk } from '../utils/chunk.ts'
 import type { TiltifyStore } from './TiltifyStore.ts'
@@ -11,7 +14,7 @@ import type { TiltifyStore } from './TiltifyStore.ts'
 // Owns storage key: `donation-matches:state`.
 type CampaignMatchState = {
   fetchedAt: number // epoch ms of the last completed query attempt
-  activeStarts: string | null // latest startsAt ISO among active matches, else null
+  activeStarts: string | null // latest start (inserted_at) ISO among active matches, else null
 }
 
 export type DonationMatchState = Record<string, CampaignMatchState>
@@ -20,6 +23,22 @@ const STATE_KEY = 'donation-matches:state'
 const SWEEP_LIMIT = 100
 const STALE_MS = 10 * 60 * 1000
 const BATCH_SIZE = 20
+
+// Latest start (epoch ms) among the active matches, else null. The start is
+// `inserted_at`: Tiltify's `starts_at` is the deadline (equals `ends_at`).
+// Unparseable or missing dates count as absent.
+export function latestActiveMatchStart(
+  matches: TiltifyDonationMatch[],
+): number | null {
+  let latestMs: number | null = null
+  for (const m of matches) {
+    if (!m.active || !m.inserted_at) continue
+    const ms = Date.parse(m.inserted_at)
+    if (Number.isNaN(ms)) continue
+    if (latestMs === null || ms > latestMs) latestMs = ms
+  }
+  return latestMs
+}
 
 export class DonationMatchStore {
   constructor(
@@ -64,19 +83,7 @@ export class DonationMatchStore {
           }
 
           // OK response with no active match ⇒ nothing running any more.
-          let latestMs: number | null = null
-          for (const m of resp.data ?? []) {
-            if (!m.active) continue
-            // Tiltify serialises dates as ISO strings (the generated type says
-            // Date); treat anything unparseable as absent rather than throwing
-            // away the whole sweep.
-            const ms =
-              typeof m.startsAt === 'string'
-                ? Date.parse(m.startsAt)
-                : m.startsAt?.getTime()
-            if (typeof ms !== 'number' || Number.isNaN(ms)) continue
-            if (latestMs === null || ms > latestMs) latestMs = ms
-          }
+          const latestMs = latestActiveMatchStart(resp.data ?? [])
           return [
             c.id,
             {

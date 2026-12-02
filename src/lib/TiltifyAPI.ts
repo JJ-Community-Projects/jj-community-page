@@ -5,7 +5,6 @@ import { tokens } from './db/schema/auth-schema.ts'
 import { and, eq, type InferSelectModel } from 'drizzle-orm'
 import { drizzle, type DrizzleD1Database } from 'drizzle-orm/d1'
 import { TiltifyTokenCache } from './db/cache/TiltifyTokenCache.ts'
-import type { DonationMatchPaginatedResponse1 } from './externalAPI/tiltify/api/src/models/DonationMatchPaginatedResponse1.ts'
 
 export type TiltifyToken = {
   accessToken: string
@@ -111,6 +110,21 @@ export interface TiltifyCampaignMetadata {
 export interface TiltifyCampaignsResponse {
   data: TiltifyCampaignData[]
   metadata: TiltifyCampaignMetadata
+}
+
+// Raw wire shape (snake_case) of GET /campaigns/{id}/donation_matches — only the
+// fields we read. Don't cast to the generated camelCase DonationMatch model:
+// the raw JSON never has `startsAt`.
+// `starts_at` is NOT the start: on live data it equals `ends_at` (the match
+// deadline, creation + ~13 d). `inserted_at` is when the match was created,
+// i.e. when it started.
+export interface TiltifyDonationMatch {
+  active: boolean
+  inserted_at: string | null
+}
+
+export interface TiltifyDonationMatchesResponse {
+  data: TiltifyDonationMatch[] | null
 }
 
 export interface TiltifyErrorFields {
@@ -389,7 +403,7 @@ export class TiltifyAPI {
   async getCampaignDonationMatches(
     campaignId: string,
     token?: string | null,
-  ): Promise<DonationMatchPaginatedResponse1 | null> {
+  ): Promise<TiltifyDonationMatchesResponse | null> {
     if (!token) {
       token = await this.getAppToken()
     }
@@ -407,6 +421,12 @@ export class TiltifyAPI {
           },
         },
       )
+      // Team campaigns (`team_event`, tiltify.com/+team/…) and auctions have
+      // no campaign donation_matches endpoint; Tiltify answers 404. They can't
+      // carry a match we can see, so treat it as "no matches", not a failure.
+      if (resp.status === 404) {
+        return { data: [] }
+      }
       if (!resp.ok) {
         console.error(
           'getCampaignDonationMatches error:',
@@ -415,7 +435,7 @@ export class TiltifyAPI {
         )
         return null
       }
-      return (await resp.json()) as DonationMatchPaginatedResponse1
+      return (await resp.json()) as TiltifyDonationMatchesResponse
     } catch (error) {
       console.error('getCampaignDonationMatches error:', campaignId, error)
       return null
