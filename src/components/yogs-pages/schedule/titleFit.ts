@@ -4,7 +4,7 @@ import { BEBAS_ADVANCE, BEBAS_KERN } from './bebasMetrics.ts'
 // the tile width (turned into CSS by fittedBlockWidth).
 
 export const TITLE_TRACKING = 0.02
-export const TITLE_LEADING = 0.86
+export const TITLE_LEADING = 0.95
 export const SUBTITLE_SIZE = 0.095
 export const SUBTITLE_TRACKING = 0.05
 export const SUBTITLE_LEADING = 1.05
