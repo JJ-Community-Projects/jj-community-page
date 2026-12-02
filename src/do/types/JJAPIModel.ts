@@ -59,6 +59,10 @@ export interface JJCampaign {
   startTime: string | null;
   raised: number;
   goal: number;
+  // 'team_event' for a Tiltify team's campaign (its raised is the sum of its members' campaigns,
+  // which the JJ API lists too; `user` is the team owner), else 'campaign'
+  type?: string;
+  team?: { name: string; slug: string; avatar: string; url: string } | null;
   user: JJUser;
 }
 

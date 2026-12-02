@@ -26,6 +26,7 @@ const HEX_COLOR = /^#[0-9a-f]{3,8}$/i
 import type { CurrencyStore } from './CurrencyStore.ts'
 import type { UserTagsBuilder, UserWithTags } from './UserTagsBuilder.ts'
 import type { DonationMatchStore } from './DonationMatchStore.ts'
+import type { JJCampaign } from '../types/JJAPIModel.ts'
 
 // A TV cause plus the event year of the raw cause it was built from.
 export type StoredTVCause = JJCauseTVType & { year?: number }
@@ -36,6 +37,8 @@ const CAMPAIGN_DISPLAY_KEYS = 'campaigns:display:keys'
 const CAMPAIGN_DISPLAY_PREFIX = 'campaign:display:'
 // DO storage `delete(keys)` takes at most 128 keys per call.
 const MAX_KEYS_PER_DELETE = 128
+
+const isTeamEvent = (c: JJCampaign) => c.type === 'team_event'
 
 // TV/display projections (the hot read path for the Twitch extension and
 // overlay). Reads from the Tiltify/Twitch/Currency/UserTags modules plus D1.
@@ -148,7 +151,9 @@ export class DisplayBuilder {
 
       // Build display items for ALL campaigns
       const displayEntries: Record<string, JJCampaignTVType> = {}
-      const allDisplayList: JJCampaignTVType[] = await Promise.all(
+      // Team campaigns' per-owner keys, used only when the owner has no campaign of their own
+      const teamEntries: Record<string, JJCampaignTVType> = {}
+      const builtList: JJCampaignTVType[] = await Promise.all(
         rawCampaigns.map(async (c) => {
           const userSlug = c.user.slug
           const login = this.tiltify.campaignTwitchLogin(
@@ -196,13 +201,21 @@ export class DisplayBuilder {
             donationMatchStartsAt:
               matchStarts === null ? null : new Date(matchStarts),
           }
-          displayEntries[`campaign:display:${userSlug}`] = display
+          const entries = isTeamEvent(c) ? teamEntries : displayEntries
+          entries[`campaign:display:${userSlug}`] = display
           if (twitchId !== '') {
-            displayEntries[`campaign:display:twitchId:${twitchId}`] = display
+            entries[`campaign:display:twitchId:${twitchId}`] = display
           }
           return display
         }),
       )
+      // A team campaign's raised is the sum of its members' campaigns, which are listed too, and
+      // its `user` is the team owner: listed, the owner showed twice (F-108). Leave it out of the
+      // list; for the owner's channel only when they have no campaign of their own.
+      const allDisplayList = builtList.filter((_, i) => !isTeamEvent(rawCampaigns[i]))
+      for (const [key, display] of Object.entries(teamEntries)) {
+        displayEntries[key] ??= display
+      }
 
       // Batch write all campaign display entries
       await this.storage.put(displayEntries)
