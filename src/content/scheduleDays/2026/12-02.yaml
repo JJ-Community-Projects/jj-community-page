@@ -17,7 +17,7 @@ streams:
       - type: youtube
         label: Youtube Live
         link: https://www.youtube.com/watch?v=6pEKNvs1Rv0
-  - creators: [tom, lewis, lydia, ravs]
+  - creators: [tom, lewis, lydia, gee, ravs]
     start: '2026-12-02T14:00:00Z'
     end: '2026-12-02T17:00:00Z'
     style:
