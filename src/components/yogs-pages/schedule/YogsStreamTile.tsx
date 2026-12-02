@@ -102,12 +102,12 @@ const liveBadgeSize =
   'text-[length:calc(var(--yogs-rem)*0.625)]/[1.2] gap-[calc(var(--yogs-rem)*0.25)] px-[calc(var(--yogs-rem)*0.5)] py-[calc(var(--yogs-rem)*0.125)] [&>span]:size-[calc(var(--yogs-rem)*0.375)]'
 
 // Keep in step with CHIP_GAP_REM and countdownRem (titleFit.ts)
-const chipGap = 'mt-[calc(var(--yogs-rem)*0.25)]'
+const chipGap = 'mt-[calc(var(--yogs-rem)*0.125)]'
 
 const countdownSize = (size: number) =>
   size <= 2
-    ? 'text-[length:calc(var(--yogs-rem)*0.625)]/[1.2]'
-    : 'text-[length:calc(var(--yogs-rem)*0.75)]/[1.333]'
+    ? 'text-[length:calc(var(--yogs-rem)*0.5625)]/[1.222]'
+    : 'text-[length:calc(var(--yogs-rem)*0.6875)]/[1.364]'
 
 export const YogsStreamTile: Component<YogsStreamTileProps> = (props) => {
   const modal = createModalSignal()

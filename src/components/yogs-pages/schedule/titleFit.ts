@@ -19,11 +19,11 @@ const FALLBACK_ADVANCE = 0.4
 
 /** In --yogs-rem; `top` is the VOD icon row, kept free on every tile */
 export const RESERVE_REM = { avatars: 1.5, live: 1.25, top: 0.75 }
-export const CHIP_GAP_REM = 0.25
+export const CHIP_GAP_REM = 0.125
 export const AVATARS_MIN_SIZE = 3
 
 export const countdownRem = (size: number) =>
-  size >= 3 ? { font: 0.75, line: 1 } : { font: 0.625, line: 0.75 }
+  size >= 3 ? { font: 0.6875, line: 0.9375 } : { font: 0.5625, line: 0.6875 }
 
 export interface TitleFit {
   /** font size = block / em */
