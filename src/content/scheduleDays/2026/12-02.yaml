@@ -34,7 +34,7 @@ streams:
       - type: youtube
         label: Youtube Live
         link: https://www.youtube.com/watch?v=p6FAIyo-X04
-  - creators: [boba, briony, ravs, ben, lydia, osie]
+  - creators: [boba, ravs, osie, lydia, gee, ben, briony]
     start: '2026-12-02T17:00:00Z'
     end: '2026-12-02T20:00:00Z'
     style:
@@ -51,7 +51,7 @@ streams:
       - type: youtube
         label: Youtube Live
         link: https://www.youtube.com/watch?v=XbrYJ5QQScY
-  - creators: [pedguin, rtgame]
+  - creators: [pedguin, rtgame, fionn, ben, gee, osie, daltos, lolipopgi]
     start: '2026-12-02T20:00:00Z'
     end: '2026-12-02T23:00:00Z'
     style:
