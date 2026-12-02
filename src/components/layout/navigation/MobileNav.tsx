@@ -3,7 +3,6 @@ import { Dialog as KDialog } from '@kobalte/core/dialog'
 import { FaSolidBars, FaSolidXmark } from 'solid-icons/fa'
 import { IconButton } from '../../ui/Button'
 import { cn, focusRing } from '../../ui/cn'
-import { DonateIcon } from '../../common/icons/JJIcons'
 import { type NavItem, isActive } from './navItems'
 import { ThemeSegmented } from './ThemeSwitch'
 
@@ -63,13 +62,8 @@ export const MobileNav: Component<MobileNavProps> = (props) => (
                         aria-current={
                           item.href === props.current ? 'page' : undefined
                         }
-                        target={item.external ? '_blank' : undefined}
-                        rel={item.external ? 'noopener' : undefined}
                       >
                         {item.label}
-                        <Show when={item.external}>
-                          <DonateIcon class="text-primary-text size-4" />
-                        </Show>
                       </a>
                     }
                   >

@@ -2,8 +2,6 @@
 export type NavItem = {
   label: string
   href: string
-  /** Opens in a new tab (Donate). */
-  external?: boolean
   children?: NavItem[]
 }
 
@@ -13,7 +11,6 @@ type MainNavOptions = {
   /** Years with a visible Yogscast schedule, newest first. */
   yogsYears: string[]
   loggedIn: boolean
-  showDonate: boolean
 }
 
 export const mainNav = (options: MainNavOptions): NavItem[] => [
@@ -44,9 +41,6 @@ export const mainNav = (options: MainNavOptions): NavItem[] => [
   options.loggedIn
     ? { label: 'Dashboard', href: '/dashboard' }
     : { label: 'Login', href: '/login' },
-  ...(options.showDonate
-    ? [{ label: 'Donate', href: DONATE_URL, external: true }]
-    : []),
 ]
 
 export const pwaNav = (yogsYears: string[]): NavItem[] => [
@@ -77,7 +71,6 @@ export const currentHref = (items: NavItem[], path: string) => {
     path.length > 1 ? path.replace(/\.html$/, '').replace(/\/+$/, '') : path
   const hrefs = items
     .flatMap((item) => [item, ...(item.children ?? [])])
-    .filter((item) => !item.external)
     .map((item) => item.href)
   return hrefs
     .filter((href) => (href === '/' ? trimmed === '/' : matches(href, trimmed)))

@@ -9,9 +9,9 @@ import jj_image_2x from '../../../images/Jingle_Jam_Logo_White_168.webp'
 import jj_image_dark from '../../../images/Jingle_Jam_Logo_DARK_84.webp'
 import jj_image_dark_2x from '../../../images/Jingle_Jam_Logo_DARK_168.webp'
 import { SITE_URL } from '../../../lib/utils/canonical.ts'
-import { DonateIcon } from '../../common/icons/JJIcons'
 import { cn, focusRing, tileSurface } from '../../ui/cn'
 import { HeaderCountdown } from './HeaderCountdown'
+import { HeaderDonate } from './HeaderDonate'
 import { MobileNav } from './MobileNav'
 import { ThemeMenu } from './ThemeSwitch'
 import { currentHref, isActive, mainNav, pwaNav } from './navItems'
@@ -32,19 +32,14 @@ const yogsYears = (await getCollection('schedules'))
 
 const now = new Date()
 const year = now.getFullYear()
-const showDonate =
-  now > new Date(`${year}-12-01T17:00:00Z`) && now < new Date(`${year}-12-14T23:59:59Z`)
-
-// The countdown to the next Jingle Jam, hidden while it runs: 1 Dec 17:00 UK until 15 Dec 00:00 UK
-// (UK time is UTC in December). From 15 Dec it counts to next year's start (jjDates).
-const showCountdown = !(
+// 1 Dec 17:00 until 15 Dec 00:00 UK (UTC in December): Donate button instead of the countdown.
+const isJJ =
   now >= new Date(`${year}-12-01T17:00:00Z`) && now < new Date(`${year}-12-15T00:00:00Z`)
-)
 
 const items =
   nav === 'pwa'
     ? pwaNav(yogsYears)
-    : mainNav({ yogsYears, loggedIn: !!Astro.locals.session, showDonate })
+    : mainNav({ yogsYears, loggedIn: !!Astro.locals.session })
 const current = currentHref(items, Astro.url.pathname)
 const home = nav === 'pwa' ? '/pwa' : '/'
 
@@ -119,21 +114,6 @@ const linkClass = (active: boolean) =>
                 </ul>
               </div>
             </li>
-          ) : item.external ? (
-            <li>
-              <a
-                href={item.href}
-                target="_blank"
-                rel="noopener"
-                class={cn(
-                  'flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-sm font-semibold text-primary transition-colors hover:bg-surface dark:hover:bg-neutral-200',
-                  focusRing,
-                )}
-              >
-                {item.label}
-                <DonateIcon class="size-4" />
-              </a>
-            </li>
           ) : (
             <li>
               <a
@@ -154,7 +134,7 @@ const linkClass = (active: boolean) =>
   </nav>
   {/* Next to the menu button on mobile; top right of the viewport from md up (MobileNav is md:hidden) */}
   <div class="flex items-center gap-2 md:absolute md:top-3 md:right-4">
-    {showCountdown && <HeaderCountdown client:only="solid-js" />}
+    {isJJ ? <HeaderDonate /> : <HeaderCountdown client:only="solid-js" />}
     <MobileNav client:load items={items} current={current} />
   </div>
 </header>

@@ -6,6 +6,7 @@ import {
   useNextJJStartDate,
 } from '../../../lib/utils/jjDates'
 import { cn, tileSurface } from '../../ui/cn'
+import { HeaderDonate } from './HeaderDonate'
 
 const units = ['days', 'hours', 'minutes', 'seconds'] as const
 
@@ -29,15 +30,15 @@ const format = (duration: Duration) => {
 /**
  * "Countdown to 2026" over the time left, as a tile-coloured chip in the site header: next to the
  * menu button on mobile, top right on desktop. Always counts to the next Jingle Jam (from 15 Dec to
- * next year's) and is hidden while one runs, by SiteHeader on the server and here once the start
- * passes on an open page. Mounted client:only, so the server never renders a frozen time.
+ * next year's) and swaps to HeaderDonate once it starts. Mounted client:only, so the server never
+ * renders a frozen time.
  */
 export const HeaderCountdown: Component = () => {
   const isJJ = useIsJJ()
   const nextJJStartDate = useNextJJStartDate()
   const countdown = useJJStartCountdown()
   return (
-    <Show when={!isJJ()}>
+    <Show when={!isJJ()} fallback={<HeaderDonate />}>
       <div
         role="timer"
         aria-label={`Countdown to Jingle Jam ${nextJJStartDate().year}`}
