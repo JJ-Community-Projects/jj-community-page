@@ -11,6 +11,7 @@ streams:
         orientation: TD
       tileSize: 3
     title: 'SIM SATURDAY'
+    titleLines: ['SIM', 'SATURDAY']
     subtitle: 'ZYLUS & BOBA'
   - creators: [rtgame, sips, ravs, boba]
     start: '2026-12-05T14:00:00Z'
@@ -23,6 +24,7 @@ streams:
         orientation: TD
       tileSize: 3
     title: 'RTGAME''S HOUSE FLIPPER TOURNAMENT'
+    titleLines: ['RTGAME''S', 'HOUSE FLIPPER', 'TOURNAMENT']
     subtitle: 'SIPS, RAVS & BOBA POVS'
   - creators: [lewis, duncan, spiff, kirsty, daltos, rythian]
     start: '2026-12-05T17:00:00Z'
@@ -35,5 +37,6 @@ streams:
         orientation: TD
       tileSize: 6
     title: 'SID MEIER''S CIV 5 ON THE 5TH'
+    titleLines: ['SID MEIER''S', 'CIV 5', 'ON THE 5TH']
     subtitle: 'LEWIS, DUNCAN, SPIFF, KIRSTY, DALTOS, RYTHIAN'
     description: '13TH ANNIVERSARY'

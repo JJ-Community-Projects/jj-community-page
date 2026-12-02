@@ -38,6 +38,7 @@ interface CompactDay {
 
 interface CompactStream {
   title: string
+  titleLines?: string[]
   subtitle?: string
   description?: string
   markdownDescription?: string
@@ -71,6 +72,7 @@ export function compactYogsSchedule(
 
   const compactStream = (stream: YogsStream): CompactStream => ({
     title: stream.title,
+    titleLines: stream.titleLines,
     subtitle: stream.subtitle,
     description: stream.description,
     markdownDescription: stream.markdownDescription,
@@ -141,6 +143,7 @@ export function expandYogsSchedule(compact: CompactYogsSchedule): YogsSchedule {
         )
         return {
           title: stream.title,
+          titleLines: stream.titleLines,
           subtitle: stream.subtitle,
           description: stream.description,
           markdownDescription: stream.markdownDescription,

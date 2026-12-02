@@ -11,6 +11,7 @@ streams:
         orientation: TD
       tileSize: 3
     title: 'TRIMMING THE TREE!'
+    titleLines: ['TRIMMING', 'THE TREE!']
     subtitle: 'OFFICE CAM'
     vods:
       - type: youtube
@@ -30,6 +31,7 @@ streams:
         orientation: TD
       tileSize: 3
     title: 'TOM & BEN GET WARMED UP'
+    titleLines: ['TOM & BEN', 'GET WARMED UP']
     subtitle: 'HYPE STREAM'
     vods:
       - type: youtube
@@ -49,6 +51,7 @@ streams:
         orientation: TD
       tileSize: 3
     title: 'JINGLE CATS'
+    titleLines: ['JINGLE', 'CATS']
     subtitle: 'LEWIS & SIMON'
     vods:
       - type: youtube
@@ -68,6 +71,7 @@ streams:
         orientation: TD
       tileSize: 3
     title: 'TRAINS & GIN'
+    titleLines: ['TRAINS', '& GIN']
     subtitle: 'LEWIS, DUNCAN, SPIFF & FRIENDS'
     vods:
       - type: youtube

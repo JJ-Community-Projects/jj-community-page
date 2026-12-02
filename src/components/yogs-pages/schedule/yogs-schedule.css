@@ -235,6 +235,16 @@ html[data-yogs-avatars='off'] .yogs-grid .yogs-avatars {
   display: none;
 }
 
+/* reserveCss (titleFit.ts) */
+html[data-yogs-avatars='off'] .yogs-grid {
+  --yogs-avatars: 0;
+}
+
+/* cqh for titleFit.ts */
+.yogs-tile {
+  container-type: size;
+}
+
 @media (prefers-reduced-motion: reduce) {
   /* Both tint sets at half strength, standing still */
   .yogs-grid::before,
@@ -261,6 +271,71 @@ html[data-yogs-avatars='off'] .yogs-grid .yogs-avatars {
 
 .yogs-tile-cell {
   padding: calc(var(--yogs-tile-gap) / 2);
+}
+
+/* Poster-style connector to the tile above (data-join, YogsStreamTile) */
+.yogs-join {
+  position: relative;
+}
+
+.yogs-join::before {
+  --yogs-join-r: calc(var(--yogs-tile-gap) / 2);
+  /* Under both tiles, so a pressed tile stays joined */
+  --yogs-join-overlap: calc(var(--yogs-rem) * 0.25);
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: calc(var(--yogs-join-r) * -1 - var(--yogs-join-overlap));
+  left: 50%;
+  width: calc(12% + var(--yogs-tile-gap));
+  height: calc(var(--yogs-tile-gap) + 2 * var(--yogs-join-overlap));
+  translate: -50% 0;
+  background: var(--data);
+  mask:
+    radial-gradient(
+      circle at 0 50%,
+      #0000 calc(var(--yogs-join-r) - 0.5px),
+      #000 var(--yogs-join-r)
+    ),
+    radial-gradient(
+      circle at 100% 50%,
+      #0000 calc(var(--yogs-join-r) - 0.5px),
+      #000 var(--yogs-join-r)
+    );
+  mask-composite: intersect;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+[data-theme='dark'] .yogs-join::before {
+  background: var(--data-dim);
+}
+
+.yogs-join[data-join]::before {
+  opacity: 1;
+}
+
+/* Fade in with tiles added by the week switch */
+@starting-style {
+  :root:active-view-transition .yogs-join[data-join]::before {
+    opacity: 0;
+  }
+}
+
+/* See-through tiles: no overlap */
+.yogs-join[data-join='ended']::before,
+.yogs-join[data-join='dimmed']::before {
+  --yogs-join-overlap: 0.5px;
+}
+
+.yogs-join[data-join='ended']::before {
+  opacity: 0.8;
+}
+
+.yogs-join[data-join='dimmed']::before {
+  opacity: 0.4;
+  filter: saturate(0);
 }
 
 .timezone {

@@ -14,7 +14,12 @@ export const YogsScheduleDay: Component<YogsScheduleDayProps> = (props) => {
     <div class="day-container flex flex-col">
       <ScheduleDayHeader day={props.day} />
       <Index each={props.day.streams}>
-        {(stream) => <YogsStreamTile stream={stream()} />}
+        {(stream, i) => (
+          <YogsStreamTile
+            stream={stream()}
+            prev={i > 0 ? props.day.streams[i - 1] : undefined}
+          />
+        )}
       </Index>
     </div>
   )
