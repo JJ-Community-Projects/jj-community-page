@@ -16,7 +16,7 @@ streams:
       - type: youtube
         label: Youtube Live
         link: https://www.youtube.com/watch?v=3zpnTpmVTsg
-  - creators: [boba, kirsty, ravs]
+  - creators: [kirsty, ben, maraholmes, ravs, gee, harry, osie, bouphe, boba]
     start: '2026-12-03T14:00:00Z'
     end: '2026-12-03T17:00:00Z'
     style:
