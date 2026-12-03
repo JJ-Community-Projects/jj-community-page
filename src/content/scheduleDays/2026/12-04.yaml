@@ -13,7 +13,11 @@ streams:
     title: 'PIXEL PIXIES'
     titleLines: ['PIXEL', 'PIXIES']
     subtitle: 'BOUPHE & GEE'
-  - creators: [bouphe, kirsty, briony, pedguin, sips, ravs]
+    vods:
+      - type: youtube
+        label: Youtube Live
+        link: https://www.youtube.com/watch?v=2pRFwjjGG6k
+  - creators: [bouphe, kirsty, briony, pedguin, sips, ravs, lydia]
     start: '2026-12-04T14:00:00Z'
     end: '2026-12-04T17:00:00Z'
     style:
@@ -26,6 +30,10 @@ streams:
     title: 'THE SECRET SANTA SHOW'
     titleLines: ['THE SECRET', 'SANTA SHOW']
     subtitle: 'WITH SANTA BOUPHE & FRIENDS'
+    vods:
+      - type: youtube
+        label: Youtube Live
+        link: https://www.youtube.com/watch?v=bkSVCETgB_Q
   - creators: [simon_clark, kirsty, briony, rtgame, sips, ravs]
     start: '2026-12-04T17:00:00Z'
     end: '2026-12-04T20:00:00Z'
@@ -39,6 +47,10 @@ streams:
     title: 'DR SIMON CLARK''S POINTLESS GAME SHOW'
     titleLines: ['DR SIMON CLARK''S', 'POINTLESS', 'GAME SHOW']
     subtitle: 'WITH LOADS OF YOGS'
+    vods:
+      - type: youtube
+        label: Youtube Live
+        link: https://www.youtube.com/watch?v=CjVSJVBh1Fc
   - creators: [nilesy, rythian, zylus, kirsty]
     start: '2026-12-04T20:00:00Z'
     end: '2026-12-04T23:00:00Z'
@@ -52,3 +64,7 @@ streams:
     title: 'THE PROTESSIONAL STREM'
     titleLines: ['THE', 'PROTESSIONAL', 'STREM']
     subtitle: 'WITH NILESY & FRIENDS!'
+    vods:
+      - type: youtube
+        label: Youtube Live
+        link: https://www.youtube.com/watch?v=CNwxLxraQkU

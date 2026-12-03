@@ -17,6 +17,9 @@ streams:
       - type: youtube
         label: Youtube Live
         link: https://www.youtube.com/watch?v=6pEKNvs1Rv0
+      - type: twitch
+        label: Twitch
+        link: https://www.twitch.tv/videos/2946985663?t=00h13m49s
   - creators: [tom, lewis, lydia, gee, ravs]
     start: '2026-12-02T14:00:00Z'
     end: '2026-12-02T17:00:00Z'
@@ -34,6 +37,9 @@ streams:
       - type: youtube
         label: Youtube Live
         link: https://www.youtube.com/watch?v=p6FAIyo-X04
+      - type: twitch
+        label: Twitch
+        link: https://www.twitch.tv/videos/2946985663?t=03h15m33s
   - creators: [boba, ravs, osie, lydia, gee, ben, briony]
     start: '2026-12-02T17:00:00Z'
     end: '2026-12-02T20:00:00Z'
@@ -51,6 +57,9 @@ streams:
       - type: youtube
         label: Youtube Live
         link: https://www.youtube.com/watch?v=XbrYJ5QQScY
+      - type: twitch
+        label: Twitch
+        link: https://www.twitch.tv/videos/2946985663?t=06h18m53s
   - creators: [pedguin, rtgame, fionn, ben, gee, osie, daltos, lolipopgi]
     start: '2026-12-02T20:00:00Z'
     end: '2026-12-02T23:00:00Z'
@@ -68,3 +77,6 @@ streams:
       - type: youtube
         label: Youtube Live
         link: https://www.youtube.com/watch?v=EBbZhoYoe5w
+      - type: twitch
+        label: Twitch
+        link: https://www.twitch.tv/videos/2946985663?t=09h30m25s
