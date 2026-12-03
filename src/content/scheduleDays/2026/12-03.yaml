@@ -32,7 +32,7 @@ streams:
       - type: youtube
         label: Youtube Live
         link: https://www.youtube.com/watch?v=rGNZuHUGkB0
-  - creators: [lewis, zylus, briony, gee, osie, duncan, ben, hatfilms, pedguin, rtgame, rythian, kirsty, mscupcakes, ravs, zoey, daltos, maraholmes]
+  - creators: [lewis, zylus, briony, gee, osie, duncan, ben, hat_films, pedguin, rtgame, rythian, kirsty, mscupcakes, ravs, zoey, daltos, maraholmes, nilesy]
     start: '2026-12-03T17:00:00Z'
     end: '2026-12-03T23:00:00Z'
     style:
