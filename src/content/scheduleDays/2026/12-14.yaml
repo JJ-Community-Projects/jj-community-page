@@ -39,7 +39,7 @@ streams:
     title: 'CHRISTMAS RADIO PLAY'
     titleLines: ['CHRISTMAS', 'RADIO PLAY']
     subtitle: 'TOM BATES, BRIONY & MORE'
-  - creators: [zylus]
+  - creators: [zylus, boba]
     start: '2026-12-14T20:00:00Z'
     end: '2026-12-14T23:00:00Z'
     style:
