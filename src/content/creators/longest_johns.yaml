@@ -2,8 +2,8 @@ link: https://www.youtube.com/@thelongestjohns
 name: The Longest Johns
 type: friend
 profileImage:
-  large: https://yt3.googleusercontent.com/EkgcYfQRjZiBNJcRb0ymZMGZ0HaWAStzGbzFEYG6m1Y-b8eyhQ4xNi8F3UfPYrcN4syEe8HNvw=s300-c-k-c0x00ffffff-no-rj
-  small: https://yt3.googleusercontent.com/EkgcYfQRjZiBNJcRb0ymZMGZ0HaWAStzGbzFEYG6m1Y-b8eyhQ4xNi8F3UfPYrcN4syEe8HNvw=s70-c-k-c0x00ffffff-no-rj
+  large: https://static-cdn.jtvnw.net/jtv_user_pictures/3890202f-2d4c-4973-95b1-d861fe6f627e-profile_image-300x300.png
+  small: https://static-cdn.jtvnw.net/jtv_user_pictures/3890202f-2d4c-4973-95b1-d861fe6f627e-profile_image-70x70.png
 links:
   - name: Twitter
     type: twitter
@@ -17,3 +17,4 @@ links:
   - name: YouTube
     type: youtube
     url: https://www.youtube.com/@thelongestjohns
+twitchUser: longestjohnsgaming
