@@ -34,7 +34,7 @@ streams:
       - type: youtube
         label: Youtube Live
         link: https://www.youtube.com/watch?v=bkSVCETgB_Q
-  - creators: [simon_clark, hat_films, osie, harry, gee, briony, bouphe, kirsty, ravs, lydia, pedguin, rtgame, sips, sarah, tom]
+  - creators: [simon_clark, hat_films, osie, harry, gee, briony, bouphe, ravs, lydia, pedguin, rtgame, sips, sarah, tom, kirsty, maraholmes, lolipopgi]
     start: '2026-12-04T17:00:00Z'
     end: '2026-12-04T20:00:00Z'
     style:
