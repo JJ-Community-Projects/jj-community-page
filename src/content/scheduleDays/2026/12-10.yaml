@@ -1,13 +1,54 @@
 date: '2026-12-10'
 streams:
-  - creators: []
+  - creators: [ben, maraholmes, pedguin]
     start: '2026-12-10T11:00:00Z'
+    end: '2026-12-10T14:00:00Z'
+    style:
+      background:
+        colors:
+          - '#7AA80B'
+          - '#7AA80B'
+        orientation: TD
+      tileSize: 3
+    title: 'SPELLCASTING 101'
+    titleLines: ['SPELLCASTING', '101']
+    subtitle: 'BEN, MARA & PEDGUIN'
+  - creators: [sips, pyrion, lewis]
+    start: '2026-12-10T14:00:00Z'
+    end: '2026-12-10T17:00:00Z'
+    style:
+      background:
+        colors:
+          - '#7AA80B'
+          - '#7AA80B'
+        orientation: TD
+      tileSize: 3
+    title: 'TRIFORCE LADS LIVE'
+    titleLines: ['TRIFORCE', 'LADS LIVE']
+    subtitle: 'SIPS, PYRION & LEWIS'
+  - creators: [simon, harry, tom, lydia, sarah]
+    start: '2026-12-10T17:00:00Z'
+    end: '2026-12-10T20:00:00Z'
+    style:
+      background:
+        colors:
+          - '#7AA80B'
+          - '#7AA80B'
+        orientation: TD
+      tileSize: 3
+    title: 'SIMON''S IMPORTANT VIDEOS'
+    titleLines: ['SIMON''S', 'IMPORTANT', 'VIDEOS']
+    subtitle: 'SIMON, HARRY, TOM, LYDIA & SARAH'
+  - creators: [longest_johns]
+    start: '2026-12-10T20:00:00Z'
     end: '2026-12-10T23:00:00Z'
     style:
       background:
         colors:
-          - '#7AA70E'
-          - '#7AA70E'
+          - '#7AA80B'
+          - '#7AA80B'
         orientation: TD
-      tileSize: 12
-    title: TBA
+      tileSize: 3
+    title: 'SHANTYOKE WITH THE LONGEST JOHNS'
+    titleLines: ['SHANTYOKE', 'WITH THE', 'LONGEST JOHNS']
+    subtitle: '& FRIENDS!'

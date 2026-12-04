@@ -1,13 +1,55 @@
 date: '2026-12-13'
 streams:
-  - creators: []
+  - creators: [fionn, mousie]
     start: '2026-12-13T11:00:00Z'
+    end: '2026-12-13T14:00:00Z'
+    style:
+      background:
+        colors:
+          - '#D23E98'
+          - '#D23E98'
+        orientation: TD
+      tileSize: 3
+    title: 'SUNDAY PICK & MIX'
+    titleLines: ['SUNDAY', 'PICK & MIX']
+    subtitle: 'FIONN & MOUSIE'
+  - creators: [ravs, sips, gee, pyrion]
+    start: '2026-12-13T14:00:00Z'
+    end: '2026-12-13T17:00:00Z'
+    style:
+      background:
+        colors:
+          - '#D23E98'
+          - '#D23E98'
+        orientation: TD
+      tileSize: 3
+    title: 'SILLY SHOOTERS'
+    titleLines: ['SILLY', 'SHOOTERS']
+    subtitle: 'RAVS, SIPS, GEE & PYRION'
+  - creators: [boba]
+    start: '2026-12-13T17:00:00Z'
+    end: '2026-12-13T20:00:00Z'
+    style:
+      background:
+        colors:
+          - '#D23E98'
+          - '#D23E98'
+        orientation: TD
+      tileSize: 3
+    title: 'GARTIC PHONE'
+    titleLines: ['GARTIC', 'PHONE']
+    subtitle: 'IN MINECRAFT'
+    description: 'TWO LOBBIES WITH LOADS OF CREATORS'
+  - creators: [boba, mousie]
+    start: '2026-12-13T20:00:00Z'
     end: '2026-12-13T23:00:00Z'
     style:
       background:
         colors:
-          - '#D23D99'
-          - '#D23D99'
+          - '#D23E98'
+          - '#D23E98'
         orientation: TD
-      tileSize: 12
-    title: TBA
+      tileSize: 3
+    title: 'DRESSMAKER DRESS-OFF'
+    titleLines: ['DRESSMAKER', 'DRESS-OFF']
+    subtitle: 'BOBA, MOUSIE & FRIENDS'

@@ -1,13 +1,43 @@
 date: '2026-12-09'
 streams:
-  - creators: []
+  - creators: [pedguin, ravs, martyn, lolipopgi]
     start: '2026-12-09T11:00:00Z'
+    end: '2026-12-09T14:00:00Z'
+    style:
+      background:
+        colors:
+          - '#FC9A00'
+          - '#FC9A00'
+        orientation: TD
+      tileSize: 3
+    title: 'DUNGEON CRAWLING'
+    titleLines: ['DUNGEON', 'CRAWLING']
+    subtitle: 'PEDGUIN, RAVS, MARTYN & LOLIP'
+  - creators: [norollsbarred, tom, lydia, ben]
+    start: '2026-12-09T14:00:00Z'
+    end: '2026-12-09T17:00:00Z'
+    style:
+      background:
+        colors:
+          - '#FC9A00'
+          - '#FC9A00'
+        orientation: TD
+      tileSize: 3
+    title: 'MYSTERY QUEST'
+    titleLines: ['MYSTERY', 'QUEST']
+    subtitle: 'FEAT. NRB'
+    description: 'TOM, LYDIA, BEN, DOM & SULLIVAN'
+  - creators: [hat_films]
+    start: '2026-12-09T17:00:00Z'
     end: '2026-12-09T23:00:00Z'
     style:
       background:
         colors:
-          - '#FA9900'
-          - '#FA9900'
+          - '#FC9A00'
+          - '#FC9A00'
         orientation: TD
-      tileSize: 12
-    title: TBA
+      tileSize: 6
+    title: 'HAT FILMS MUSIC STREAM'
+    titleLines: ['HAT FILMS', 'MUSIC', 'STREAM']
+    subtitle: 'MAKING MAGIC LIVE'
+    description: 'SMITH, ROSS & TROTT'

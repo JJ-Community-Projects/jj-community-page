@@ -1,13 +1,54 @@
 date: '2026-12-08'
 streams:
-  - creators: []
+  - creators: [briony, kirsty, rythian]
     start: '2026-12-08T11:00:00Z'
+    end: '2026-12-08T14:00:00Z'
+    style:
+      background:
+        colors:
+          - '#3584C0'
+          - '#3584C0'
+        orientation: TD
+      tileSize: 3
+    title: 'KIRBYCRAFT CONQUER THE WORLD'
+    titleLines: ['KIRBYCRAFT', 'CONQUER', 'THE WORLD']
+    subtitle: 'BRIONY, KIRSTY & RYTHIAN'
+  - creators: [simon, harry, duncan, hat_films]
+    start: '2026-12-08T14:00:00Z'
+    end: '2026-12-08T17:00:00Z'
+    style:
+      background:
+        colors:
+          - '#3584C0'
+          - '#3584C0'
+        orientation: TD
+      tileSize: 3
+    title: 'SKYKEA SHOWDOWN LIVE'
+    titleLines: ['SKYKEA', 'SHOWDOWN LIVE']
+    subtitle: 'SIMON, HARRY, DUNCAN VS HATFILMS'
+  - creators: [ben, lydia, ravs, pedguin, briony]
+    start: '2026-12-08T17:00:00Z'
+    end: '2026-12-08T20:00:00Z'
+    style:
+      background:
+        colors:
+          - '#3584C0'
+          - '#3584C0'
+        orientation: TD
+      tileSize: 3
+    title: 'BOARD GAMES'
+    titleLines: ['BOARD', 'GAMES']
+    subtitle: 'BEN, LYDIA, RAVS, PEDGUIN & BRIONY'
+  - creators: [pyrion, ravs, martyn, boba]
+    start: '2026-12-08T20:00:00Z'
     end: '2026-12-08T23:00:00Z'
     style:
       background:
         colors:
-          - '#3485C0'
-          - '#3485C0'
+          - '#3584C0'
+          - '#3584C0'
         orientation: TD
-      tileSize: 12
-    title: TBA
+      tileSize: 3
+    title: 'PYRION''S 1V1 ''ESPORTS'' SHOWDOWN'
+    titleLines: ['PYRION''S 1V1', '''ESPORTS''', 'SHOWDOWN']
+    subtitle: 'RAVS, MARTYN, BOBA & MORE'
