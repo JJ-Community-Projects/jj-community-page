@@ -415,8 +415,19 @@ export const DonationReaderCampaignListSchema = z.object({
 })
 export type DonationReaderCampaignList = z.infer<typeof DonationReaderCampaignListSchema>
 
+/** Rows per page of the reader's list. */
+export const DonationPageSizeSchema = z.union([z.literal(10), z.literal(20), z.literal(50)])
+export type DonationPageSize = z.infer<typeof DonationPageSizeSchema>
+
 export const DonationReaderPrefsSchema = z.object({
   lastCampaignId: z.string().min(1).max(64).nullable(),
-  view: z.object({ sort: DonationSortSchema, filter: DonationFilterSchema }).nullable(),
+  view: z
+    .object({
+      sort: DonationSortSchema,
+      filter: DonationFilterSchema,
+      /** Missing = 50. */
+      pageSize: DonationPageSizeSchema.optional(),
+    })
+    .nullable(),
 })
 export type DonationReaderPrefs = z.infer<typeof DonationReaderPrefsSchema>

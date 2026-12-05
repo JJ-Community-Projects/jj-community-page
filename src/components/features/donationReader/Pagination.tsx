@@ -6,25 +6,21 @@ import { pageWindow } from './pagination.ts'
 type PaginationProps = {
   page: number
   pageCount: number
-  /** "51–100 of 734" */
-  range: string
   onPage: (page: number) => void
   ref?: (el: HTMLElement) => void
 }
 
 /**
  * Prev / Next with the page numbers between them (`1 … 4 5 6 … 15`); on narrow screens just
- * "Page 5 of 15". The ends are aria-disabled, not disabled, so focus stays on them.
+ * "Page 5 of 15". The ends are aria-disabled, not disabled, so focus stays on them. The range
+ * ("51–100 of 734") and the page size sit below it, outside the landmark (the reader's list
+ * footer): they stay when everything fits on one page.
  */
 export const Pagination: Component<PaginationProps> = (props) => {
   const atFirst = () => props.page <= 1
   const atLast = () => props.page >= props.pageCount
   return (
-    <nav
-      ref={props.ref}
-      aria-label="Pagination"
-      class="flex flex-col items-center gap-1.5 pt-1"
-    >
+    <nav ref={props.ref} aria-label="Pagination" class="flex justify-center">
       <div class="flex items-center gap-1">
         <Button
           size="sm"
@@ -74,7 +70,6 @@ export const Pagination: Component<PaginationProps> = (props) => {
           <FaSolidChevronRight class="size-3" aria-hidden="true" />
         </Button>
       </div>
-      <p class="text-fg-muted text-xs tabular-nums">{props.range}</p>
     </nav>
   )
 }

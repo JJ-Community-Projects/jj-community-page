@@ -21,7 +21,7 @@ import { buildCampaignList, MAX_TEAMS } from './campaignList.ts'
 // - The campaigns the user may read: their Tiltify integration events (personal and team
 //   campaigns) plus the team campaigns of every team they are in, fetched with the app token
 //   and cached for 10 minutes. The oRPC access check (`isOwnCampaign`) reads the same list.
-// - Their last opened campaign and saved sort + filter.
+// - Their last opened campaign and saved sort + filter + page size.
 //
 // Two storage records, no alarm. Never logs tokens: statuses and counts only.
 
@@ -50,6 +50,19 @@ const ViewSchema = DonationReaderPrefsSchema.shape.view
 function isFresh(fetchedAt: number, now: number) {
   const age = now - fetchedAt
   return age >= 0 && age < CAMPAIGN_LIST_TTL_MS
+}
+
+/** A stored view, validated; an invalid page size alone is dropped (reads as the default). */
+function readView(stored: unknown): DonationReaderPrefs['view'] {
+  const view = ViewSchema.safeParse(stored ?? null)
+  if (view.success) return view.data
+  if (stored && typeof stored === 'object' && 'pageSize' in stored) {
+    const rest: Record<string, unknown> = { ...stored }
+    delete rest.pageSize
+    const withoutPageSize = ViewSchema.safeParse(rest)
+    if (withoutPageSize.success) return withoutPageSize.data
+  }
+  return null
 }
 
 function settled<T>(result: PromiseSettledResult<T>): T {
@@ -189,14 +202,16 @@ export class DonationReaderUser extends DurableObject<Env> {
   // -------------------------------------------------------------------------------------------
   // Preferences
 
-  /** Last campaign and saved view; a stored value that no longer validates reads as null. */
+  /**
+   * Last campaign and saved view; a stored value that no longer validates reads as null. A page
+   * size that doesn't validate only drops the page size (the default, 50), not the whole view.
+   */
   async getPrefs(): Promise<DonationReaderPrefs> {
     const stored = await this.ctx.storage.get<Partial<DonationReaderPrefs>>(KEY.prefs)
     const lastCampaignId = LastCampaignSchema.safeParse(stored?.lastCampaignId ?? null)
-    const view = ViewSchema.safeParse(stored?.view ?? null)
     return {
       lastCampaignId: lastCampaignId.success ? lastCampaignId.data : null,
-      view: view.success ? view.data : null,
+      view: readView(stored?.view),
     }
   }
 

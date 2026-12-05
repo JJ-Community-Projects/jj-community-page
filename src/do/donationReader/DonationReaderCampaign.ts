@@ -25,6 +25,7 @@ import {
   type TiltifyWebhookEnvelope,
 } from '../../lib/schema/donationReader.ts'
 import { TiltifyAPI } from '../../lib/TiltifyAPI.ts'
+import { chunk } from '../utils/chunk.ts'
 import { buildCountSql, buildListSql, encodeCursor, INVALID_CURSOR } from './listQuery.ts'
 import {
   convertMinor,
@@ -51,7 +52,8 @@ import {
 //   reader is connected, a slow reconcile that catches webhooks Tiltify failed to deliver.
 // - The subscription is made by the first `open()` (or a reader reconnecting) and deleted 15
 //   minutes after the last reader left. A campaign retired and unopened for 30 days is deleted.
-// - Read marks are shared by everyone reading the campaign and pushed on the channel.
+// - Read marks are shared by everyone reading the campaign and pushed on the channel. A "Mark all
+//   read" can be undone by the user who made it for 10 minutes (`undo_batches`).
 // - One Durable Object alarm, multiplexed: each task keeps its deadline in `meta`
 //   (`alarm:<task>`), the alarm is set to the earliest one and runs every task that is due.
 // - Nothing is stored before the first `open()`: the tables are created there.
@@ -92,6 +94,15 @@ const FX_TTL_MS = 12 * HOUR
 const FX_RETRY_MS = 10 * MINUTE
 const WEBHOOK_EVENT_TTL_MS = 7 * DAY
 const MARK_READ_MAX = 200
+/** How long "Mark all read" can be undone. */
+export const UNDO_TTL_MS = 10 * MINUTE
+/**
+ * Most ids an undo batch keeps (the backfill cap): a "Mark all read" that marks more can't be
+ * undone (no batch, `undoToken: null`).
+ */
+export const UNDO_MAX_IDS = BACKFILL_CAP
+/** Ids per `read` event an undo publishes. */
+export const UNDO_EVENT_CHUNK = 500
 
 export const DIRECT_DONATION_EVENT = 'public:direct:donation_updated'
 export const INDIRECT_DONATION_EVENT = 'public:indirect:donation_updated'
@@ -158,6 +169,23 @@ const MarkAllReadInputSchema = z.object({
   upTo: z.iso.datetime({ offset: true }).optional(),
 })
 
+const UndoMarkAllInputSchema = z.object({
+  token: z.string().min(1).max(64),
+  userId: z.number().int(),
+})
+
+export type MarkAllReadResult = {
+  updated: number
+  /** Undoes this "Mark all read" for 10 minutes (`undoMarkAll`); null when nothing was marked. */
+  undoToken: string | null
+}
+
+export type UndoMarkAllResult = {
+  updated: number
+  /** Unknown, expired, already undone, or another user's token: nothing was changed. */
+  expired?: true
+}
+
 export type IngestResult = {
   stored: boolean
   duplicate: boolean
@@ -189,6 +217,16 @@ export function subscriptionEventTypes(kind: CampaignKind): string[] {
     : [DIRECT_DONATION_EVENT]
 }
 
+/** The ids an undo batch stored (a JSON array of strings); anything else reads as none. */
+function parseIds(json: string): string[] {
+  try {
+    const value: unknown = JSON.parse(json)
+    return Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : []
+  } catch {
+    return []
+  }
+}
+
 const SELECT_ROW =
   'SELECT d.*, r.read_by_user_id AS read_by, r.read_at AS read_at FROM donations d LEFT JOIN read_marks r ON r.donation_id = d.id WHERE d.id = ?'
 
@@ -201,11 +239,15 @@ export class DonationReaderCampaign extends DurableIteratorObject<DonationReader
     backfillCap: number
     backfillPagesPerRun: number
     gapfillPagesPerRun: number
+    undoMaxIds: number
+    undoEventChunk: number
     endpointId?: string | null
   } = {
     backfillCap: BACKFILL_CAP,
     backfillPagesPerRun: BACKFILL_PAGES_PER_RUN,
     gapfillPagesPerRun: GAPFILL_PAGES_PER_RUN,
+    undoMaxIds: UNDO_MAX_IDS,
+    undoEventChunk: UNDO_EVENT_CHUNK,
   }
 
   /** Counts opens and (re)subscribing sockets, so a slow task can see a reader came back. */
@@ -213,6 +255,8 @@ export class DonationReaderCampaign extends DurableIteratorObject<DonationReader
   private lastWebhookPrune = 0
   /** Whether our tables exist (cached once seen; reset by the retention purge). */
   private schemaReady = false
+  /** Whether `undo_batches` exists (objects opened before it was added get it on first use). */
+  private undoTableReady = false
   /** Set by the retention purge so the running alarm stops and touches nothing more. */
   private purged = false
 
@@ -399,29 +443,106 @@ export class DonationReaderCampaign extends DurableIteratorObject<DonationReader
     return { updated: updated.length }
   }
 
-  /** Marks every unread donation completed at or before `upTo` (default: all stored) read. */
-  async markAllRead(input: { userId: number; upTo?: string }): Promise<{ updated: number }> {
+  /**
+   * Marks every unread donation completed at or before `upTo` (default: all stored) read. The ids
+   * it marked are kept for 10 minutes as an undo batch (`undoMarkAll`), unless there are more than
+   * `undoMaxIds` of them: then no batch is kept and `undoToken` is null (as when nothing was
+   * marked).
+   */
+  async markAllRead(input: { userId: number; upTo?: string }): Promise<MarkAllReadResult> {
     const { userId, upTo } = MarkAllReadInputSchema.parse(input)
-    if (!this.isOpened()) return { updated: 0 }
+    if (!this.isOpened()) return { updated: 0, undoToken: null }
     const bound = upTo ? normalizeTimestamp(upTo) : this.newestCompletedAt()
-    if (!bound) return { updated: 0 }
+    if (!bound) return { updated: 0, undoToken: null }
+    this.ensureUndoTable()
     const at = Date.now()
     const unread =
       'FROM donations d WHERE d.completed_at <= ? AND NOT EXISTS (SELECT 1 FROM read_marks r WHERE r.donation_id = d.id)'
-    const updated = this.ctx.storage.transactionSync(() => {
+    const result = this.ctx.storage.transactionSync((): MarkAllReadResult => {
+      this.pruneUndoBatches(at)
       const { n } = this.sql.exec<{ n: number }>(`SELECT COUNT(*) AS n ${unread}`, bound).one()
-      if (n > 0) {
+      if (n === 0) return { updated: 0, undoToken: null }
+      const ids =
+        n <= this.tuning.undoMaxIds
+          ? this.sql
+              .exec<{ id: string }>(`SELECT d.id AS id ${unread} ORDER BY d.completed_at, d.id`, bound)
+              .toArray()
+              .map((row) => row.id)
+          : null
+      this.sql.exec(
+        `INSERT INTO read_marks (donation_id, read_by_user_id, read_at) SELECT d.id, ?, ? ${unread}`,
+        userId,
+        at,
+        bound,
+      )
+      if (!ids) return { updated: n, undoToken: null }
+      const token = crypto.randomUUID()
+      this.sql.exec(
+        'INSERT INTO undo_batches (token, user_id, donation_ids, read_at, created_at) VALUES (?, ?, ?, ?, ?)',
+        token,
+        userId,
+        JSON.stringify(ids),
+        at,
+        at,
+      )
+      return { updated: n, undoToken: token }
+    })
+    if (result.updated > 0) this.publishEvent({ event: 'readAll', upTo: bound, by: userId, at })
+    return result
+  }
+
+  /**
+   * Undoes the caller's own "Mark all read" (within 10 minutes): clears the read marks of the
+   * batch's donations that still carry the batch's mark (same user, same time), so a donation
+   * marked again since (by anyone) stays read. The batch is used up, and one `read` event per
+   * `undoEventChunk` ids tells the readers. Unknown, expired or another user's token: `expired`,
+   * nothing changed (a return value: a rejecting RPC method is reported as an error on the
+   * object's side).
+   */
+  async undoMarkAll(input: { token: string; userId: number }): Promise<UndoMarkAllResult> {
+    const parsed = UndoMarkAllInputSchema.safeParse(input)
+    const expired: UndoMarkAllResult = { updated: 0, expired: true }
+    if (!parsed.success || !this.isOpened() || !this.hasUndoTable()) return expired
+    const { token, userId } = parsed.data
+    const now = Date.now()
+    const ids = this.ctx.storage.transactionSync((): string[] | null => {
+      this.pruneUndoBatches(now)
+      const batch = this.sql
+        .exec<{ user_id: number; donation_ids: string; read_at: number }>(
+          'SELECT user_id, donation_ids, read_at FROM undo_batches WHERE token = ?',
+          token,
+        )
+        .toArray()[0]
+      // Another user's token leaves the batch to its owner
+      if (!batch || batch.user_id !== userId) return null
+      this.sql.exec('DELETE FROM undo_batches WHERE token = ?', token)
+      // Still marked by this batch: the same user at the same time (in the batch's order)
+      const marked = new Set(
+        this.sql
+          .exec<{ donation_id: string }>(
+            'SELECT donation_id FROM read_marks WHERE read_by_user_id = ? AND read_at = ?',
+            userId,
+            batch.read_at,
+          )
+          .toArray()
+          .map((row) => row.donation_id),
+      )
+      const still = [...new Set(parseIds(batch.donation_ids))].filter((id) => marked.has(id))
+      for (const id of still) {
         this.sql.exec(
-          `INSERT INTO read_marks (donation_id, read_by_user_id, read_at) SELECT d.id, ?, ? ${unread}`,
+          'DELETE FROM read_marks WHERE donation_id = ? AND read_by_user_id = ? AND read_at = ?',
+          id,
           userId,
-          at,
-          bound,
+          batch.read_at,
         )
       }
-      return n
+      return still
     })
-    if (updated > 0) this.publishEvent({ event: 'readAll', upTo: bound, by: userId, at })
-    return { updated }
+    if (!ids) return expired
+    for (const part of chunk(ids, this.tuning.undoEventChunk)) {
+      this.publishEvent({ event: 'read', donationIds: part, read: false, by: userId, at: now })
+    }
+    return { updated: ids.length }
   }
 
   async status(): Promise<DonationReaderStatus> {
@@ -716,6 +837,7 @@ export class DonationReaderCampaign extends DurableIteratorObject<DonationReader
     await this.ctx.storage.deleteAll()
     // deleteAll drops the tables too; they come back only with the next open()
     this.schemaReady = false
+    this.undoTableReady = false
     this.purged = true
   }
 
@@ -1125,6 +1247,11 @@ export class DonationReaderCampaign extends DurableIteratorObject<DonationReader
     this.sql.exec('DELETE FROM webhook_events WHERE received_at < ?', now - WEBHOOK_EVENT_TTL_MS)
   }
 
+  /** Drops undo batches 10 minutes old or older (on every write that reads or adds one). */
+  private pruneUndoBatches(now: number) {
+    this.sql.exec('DELETE FROM undo_batches WHERE created_at <= ?', now - UNDO_TTL_MS)
+  }
+
   private storedCount(): number {
     return this.sql.exec<{ n: number }>('SELECT COUNT(*) AS n FROM donations').one().n
   }
@@ -1251,9 +1378,37 @@ export class DonationReaderCampaign extends DurableIteratorObject<DonationReader
       meta_id TEXT PRIMARY KEY,
       received_at INTEGER NOT NULL
     )`)
+    this.ensureUndoTable()
     // meta last: hasSchema() looks for it
     this.sql.exec('CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)')
     this.schemaReady = true
+  }
+
+  /**
+   * "Mark all read" batches that can be undone. Not part of the `meta` check in hasSchema():
+   * objects opened before the table existed create it on their first "Mark all read".
+   */
+  private ensureUndoTable() {
+    if (this.undoTableReady) return
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS undo_batches (
+      token TEXT PRIMARY KEY,
+      user_id INTEGER NOT NULL,
+      donation_ids TEXT NOT NULL,
+      read_at INTEGER NOT NULL,
+      created_at INTEGER NOT NULL
+    )`)
+    this.undoTableReady = true
+  }
+
+  /** Whether `undo_batches` exists, without creating it. */
+  private hasUndoTable(): boolean {
+    if (!this.undoTableReady) {
+      this.undoTableReady =
+        this.sql
+          .exec("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'undo_batches'")
+          .toArray().length > 0
+    }
+    return this.undoTableReady
   }
 
   private getMeta(key: string): string | null {

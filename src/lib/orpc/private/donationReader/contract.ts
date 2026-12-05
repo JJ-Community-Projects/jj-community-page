@@ -63,6 +63,17 @@ const MarkAllReadInputSchema = z.object({
 
 const UpdatedSchema = z.object({ updated: z.number().int().nonnegative() })
 
+const MarkAllReadOutputSchema = UpdatedSchema.extend({
+  /** Undoes this "Mark all read" for 10 minutes; null when nothing (or too much) was marked. */
+  undoToken: z.string().nullable(),
+})
+
+const UndoMarkAllReadInputSchema = z.object({
+  campaignId: CampaignIdSchema,
+  /** From the caller's own `markAllRead`. */
+  token: z.uuid(),
+})
+
 const SetViewInputSchema = z.object({ view: DonationReaderPrefsSchema.shape.view })
 
 const CampaignKindSchema = z.enum(['campaign', 'team'])
@@ -121,7 +132,11 @@ const list = oc.input(ListInputSchema).output(ListOutputSchema)
 
 const markRead = oc.input(MarkReadInputSchema).output(UpdatedSchema)
 
-const markAllRead = oc.input(MarkAllReadInputSchema).output(UpdatedSchema)
+const markAllRead = oc.input(MarkAllReadInputSchema).output(MarkAllReadOutputSchema)
+
+// Unmarks what the caller's own "Mark all read" marked (and nobody marked again since), within 10
+// minutes; NOT_FOUND when the token is unknown, expired, used or someone else's
+const undoMarkAllRead = oc.input(UndoMarkAllReadInputSchema).output(UpdatedSchema)
 
 const prefs = oc.output(DonationReaderPrefsSchema)
 
@@ -153,6 +168,7 @@ export const donationReaderContract = {
   list,
   markRead,
   markAllRead,
+  undoMarkAllRead,
   prefs,
   setView,
   admin: {

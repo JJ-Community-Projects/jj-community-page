@@ -1,11 +1,12 @@
 import type {
   DonationFilter,
+  DonationPageSize,
   DonationReaderPrefs,
   DonationSort,
 } from '../../../lib/schema/donationReader.ts'
 
-// The reader's view (sort + filter + read donations shown or not) and how it is saved in the
-// user's prefs.
+// The reader's view (sort + filter + read donations shown or not + page size) and how it is saved
+// in the user's prefs.
 
 export const SORTS: DonationSort[] = ['newest', 'oldest', 'amountDesc', 'amountAsc']
 
@@ -14,6 +15,20 @@ export const SORT_LABELS: Record<DonationSort, string> = {
   oldest: 'Oldest',
   amountDesc: 'Highest amount',
   amountAsc: 'Lowest amount',
+}
+
+/** Rows per page: the "Per page" choices. */
+export const PAGE_SIZES: DonationPageSize[] = [10, 20, 50]
+
+export const DEFAULT_PAGE_SIZE: DonationPageSize = 50
+
+/** The "Per page" control shows only when the list has more rows than the smallest page. */
+export const showsPageSize = (total: number) => total > PAGE_SIZES[0]
+
+/** A page size from anywhere (a saved view, the control's string value); anything else is 50. */
+export function toPageSize(value: unknown): DonationPageSize {
+  const n = typeof value === 'string' ? Number(value) : value
+  return PAGE_SIZES.find((size) => size === n) ?? DEFAULT_PAGE_SIZE
 }
 
 export type TimeRange = 'all' | 'hour' | 'today' | 'custom'
@@ -48,6 +63,8 @@ export type ReaderView = {
   range: TimeRange
   /** Read donations are listed too; off by default (the list holds what is still to read). */
   showRead: boolean
+  /** Rows per page. */
+  pageSize: DonationPageSize
 }
 
 export const DEFAULT_VIEW: ReaderView = {
@@ -55,6 +72,7 @@ export const DEFAULT_VIEW: ReaderView = {
   filter: {},
   range: 'all',
   showRead: false,
+  pageSize: DEFAULT_PAGE_SIZE,
 }
 
 /**
@@ -97,7 +115,8 @@ export const oneHourAgo = (now = Date.now()) =>
 /**
  * What goes into the prefs: no search text, no member campaign (it belongs to one campaign) and
  * no relative time range ("Last hour" saved as a fixed time would be wrong tomorrow). The read
- * choice is always written out (`unreadOnly: false` = read donations shown).
+ * choice is always written out (`unreadOnly: false` = read donations shown); the page size only
+ * when it isn't the default (50).
  */
 export function toSavedView(view: ReaderView): NonNullable<DonationReaderPrefs['view']> {
   const filter = cleanFilter(view.filter)
@@ -108,13 +127,15 @@ export function toSavedView(view: ReaderView): NonNullable<DonationReaderPrefs['
     delete filter.to
   }
   filter.unreadOnly = !view.showRead
-  return { sort: view.sort, filter }
+  const saved: NonNullable<DonationReaderPrefs['view']> = { sort: view.sort, filter }
+  if (view.pageSize !== DEFAULT_PAGE_SIZE) saved.pageSize = view.pageSize
+  return saved
 }
 
 /**
  * A saved view back to the UI state; a saved time range is a custom one. Only an explicit
  * `unreadOnly: false` shows read donations: views saved before the toggle existed (no
- * `unreadOnly`) open unread only, like a new reader.
+ * `unreadOnly`) open unread only, like a new reader. No (or an unknown) page size is 50.
  */
 export function fromSavedView(saved: DonationReaderPrefs['view']): ReaderView {
   if (!saved) return DEFAULT_VIEW
@@ -124,6 +145,7 @@ export function fromSavedView(saved: DonationReaderPrefs['view']): ReaderView {
     filter,
     range: filter.from || filter.to ? 'custom' : 'all',
     showRead: saved.filter.unreadOnly === false,
+    pageSize: toPageSize(saved.pageSize),
   }
 }
 

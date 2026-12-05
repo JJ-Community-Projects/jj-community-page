@@ -8,9 +8,9 @@ import { DEFAULT_VIEW, fromSavedView, type ReaderView, toSavedView } from './vie
 const SAVE_VIEW_DEBOUNCE_MS = 1_000
 
 /**
- * The visitor's reader prefs and the view (sort, filters, "Show read") they saved: restored once
- * the prefs have loaded (or failed), then saved on change, debounced, and never before the
- * restore. A change still waiting on unmount is saved right away.
+ * The visitor's reader prefs and the view (sort, filters, "Show read", page size) they saved:
+ * restored once the prefs have loaded (or failed), then saved on change, debounced, and never
+ * before the restore. A change still waiting on unmount is saved right away.
  */
 export function useSavedView(options: { enabled: () => boolean }) {
   const api = orpcPrivate.donationReader

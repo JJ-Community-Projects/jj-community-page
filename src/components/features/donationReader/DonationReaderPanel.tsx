@@ -34,6 +34,7 @@ import { orpcPrivate } from '../../../lib/orpc/client.ts'
 import type { DonationReaderStatus, DonationRow } from '../../../lib/schema/donationReader.ts'
 import { Button, IconButton } from '../../ui/Button'
 import { Dialog } from '../../ui/Dialog'
+import { Segmented } from '../../ui/Form'
 import { Chip, LiveBadge } from '../../ui/Labels'
 import { Select } from '../../ui/Select'
 import { Alert, EmptyState, Skeleton, Spinner } from '../../ui/Status'
@@ -52,6 +53,7 @@ import {
 import {
   describeStatus,
   formatAbsolute,
+  formatAmount,
   errorCode,
   plural,
   readerErrorMessage,
@@ -63,16 +65,38 @@ import { clampPage, pageCount, rangeText } from './pagination.ts'
 import { panelClass, type ReaderMode } from './panel.ts'
 import { createRowExits, type EndedExit } from './rowExit.ts'
 import { focusTargetId, holdLeaving } from './rowOrder.ts'
+import {
+  allSlot,
+  isTypingTarget,
+  isUndoShortcut,
+  oneSlot,
+  settleAll,
+  settleOne,
+  UNDO_HINT,
+  type UndoSlot,
+} from './undo.ts'
+import { UndoBar } from './UndoBar.tsx'
 import { type Connection, useDonationFeed } from './useDonationFeed.ts'
-import { countFilters, listFilter, type ReaderView, SORT_LABELS, SORTS } from './view.ts'
+import {
+  countFilters,
+  listFilter,
+  PAGE_SIZES,
+  type ReaderView,
+  showsPageSize,
+  SORT_LABELS,
+  SORTS,
+  toPageSize,
+} from './view.ts'
 
-const PAGE_SIZE = 50
+const PAGE_SIZE_OPTIONS = PAGE_SIZES.map((size) => ({ value: String(size), label: String(size) }))
 /** "Mark all read" asks first above this many unread donations on the page. */
 const CONFIRM_MARK_ALL = 20
 /** Read marks set here before the server confirms them (the broadcast brings the real user id). */
 const OPTIMISTIC_READER = 0
 /** How long a row that came back (its read mark failed) plays the enter animation. */
 const BACK_MS = 1_000
+/** How long an undo waits for its rows to show up again (animation, focus) before giving up. */
+const RETURN_WAIT_MS = 8_000
 
 const StatusPill: Component<{
   status: DonationReaderStatus | undefined
@@ -147,10 +171,15 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
     equals: (a, b) => JSON.stringify(a) === JSON.stringify(b),
   })
 
-  // The page belongs to the sort and filter it was picked in: another sort, filter or "Show read
-  // donations" is page 1 again. Derived rather than reset by an effect, so the old page number is
-  // never fetched for the new view. (A new campaign mounts a new panel.)
-  const viewSig = createMemo(() => JSON.stringify([props.view.sort, queryFilter()]))
+  // Rows per page (the "Per page" control, saved with the view)
+  const pageSize = () => props.view.pageSize
+
+  // The page belongs to the sort, filter and page size it was picked in: another sort, filter,
+  // page size or "Show read donations" is page 1 again. Derived rather than reset by an effect, so
+  // the old page number is never fetched for the new view. (A new campaign mounts a new panel.)
+  const viewSig = createMemo(() =>
+    JSON.stringify([props.view.sort, queryFilter(), props.view.pageSize]),
+  )
   const [pageState, setPageState] = createSignal({ sig: '', page: 1 })
   const page = () => (pageState().sig === viewSig() ? pageState().page : 1)
   const setPage = (next: number) => setPageState({ sig: viewSig(), page: next })
@@ -221,8 +250,8 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
         query: {
           sort: props.view.sort,
           filter: queryFilter(),
-          offset: (page() - 1) * PAGE_SIZE,
-          limit: PAGE_SIZE,
+          offset: (page() - 1) * pageSize(),
+          limit: pageSize(),
         },
       },
       placeholderData: keepPreviousData,
@@ -235,7 +264,7 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
   const list = useQuery(() => listOptions())
 
   const total = () => list.data?.total ?? 0
-  const pages = () => pageCount(total(), PAGE_SIZE)
+  const pages = () => pageCount(total(), pageSize())
   /**
    * The page on screen refetches (rows left it, or the server has a change it should show). The
    * campaign's other cached pages and views are marked stale too (no fetch now): their rows and
@@ -246,12 +275,12 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
     void queryClient.invalidateQueries({ queryKey: listOptions().queryKey, exact: true })
   }
 
-  // Another sort or filter: the "new donations" banner belonged to the old list, and rows leaving
-  // it may belong to the new one ("Show read donations" turned on): they come back, and drop out
-  // of the list they were leaving
+  // Another sort, filter or page size: the "new donations" banner belonged to the old list, and
+  // rows leaving it may belong to the new one ("Show read donations" turned on): they come back,
+  // and drop out of the list they were leaving
   createEffect(
     on(
-      () => [props.view.sort, queryFilter()],
+      () => [props.view.sort, queryFilter(), props.view.pageSize],
       () => {
         feed.clearNewCount()
         // Already page 1 by derivation; recorded, so going back to the old view starts there too
@@ -362,12 +391,20 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
     }
   }
 
+  /** Another page size: page 1 of it (derived), rows still leaving this page are gone at once. */
+  const changePageSize = (next: ReaderView['pageSize']) => {
+    if (next === pageSize()) return
+    exits.finishAll()
+    props.onViewChange({ ...props.view, pageSize: next })
+    feed.announce(`${next} per page`)
+  }
+
   // Past the last page (its rows left, a teammate marked all read, a shorter list): the last one.
   // Only on the page's own data, not on the previous page shown meanwhile.
   createEffect(() => {
     const data = list.data
     if (!data || list.isPlaceholderData) return
-    const last = pageCount(data.total, PAGE_SIZE)
+    const last = pageCount(data.total, pageSize())
     if (page() > last) untrack(() => goToPage(last))
   })
 
@@ -388,6 +425,57 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
     }, BACK_MS)
     backTimers.add(timer)
   }
+
+  /**
+   * Rows an undo brings back. Once one is on the page again (the refetch after the server has the
+   * unmark), the ones that had left play the enter animation and, when asked, focus goes to the
+   * first one's tick, unless the reader moved focus meanwhile. Given up after RETURN_WAIT_MS (the
+   * rows went to another page).
+   */
+  type Returning = {
+    ids: ReadonlySet<string>
+    /** Not on the page (or leaving it) when the undo started: they come back in. */
+    animate: ReadonlySet<string>
+    focus: boolean
+    /** Where focus was when the undo started. */
+    focusFrom: Element | null
+  }
+  const [returning, setReturning] = createSignal<Returning | null>(null)
+  let returnTimer: ReturnType<typeof setTimeout> | undefined
+  onCleanup(() => clearTimeout(returnTimer))
+  const awaitReturn = (back: readonly string[], focus: boolean) => {
+    clearTimeout(returnTimer)
+    if (back.length === 0) {
+      setReturning(null)
+      return
+    }
+    // Not on the page, or on their way out of it: they come back in
+    const rendered = new Set(ids())
+    const leaving = exits.leaving()
+    setReturning({
+      ids: new Set(back),
+      animate: new Set(back.filter((id) => !rendered.has(id) || leaving.has(id))),
+      focus,
+      focusFrom: document.activeElement,
+    })
+    returnTimer = setTimeout(() => setReturning(null), RETURN_WAIT_MS)
+  }
+  createEffect(() => {
+    const r = returning()
+    if (!r || list.isPlaceholderData) return
+    const leaving = exits.leaving()
+    const shown = ids().filter((id) => r.ids.has(id) && !leaving.has(id) && rowById().has(id))
+    if (shown.length === 0) return
+    clearTimeout(returnTimer)
+    setReturning(null)
+    untrack(() => {
+      markBack(shown.filter((id) => r.animate.has(id)))
+      const active = document.activeElement
+      const unmoved = active === r.focusFrom || active === null || active === document.body
+      if (!r.focus || !unmoved) return
+      rowElement(shown[0])?.querySelector<HTMLElement>('[data-read-toggle]')?.focus()
+    })
+  })
 
   const [now, setNow] = createSignal(Date.now())
   const ticker = setInterval(() => setNow(Date.now()), 30_000)
@@ -489,7 +577,10 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
     api.markRead.mutationOptions({
       onMutate: (vars) => {
         setPending(vars.donationIds, true)
-        feed.announce(vars.read ? 'Marked as read' : 'Marked as unread')
+        const undoing = !vars.read && vars.donationIds.some((id) => undoingIds.has(id))
+        feed.announce(
+          undoing ? 'Undone' : vars.read ? `Marked as read. ${UNDO_HINT}` : 'Marked as unread',
+        )
         return optimistic(
           (data) => applyRead(data, vars.donationIds, vars.read, OPTIMISTIC_READER, Date.now()),
           vars.read ? [] : vars.donationIds,
@@ -501,6 +592,12 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
       },
       onSettled: (_data, error, vars, context) => {
         setPending(vars.donationIds, false)
+        if (vars.read && vars.donationIds.length === 1) settleOneMark(vars.donationIds[0], !error)
+        let undone = false
+        for (const id of vars.donationIds) if (undoingIds.delete(id)) undone = true
+        // Unmarked by an undo: the page on screen may have refetched before the server had it
+        if (undone && !error) refetchShown()
+        if (undone && error) setReturning(null)
         if (!error && vars.read) {
           // Read for good: a page fetched before the server had it doesn't bring them back
           feed.dropFromUnreadLists(vars.donationIds)
@@ -515,8 +612,18 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
     }),
   )
 
-  /** Ticked on a row: in the unread-only view it leaves right away, the server call runs alongside. */
+  /**
+   * Ticked on a row: in the unread-only view it leaves right away, the server call runs alongside.
+   * Marked read, it can be undone (the undo bar); unticking can't.
+   */
   const toggleRead = (id: string, read: boolean) => {
+    const row = rowOf(id)
+    if (read && row) {
+      offerUndo(oneSlot(++undoSeq, id, `${formatAmount(row.amountMinor, row.currency)} from ${row.donorName}`))
+    } else if (!read) {
+      // Unread again by hand: nothing left to undo for it
+      setUndo((slot) => (slot?.kind === 'one' && slot.id === id ? null : slot))
+    }
     if (read && !props.view.showRead) leaveRows([id])
     markRead.mutate({ campaignId, donationIds: [id], read })
   }
@@ -526,16 +633,17 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
   const markAllRead = useMutation(() =>
     api.markAllRead.mutationOptions({
       onMutate: (vars) => {
-        feed.announce('Marked all as read')
+        feed.announce(`Marked all as read. ${UNDO_HINT}`)
         return optimistic((data) => applyReadAll(data, vars.upTo, OPTIMISTIC_READER, Date.now()))
       },
       onError: (error, _vars, context) => {
         rollback(error, context)
         bringBack(markAllLeaving)
       },
-      onSettled: (_data, error) => {
+      onSettled: (data, error) => {
         setPending(markAllLeaving, false)
         markAllLeaving = []
+        settleAllMark(markAllSeq, error ? null : (data ?? null))
         // Unread donations newer than the bound can be on other pages (another sort, more
         // pages): refetch before the list says there are none
         if (!error) {
@@ -575,12 +683,118 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
     setConfirmOpen(false)
     const upTo = markAllBound()
     if (!upTo || markAllRead.isPending) return
+    const marking = readAllIds(rows(), upTo)
+    markAllSeq = ++undoSeq
+    // The count on screen until the server says how many it marked
+    offerUndo(allSlot(markAllSeq, marking.length, props.view.showRead ? [] : marking))
     if (!props.view.showRead) {
-      markAllLeaving = readAllIds(rows(), upTo)
+      markAllLeaving = marking
       setPending(markAllLeaving, true)
       leaveRows(markAllLeaving)
     }
     markAllRead.mutate({ campaignId, upTo })
+  }
+
+  // --- Undo: one slot, the last own "mark as read" or "Mark all read" ---
+
+  const [undo, setUndo] = createSignal<UndoSlot | null>(null)
+  let undoSeq = 0
+  /** The running "Mark all read"'s slot. */
+  let markAllSeq = 0
+  /** Undo asked for before the server had the mark it undoes: sent once it has (or dropped). */
+  let queuedUndo: UndoSlot | null = null
+  /** Rows an undo is unmarking (its announcement, the refetch after). */
+  const undoingIds = new Set<string>()
+  let barEl: HTMLDivElement | undefined
+
+  /** A new mark replaces the slot; the bar appears without taking focus (the mark is announced). */
+  const offerUndo = (slot: UndoSlot) => setUndo(slot)
+
+  /** Focus in the bar when it goes (Undo, dismiss) waits on the campaign heading. */
+  const keepFocusOffBar = () => {
+    if (barEl?.contains(document.activeElement)) headingEl?.focus({ preventScroll: true })
+  }
+  const dismissUndo = () => {
+    keepFocusOffBar()
+    setUndo(null)
+  }
+
+  const undoMarkAll = useMutation(() =>
+    api.undoMarkAllRead.mutationOptions({
+      onMutate: () => setActionError(undefined),
+      onSuccess: () => {
+        feed.announce('Undone')
+        // The broadcasts bring the rows back too, but list refreshes from events are throttled
+        void queryClient.invalidateQueries({ queryKey: listKey })
+      },
+      onError: (error) => {
+        setReturning(null)
+        setActionError(
+          errorCode(error) === 'NOT_FOUND' ? 'Nothing to undo any more' : readerErrorMessage(error),
+        )
+      },
+    }),
+  )
+
+  const sendUndo = (slot: UndoSlot) => {
+    if (slot.kind === 'one') {
+      undoingIds.add(slot.id)
+      markRead.mutate({ campaignId, donationIds: [slot.id], read: false })
+    } else if (slot.token) {
+      undoMarkAll.mutate({ campaignId, token: slot.token })
+    }
+  }
+
+  /**
+   * Undo (the button or Ctrl+Z): the bar goes first, so a second press can't send it twice. The
+   * row comes back where it belongs (enter animation, focus on its tick when it is on this page).
+   * A mark still on its way is undone once the server has it.
+   */
+  const runUndo = () => {
+    const slot = untrack(undo)
+    if (!slot) return
+    const inBar = barEl?.contains(document.activeElement) === true
+    keepFocusOffBar()
+    setUndo(null)
+    if (slot.kind === 'one') awaitReturn([slot.id], true)
+    else awaitReturn(slot.leftIds, inBar)
+    if (slot.settled) sendUndo(slot)
+    else queuedUndo = slot
+  }
+
+  /** A single mark of `id` settled: the slot can be undone now, or is gone (it failed). */
+  const settleOneMark = (id: string, ok: boolean) => {
+    setUndo((slot) => settleOne(slot, id, ok))
+    const queued = queuedUndo
+    if (queued?.kind !== 'one' || queued.id !== id) return
+    queuedUndo = null
+    // After this mutation's own callbacks
+    if (ok) queueMicrotask(() => sendUndo({ ...queued, settled: true }))
+  }
+
+  /** "Mark all read" settled (`result` null: it failed): the slot gets its token, or goes. */
+  const settleAllMark = (seq: number, result: { updated: number; undoToken: string | null } | null) => {
+    const failed = { updated: 0, undoToken: null }
+    setUndo((slot) => settleAll(slot, seq, result ?? failed))
+    const queued = queuedUndo
+    if (queued?.kind !== 'all' || queued.seq !== seq) return
+    queuedUndo = null
+    const ready = settleAll(queued, seq, result ?? failed)
+    if (ready) queueMicrotask(() => sendUndo(ready))
+    else setReturning(null)
+  }
+
+  // Ctrl+Z / Cmd+Z while the bar is up, unless focus is in a text field (its own undo) or the
+  // "Mark all read" dialog is open
+  if (typeof window !== 'undefined') {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!undo() || confirmOpen() || event.defaultPrevented || !isUndoShortcut(event)) return
+      if (isTypingTarget(event.target instanceof HTMLElement ? event.target : null)) return
+      event.preventDefault()
+      runUndo()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    onCleanup(() => window.removeEventListener('keydown', onKeyDown))
   }
 
   // The new donations: page 1 of newest, else this page again (the rows stay until it is in)
@@ -764,14 +978,7 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
           </Show>
 
           <Switch>
-            <Match when={list.isPending}>
-              <div class={panelClass(props.mode, 'flex flex-col gap-2')}>
-                <Skeleton class="h-16 w-full" />
-                <Skeleton class="h-16 w-full" />
-                <Skeleton class="h-16 w-full" />
-              </div>
-            </Match>
-            <Match when={list.isError && !list.data}>
+            <Match when={list.isError && !list.data && !list.isPending}>
               <Alert
                 tone="warning"
                 action={
@@ -783,91 +990,132 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
                 {readerErrorMessage(list.error)}
               </Alert>
             </Match>
-            <Match when={ids().length === 0}>
-              <div class={panelClass(props.mode, 'motion-safe:animate-fade-in')}>
-                <Switch
-                  fallback={
-                    <EmptyState
-                      icon={<FaSolidHandHoldingHeart aria-hidden="true" />}
-                      title="No donations yet"
-                    >
-                      New donations show up here as they come in.
-                    </EmptyState>
-                  }
-                >
-                  <Match when={activeFilters() > 0}>
-                    <EmptyState title="No donations match these filters">
-                      Change or clear the filters to see more.
-                      <Show when={!props.view.showRead}>
-                        {' '}Read donations are hidden while “Show read” is off.
+            <Match when={true}>
+              {/* The list's panel. No gap: the undo bar carries its own spacing, so it opens
+                  and closes without the rows jumping */}
+              <div ref={listTopEl} class={panelClass(props.mode, 'flex scroll-mt-3 flex-col')}>
+                {/* Above the first row; stays through "All caught up" (Mark all read) */}
+                <UndoBar
+                  ref={(el) => (barEl = el)}
+                  slot={undo()}
+                  onUndo={runUndo}
+                  onDismiss={dismissUndo}
+                  onTimeout={() => setUndo(null)}
+                />
+                <Switch>
+                  <Match when={list.isPending}>
+                    <div class="flex flex-col gap-2">
+                      <Skeleton class="h-16 w-full" />
+                      <Skeleton class="h-16 w-full" />
+                      <Skeleton class="h-16 w-full" />
+                    </div>
+                  </Match>
+                  <Match when={ids().length === 0}>
+                    <div class="motion-safe:animate-fade-in">
+                      <Switch
+                        fallback={
+                          <EmptyState
+                            icon={<FaSolidHandHoldingHeart aria-hidden="true" />}
+                            title="No donations yet"
+                          >
+                            New donations show up here as they come in.
+                          </EmptyState>
+                        }
+                      >
+                        <Match when={activeFilters() > 0}>
+                          <EmptyState title="No donations match these filters">
+                            Change or clear the filters to see more.
+                            <Show when={!props.view.showRead}>
+                              {' '}Read donations are hidden while “Show read” is off.
+                            </Show>
+                          </EmptyState>
+                        </Match>
+                        <Match when={status()?.state === 'backfilling'}>
+                          <EmptyState title="Loading the donation history">
+                            Earlier donations are being fetched from Tiltify. They show up here in a
+                            moment.
+                          </EmptyState>
+                        </Match>
+                        <Match when={!props.view.showRead && (status()?.stored ?? 0) > 0}>
+                          <EmptyState
+                            icon={<FaSolidCheckDouble aria-hidden="true" />}
+                            title="All caught up"
+                          >
+                            New donations show up here as they come in. Read ones are hidden, turn on
+                            “Show read” to see them again.
+                          </EmptyState>
+                        </Match>
+                      </Switch>
+                    </div>
+                  </Match>
+                  <Match when={true}>
+                    <div class="flex flex-col gap-3">
+                      {/* No gap: each row carries its spacing (-mb-2 takes the last one back) */}
+                      <ol
+                        ref={listEl}
+                        aria-label="Donations"
+                        class={cn(
+                          '-mb-2 flex flex-col transition-opacity',
+                          list.isPlaceholderData && 'opacity-60',
+                        )}
+                      >
+                        <For each={ids()}>
+                          {(id) => (
+                            <Show when={rowOf(id)}>
+                              {(row) => (
+                                <DonationRowItem
+                                  row={row()}
+                                  showMember={isTeam()}
+                                  now={now()}
+                                  fresh={feed.freshIds().has(id) || backIds().has(id)}
+                                  leaving={exits.leaving().has(id)}
+                                  readPending={pendingReads().has(id)}
+                                  onToggleRead={(read) => toggleRead(id, read)}
+                                />
+                              )}
+                            </Show>
+                          )}
+                        </For>
+                      </ol>
+                      <Show when={list.isRefetchError}>
+                        <p class="text-danger-text text-sm font-semibold">
+                          {readerErrorMessage(list.error)}
+                        </p>
                       </Show>
-                    </EmptyState>
-                  </Match>
-                  <Match when={status()?.state === 'backfilling'}>
-                    <EmptyState title="Loading the donation history">
-                      Earlier donations are being fetched from Tiltify. They show up here in a
-                      moment.
-                    </EmptyState>
-                  </Match>
-                  <Match when={!props.view.showRead && (status()?.stored ?? 0) > 0}>
-                    <EmptyState
-                      icon={<FaSolidCheckDouble aria-hidden="true" />}
-                      title="All caught up"
-                    >
-                      New donations show up here as they come in. Read ones are hidden, turn on
-                      “Show read” to see them again.
-                    </EmptyState>
+                      {/* Up to 10 donations: no footer. The page buttons only when there is more than
+                          one page; the range and "Per page" stay (back to a bigger page size) */}
+                      <Show when={showsPageSize(total())}>
+                        <div class="flex flex-col items-center gap-1.5 pt-1">
+                          <Show when={pages() > 1}>
+                            <Pagination
+                              ref={(el) => (navEl = el)}
+                              page={page()}
+                              pageCount={pages()}
+                              onPage={goToPage}
+                            />
+                          </Show>
+                          <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5">
+                            <p class="text-fg-muted text-xs tabular-nums">
+                              {rangeText(page(), pageSize(), total())}
+                            </p>
+                            <div class="flex items-center gap-2">
+                              <span class="text-fg-muted text-xs" aria-hidden="true">
+                                Per page
+                              </span>
+                              <Segmented
+                                size="sm"
+                                label="Per page"
+                                options={PAGE_SIZE_OPTIONS}
+                                value={String(pageSize())}
+                                onChange={(value) => changePageSize(toPageSize(value))}
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      </Show>
+                    </div>
                   </Match>
                 </Switch>
-              </div>
-            </Match>
-            <Match when={true}>
-              <div
-                ref={listTopEl}
-                class={panelClass(props.mode, 'flex scroll-mt-3 flex-col gap-3')}
-              >
-                {/* No gap: each row carries its spacing (-mb-2 takes the last one back) */}
-                <ol
-                  ref={listEl}
-                  aria-label="Donations"
-                  class={cn(
-                    '-mb-2 flex flex-col transition-opacity',
-                    list.isPlaceholderData && 'opacity-60',
-                  )}
-                >
-                  <For each={ids()}>
-                    {(id) => (
-                      <Show when={rowOf(id)}>
-                        {(row) => (
-                          <DonationRowItem
-                            row={row()}
-                            showMember={isTeam()}
-                            now={now()}
-                            fresh={feed.freshIds().has(id) || backIds().has(id)}
-                            leaving={exits.leaving().has(id)}
-                            readPending={pendingReads().has(id)}
-                            onToggleRead={(read) => toggleRead(id, read)}
-                          />
-                        )}
-                      </Show>
-                    )}
-                  </For>
-                </ol>
-                <Show when={list.isRefetchError}>
-                  <p class="text-danger-text text-sm font-semibold">
-                    {readerErrorMessage(list.error)}
-                  </p>
-                </Show>
-                {/* Nothing when everything fits on one page */}
-                <Show when={pages() > 1}>
-                  <Pagination
-                    ref={(el) => (navEl = el)}
-                    page={page()}
-                    pageCount={pages()}
-                    range={rangeText(page(), PAGE_SIZE, total())}
-                    onPage={goToPage}
-                  />
-                </Show>
               </div>
             </Match>
           </Switch>

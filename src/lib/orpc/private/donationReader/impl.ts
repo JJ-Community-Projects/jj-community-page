@@ -281,6 +281,20 @@ const markAllRead = os.markAllRead
     })
   })
 
+const undoMarkAllRead = os.undoMarkAllRead
+  .use(donationReaderAccessMiddleware)
+  .handler(async ({ context, input }) => {
+    await assertCampaignAccess(context, input.campaignId)
+    const result = await donationReaderCampaignStub(context.env, input.campaignId).undoMarkAll({
+      token: input.token,
+      userId: context.userId,
+    })
+    if (result.expired) {
+      throw new ORPCError('NOT_FOUND', { message: 'Nothing to undo' })
+    }
+    return { updated: result.updated }
+  })
+
 const prefs = os.prefs
   .use(donationReaderAccessMiddleware)
   .handler(async ({ context }) =>
@@ -330,6 +344,7 @@ export const donationReaderRouter = {
   list,
   markRead,
   markAllRead,
+  undoMarkAllRead,
   prefs,
   setView,
   admin: {
