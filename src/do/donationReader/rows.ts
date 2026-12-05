@@ -3,39 +3,13 @@ import type {
   TiltifyDonationWire,
 } from '../../lib/schema/donationReader.ts'
 import { currencyExponent, toMinorUnits } from '../../lib/services/donationAmount.ts'
+import type { donations } from './db/schema.ts'
 
 // Mapping between Tiltify's donation wire shape, the campaign object's `donations` table and the
 // reader's DonationRow. Pure functions, no storage access.
 
-/** A row of the `donations` table. */
-export type DonationDbRow = {
-  id: string
-  legacy_id: number | null
-  campaign_id: string | null
-  team_event_id: string | null
-  amount_minor: number
-  currency: string
-  amount_cmp_minor: number
-  donor_name: string
-  donor_comment: string | null
-  completed_at: string
-  reward_ids: string | null
-  poll_id: string | null
-  poll_option_id: string | null
-  target_id: string | null
-  has_match: number
-  sustained: number
-  facts: string | null
-  /** 1 when amount_cmp_minor was stored without an exchange rate (rate 1); fixed once one arrives. */
-  fx_estimated: number
-  /**
-   * How current the stored fields are (normalized timestamp): a webhook's `meta.generated_at`,
-   * or the REST fetch time minus REST_LAG_MS. An older source never overwrites a newer one.
-   */
-  source_at: string | null
-  first_seen_at: number
-  updated_at: number
-}
+/** A row of the `donations` table (db/schema.ts). */
+export type DonationDbRow = typeof donations.$inferSelect
 
 /** A donation row joined with its read mark. */
 export type DonationListDbRow = DonationDbRow & {

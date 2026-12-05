@@ -1,5 +1,5 @@
 import type { JJCampaign } from '../../do/types/JJAPIModel.ts'
-import { factKind } from '../../do/donationReader/DonationReaderCampaign.ts'
+import { factKind } from '../../do/donationReader/campaignKind.ts'
 import { getFact, getFactBySlugs } from '../external-apis/tiltify/index.ts'
 import type { DonationReaderCampaignItem } from '../schema/donationReader.ts'
 import { TiltifyAPI } from '../TiltifyAPI.ts'
