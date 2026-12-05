@@ -35,6 +35,10 @@ export type Connection =
   | 'unavailable'
 
 const LIST_REFRESH_MS = 5_000
+/** The overview refreshes at most this often from events (leading + trailing). */
+const OVERVIEW_REFRESH_MS = 2_000
+/** Polled as well: "Last 12 hours" moves with the clock, and a missed event is caught up. */
+const OVERVIEW_POLL_MS = 30_000
 const FRESH_MS = 1_000
 const ANNOUNCE_MS = 1_500
 
@@ -97,6 +101,17 @@ export const statusQueryOptions = (campaignId: string) =>
     refetchOnWindowFocus: false,
   })
 
+/** The campaign's overview counts (one cache entry per campaign). */
+export const overviewQueryOptions = (campaignId: string) =>
+  orpcPrivate.donationReader.overview.queryOptions({
+    input: { campaignId },
+    retry: retryUnlessFinal,
+    staleTime: 30_000,
+    refetchInterval: OVERVIEW_POLL_MS,
+    // The socket's events refresh it
+    refetchOnWindowFocus: false,
+  })
+
 /**
  * The live feed of one campaign: subscribes (which also opens the campaign: Tiltify subscription
  * and backfill), merges the events into the TanStack cache of every cached list page of the
@@ -116,10 +131,15 @@ export function useDonationFeed(options: {
   const queryClient = useQueryClient()
   const listKey = api.list.key({ type: 'query', input: { campaignId } })
   const statusKey = api.status.queryKey({ input: { campaignId } })
+  const overviewKey = api.overview.queryKey({ input: { campaignId } })
 
   const status = useQuery(() => statusQueryOptions(campaignId))
 
   const [connection, setConnection] = createSignal<Connection>('connecting')
+  const overview = useQuery(() => ({
+    ...overviewQueryOptions(campaignId),
+    enabled: connection() !== 'forbidden' && connection() !== 'refused',
+  }))
   const [newCount, setNewCount] = createSignal(0)
   const [announcement, setAnnouncement] = createSignal('')
   const [freshIds, setFreshIds] = createSignal<ReadonlySet<string>>(new Set())
@@ -150,6 +170,20 @@ export function useDonationFeed(options: {
     else if (!refreshTimer) refreshTimer = later(wait, run)
   }
 
+  // The overview's counts, refreshed at most every 2 s (leading + trailing)
+  let lastOverviewRefresh = 0
+  let overviewTimer: ReturnType<typeof setTimeout> | undefined
+  const refreshOverview = () => {
+    const wait = lastOverviewRefresh + OVERVIEW_REFRESH_MS - Date.now()
+    const run = () => {
+      overviewTimer = undefined
+      lastOverviewRefresh = Date.now()
+      void queryClient.invalidateQueries({ queryKey: overviewKey })
+    }
+    if (wait <= 0) run()
+    else if (!overviewTimer) overviewTimer = later(wait, run)
+  }
+
   /** A list being fetched right now may come back without the change an event just made. */
   const refreshIfFetching = () => {
     if (queryClient.isFetching({ queryKey: listKey }) > 0) refreshList()
@@ -163,7 +197,10 @@ export function useDonationFeed(options: {
         const progressed =
           next.state === 'backfilling' && next.stored !== prev.stored
         const finished = next.backfillDone && !prev.backfillDone
-        if (finished || progressed) refreshList()
+        if (finished || progressed) {
+          refreshList()
+          refreshOverview()
+        }
       },
     ),
   )
@@ -172,6 +209,7 @@ export function useDonationFeed(options: {
   // a sleeping tab or a dropped network, catch up from the server
   const catchUp = () => {
     refreshList()
+    refreshOverview()
     void queryClient.invalidateQueries({ queryKey: statusKey })
   }
   if (typeof document !== 'undefined') {
@@ -348,10 +386,13 @@ export function useDonationFeed(options: {
     refreshIfFetching()
     switch (event.event) {
       case 'donation':
-        if (event.isNew) onNewDonation(event.donation)
-        else onEditedDonation(event.donation)
+        if (event.isNew) {
+          onNewDonation(event.donation)
+          refreshOverview()
+        } else onEditedDonation(event.donation)
         return
       case 'read':
+        refreshOverview()
         changeReads(
           (data) => applyRead(data, event.donationIds, event.read, event.by, event.at),
           event.read ? [] : event.donationIds,
@@ -359,6 +400,7 @@ export function useDonationFeed(options: {
         )
         return
       case 'readAll':
+        refreshOverview()
         changeReads((data) => applyReadAll(data, event.upTo, event.by, event.at), [], 'all')
         return
       case 'status':
@@ -394,6 +436,7 @@ export function useDonationFeed(options: {
         // The campaign is open now; catch up on anything the list or status missed before
         void queryClient.invalidateQueries({ queryKey: statusKey })
         void queryClient.invalidateQueries({ queryKey: listKey })
+        void queryClient.invalidateQueries({ queryKey: overviewKey })
         for await (const event of events) onEvent(event)
       } catch (error) {
         if (signal.aborted) return
@@ -421,6 +464,8 @@ export function useDonationFeed(options: {
 
   return {
     status,
+    /** Counts over the whole campaign (total, last 12 hours, read, unread). */
+    overview,
     connection,
     /** New donations for the shown list that aren't on the page (any page but 1 of newest). */
     newCount,
@@ -432,5 +477,7 @@ export function useDonationFeed(options: {
     freshIds,
     changeReads,
     dropFromUnreadLists,
+    /** Refetches the overview (throttled): after an own read change, before its event is back. */
+    refreshOverview,
   }
 }

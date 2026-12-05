@@ -16,6 +16,7 @@ import {
   type DonationListPage,
   type DonationListQuery,
   type DonationReaderEvent,
+  type DonationReaderOverview,
   type DonationReaderStatus,
   type TiltifyDonationWire,
   type TiltifyWebhookEnvelope,
@@ -31,6 +32,7 @@ import {
   GAPFILL_OVERLAP_MS,
   GAPFILL_PAGES_PER_RUN,
   META,
+  OVERVIEW_RECENT_MS,
   QUOTA_PAUSE_MS,
   RECONCILE_EVERY_MS,
   RETENTION_IDLE_MS,
@@ -326,6 +328,21 @@ export class DonationReaderCampaign extends DurableIteratorObject<DonationReader
 
   async status(): Promise<DonationReaderStatus> {
     return this.buildStatus()
+  }
+
+  /**
+   * The overview above the reader's list, over every stored donation (no filter): how many, how
+   * many completed in the last 12 hours, read and unread. All zero before the first open.
+   */
+  async overview(): Promise<DonationReaderOverview> {
+    if (!this.store.isOpened()) return { total: 0, last12h: 0, read: 0, unread: 0 }
+    const counts = this.store.counts(timestampFromMs(Date.now() - OVERVIEW_RECENT_MS))
+    return {
+      total: counts.total,
+      last12h: counts.since,
+      read: counts.read,
+      unread: counts.total - counts.read,
+    }
   }
 
   // -------------------------------------------------------------------------------------------

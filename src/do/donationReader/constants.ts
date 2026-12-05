@@ -35,6 +35,8 @@ export const FX_TTL_MS = 12 * HOUR
 export const FX_RETRY_MS = 10 * MINUTE
 export const WEBHOOK_EVENT_TTL_MS = 7 * DAY
 export const MARK_READ_MAX = 200
+/** The overview's "last 12 hours": donations completed this recently. */
+export const OVERVIEW_RECENT_MS = 12 * HOUR
 /** How long "Mark all read" can be undone. */
 export const UNDO_TTL_MS = 10 * MINUTE
 /**

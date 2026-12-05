@@ -354,6 +354,17 @@ export const DonationReaderStatusSchema = z.object({
 })
 export type DonationReaderStatus = z.infer<typeof DonationReaderStatusSchema>
 
+/** The overview above the reader's list: counts over every stored donation (no filter). */
+export const DonationReaderOverviewSchema = z.object({
+  /** Donations stored. */
+  total: z.number().int().nonnegative(),
+  /** Completed in the last 12 hours. */
+  last12h: z.number().int().nonnegative(),
+  read: z.number().int().nonnegative(),
+  unread: z.number().int().nonnegative(),
+})
+export type DonationReaderOverview = z.infer<typeof DonationReaderOverviewSchema>
+
 export const DonationReaderEventSchema = z.discriminatedUnion('event', [
   z.object({
     event: z.literal('donation'),

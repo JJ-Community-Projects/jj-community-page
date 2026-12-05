@@ -247,6 +247,13 @@ const status = os.status
     return donationReaderCampaignStub(context.env, input.campaignId).status()
   })
 
+const overview = os.overview
+  .use(donationReaderAccessMiddleware)
+  .handler(async ({ context, input }) => {
+    await assertCampaignAccess(context, input.campaignId)
+    return donationReaderCampaignStub(context.env, input.campaignId).overview()
+  })
+
 const list = os.list
   .use(donationReaderAccessMiddleware)
   .handler(async ({ context, input }) => {
@@ -341,6 +348,7 @@ export const donationReaderRouter = {
   campaigns,
   subscribe,
   status,
+  overview,
   list,
   markRead,
   markAllRead,

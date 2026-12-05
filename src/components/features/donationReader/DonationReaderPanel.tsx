@@ -41,6 +41,7 @@ import { Alert, EmptyState, Skeleton, Spinner } from '../../ui/Status'
 import { cn } from '../../ui/cn'
 import type { SelectedCampaign } from './CampaignSwitcher.tsx'
 import { DonationFilters } from './DonationFilters.tsx'
+import { DonationOverview } from './DonationOverview.tsx'
 import { DonationRowItem } from './DonationRowItem.tsx'
 import {
   applyRead,
@@ -592,6 +593,7 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
       },
       onSettled: (_data, error, vars, context) => {
         setPending(vars.donationIds, false)
+        feed.refreshOverview()
         if (vars.read && vars.donationIds.length === 1) settleOneMark(vars.donationIds[0], !error)
         let undone = false
         for (const id of vars.donationIds) if (undoingIds.delete(id)) undone = true
@@ -641,6 +643,7 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
         bringBack(markAllLeaving)
       },
       onSettled: (data, error) => {
+        feed.refreshOverview()
         setPending(markAllLeaving, false)
         markAllLeaving = []
         settleAllMark(markAllSeq, error ? null : (data ?? null))
@@ -724,6 +727,7 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
       onMutate: () => setActionError(undefined),
       onSuccess: () => {
         feed.announce('Undone')
+        feed.refreshOverview()
         // The broadcasts bring the rows back too, but list refreshes from events are throttled
         void queryClient.invalidateQueries({ queryKey: listKey })
       },
@@ -961,6 +965,8 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
           <Alert tone="danger">You can't open this campaign.</Alert>
         </Match>
         <Match when={true}>
+          <DonationOverview mode={props.mode} overview={feed.overview.data} />
+
           <Show when={feed.connection() === 'unavailable'}>
             <Alert tone="warning" role="status">
               Tiltify isn't answering, try again in a minute. Retrying by itself.

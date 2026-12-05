@@ -1,11 +1,11 @@
-import { count, eq, lt, max } from 'drizzle-orm'
+import { count, eq, lt, max, sql } from 'drizzle-orm'
 import { drizzle, type DrizzleSqliteDODatabase } from 'drizzle-orm/durable-sqlite'
 import { migrate } from 'drizzle-orm/durable-sqlite/migrator'
 import type { CampaignKind } from './campaignKind.ts'
 import { HOUR, META, WEBHOOK_EVENT_TTL_MS, type MetaKey, type Task } from './constants.ts'
 import migrations from './db/migrations/migrations.js'
 import * as schema from './db/schema.ts'
-import { donations, meta, webhookEvents } from './db/schema.ts'
+import { donations, meta, readMarks, webhookEvents } from './db/schema.ts'
 
 export type CampaignDb = DrizzleSqliteDODatabase<typeof schema>
 
@@ -160,6 +160,23 @@ export class CampaignStore {
 
   storedCount(): number {
     return this.db.select({ n: count() }).from(donations).get()?.n ?? 0
+  }
+
+  /**
+   * Counts over every stored donation: all, completed at or after `since` (a normalized
+   * timestamp), and read (with a read mark). One query.
+   */
+  counts(since: string): { total: number; since: number; read: number } {
+    const row = this.db
+      .select({
+        total: count(),
+        since: sql<number>`COALESCE(SUM(CASE WHEN ${donations.completed_at} >= ${since} THEN 1 ELSE 0 END), 0)`,
+        read: count(readMarks.donation_id),
+      })
+      .from(donations)
+      .leftJoin(readMarks, eq(readMarks.donation_id, donations.id))
+      .get()
+    return { total: row?.total ?? 0, since: row?.since ?? 0, read: row?.read ?? 0 }
   }
 
   newestCompletedAt(): string | null {

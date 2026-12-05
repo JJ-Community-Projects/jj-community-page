@@ -7,6 +7,7 @@ import {
   DonationListPageSchema,
   DonationListQuerySchema,
   DonationReaderCampaignListSchema,
+  DonationReaderOverviewSchema,
   DonationReaderPrefsSchema,
   DonationReaderStatusSchema,
 } from '../../../schema/donationReader.ts'
@@ -128,6 +129,9 @@ const subscribe = oc
 
 const status = oc.input(CampaignInputSchema).output(DonationReaderStatusSchema)
 
+// Counts over the whole campaign (total, last 12 hours, read, unread), whatever the filter
+const overview = oc.input(CampaignInputSchema).output(DonationReaderOverviewSchema)
+
 const list = oc.input(ListInputSchema).output(ListOutputSchema)
 
 const markRead = oc.input(MarkReadInputSchema).output(UpdatedSchema)
@@ -165,6 +169,7 @@ export const donationReaderContract = {
   campaigns,
   subscribe,
   status,
+  overview,
   list,
   markRead,
   markAllRead,
