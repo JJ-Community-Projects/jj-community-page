@@ -26,7 +26,7 @@ streams:
     title: 'SILLY SHOOTERS'
     titleLines: ['SILLY', 'SHOOTERS']
     subtitle: 'RAVS, SIPS, GEE & PYRION'
-  - creators: [boba, ravs]
+  - creators: [boba, ravs, mscupcakes]
     start: '2026-12-13T17:00:00Z'
     end: '2026-12-13T20:00:00Z'
     style:
@@ -40,7 +40,7 @@ streams:
     titleLines: ['GARTIC', 'PHONE']
     subtitle: 'IN MINECRAFT'
     description: 'TWO LOBBIES WITH LOADS OF CREATORS'
-  - creators: [boba, mousie, ravs]
+  - creators: [boba, mousie, ravs, mscupcakes, zoey]
     start: '2026-12-13T20:00:00Z'
     end: '2026-12-13T23:00:00Z'
     style:

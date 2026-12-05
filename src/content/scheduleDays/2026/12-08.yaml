@@ -39,7 +39,7 @@ streams:
     title: 'BOARD GAMES'
     titleLines: ['BOARD', 'GAMES']
     subtitle: 'BEN, LYDIA, RAVS, PEDGUIN & BRIONY'
-  - creators: [pyrion, ravs, martyn, boba]
+  - creators: [pyrion, ravs, martyn, boba, mscupcakes]
     start: '2026-12-08T20:00:00Z'
     end: '2026-12-08T23:00:00Z'
     style:
