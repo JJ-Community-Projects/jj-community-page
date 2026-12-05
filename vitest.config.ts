@@ -39,6 +39,8 @@ const testVars = {
   JJ_DASHBOARD_URL: 'https://jj-dashboard.test',
   YOUTUBE_API_KEY: 'test-youtube-api-key',
   ORPC_DEI_SIGNING_KEY: 'test-orpc-dei-signing-key',
+  TILTIFY_WEBHOOK_SECRET: 'test-tiltify-webhook-signing-key',
+  TILTIFY_WEBHOOK_ENDPOINT_ID: '00000000-0000-4000-8000-0000000000e1',
 }
 
 // The e2e project runs the built app with the config `astro build` generates, minus:

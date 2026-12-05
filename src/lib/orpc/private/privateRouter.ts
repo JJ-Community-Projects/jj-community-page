@@ -18,6 +18,7 @@ import { jjRouter } from './jjData/impl.ts'
 import { privateOverlayRouter } from './overlay/impl.ts'
 import { yogsRouter } from './yogs/impl.ts'
 import { privateWheelWSRouter } from './wheelWS/impl.ts'
+import { donationReaderRouter } from './donationReader/impl.ts'
 
 export const privateRouter = os.use(hasAstroContext).router({
   admin: adminRouter,
@@ -38,4 +39,5 @@ export const privateRouter = os.use(hasAstroContext).router({
   twitch: twitchRouter,
   yogs: yogsRouter,
   wheelWS: privateWheelWSRouter,
+  donationReader: donationReaderRouter,
 })

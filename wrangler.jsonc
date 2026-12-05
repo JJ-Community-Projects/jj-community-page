@@ -70,6 +70,13 @@
       "new_sqlite_classes": [
         "WheelObject"
       ]
+    },
+    {
+      "tag": "v6",
+      "new_sqlite_classes": [
+        "DonationReaderCampaign",
+        "DonationReaderUser"
+      ]
     }
   ],
   "durable_objects": {
@@ -125,6 +132,14 @@
       {
         "name": "WheelObject",
         "class_name": "WheelObject"
+      },
+      {
+        "name": "DonationReaderCampaign",
+        "class_name": "DonationReaderCampaign"
+      },
+      {
+        "name": "DonationReaderUser",
+        "class_name": "DonationReaderUser"
       }
     ]
   },
@@ -243,6 +258,13 @@
           "new_sqlite_classes": [
             "WheelObject"
           ]
+        },
+        {
+          "tag": "v3",
+          "new_sqlite_classes": [
+            "DonationReaderCampaign",
+            "DonationReaderUser"
+          ]
         }
       ],
       "durable_objects": {
@@ -304,6 +326,14 @@
           {
             "name": "WheelObject",
             "class_name": "WheelObject"
+          },
+          {
+            "name": "DonationReaderCampaign",
+            "class_name": "DonationReaderCampaign"
+          },
+          {
+            "name": "DonationReaderUser",
+            "class_name": "DonationReaderUser"
           }
         ]
       },
@@ -431,6 +461,13 @@
           "new_sqlite_classes": [
             "WheelObject"
           ]
+        },
+        {
+          "tag": "v5",
+          "new_sqlite_classes": [
+            "DonationReaderCampaign",
+            "DonationReaderUser"
+          ]
         }
       ],
       "durable_objects": {
@@ -492,6 +529,14 @@
           {
             "name": "WheelObject",
             "class_name": "WheelObject"
+          },
+          {
+            "name": "DonationReaderCampaign",
+            "class_name": "DonationReaderCampaign"
+          },
+          {
+            "name": "DonationReaderUser",
+            "class_name": "DonationReaderUser"
           }
         ]
       },

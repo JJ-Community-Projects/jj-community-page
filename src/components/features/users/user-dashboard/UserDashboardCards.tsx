@@ -6,6 +6,7 @@ import {
   FaRegularPenToSquare,
   FaSolidCalendarDays,
   FaSolidChartPie,
+  FaSolidHandHoldingHeart,
   FaSolidTag,
   FaSolidUser,
   FaSolidUserGroup,
@@ -13,6 +14,7 @@ import {
 } from 'solid-icons/fa'
 import { useNow } from '../../../../lib/utils/useNow.ts'
 import { useSchedule } from './teams/useSchedule.ts'
+import { Chip } from '../../../ui/Labels'
 
 const ScheduleCard: Component = () => {
   const { showWarning } = useSchedule()
@@ -260,6 +262,42 @@ const WheelCard: Component = () => (
   </a>
 )
 
+// Admins and allow-listed testers only: renders nothing (no grid cell) for everyone else
+const DonationReaderCard: Component = () => {
+  const access = useQuery(() =>
+    orpcPrivate.donationReader.access.queryOptions({
+      staleTime: 60 * 1000,
+    }),
+  )
+
+  return (
+    <Show when={access.data?.allowed}>
+      <a
+        href={`/dashboard/donations`}
+        class="rounded-tile from-surface to-surface-2 text-fg shadow-tile ring-line hover:shadow-tile-hover group focus:ring-accent relative overflow-hidden bg-linear-to-b px-4 py-3 ring-1 transition-all duration-200 hover:brightness-105 focus:ring-2 focus:ring-offset-2 active:scale-[0.98]"
+      >
+        <div class="flex h-full flex-col">
+          <div class="mb-2 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <FaSolidHandHoldingHeart class="text-accent-600 h-5 w-5" />
+              <h2 class="text-fg text-base font-semibold">Donation reader</h2>
+            </div>
+            <Chip tone="accent" size="sm">
+              Beta
+            </Chip>
+          </div>
+          <p class="text-fg-muted mb-4 text-sm">
+            Read donations to your campaign live
+          </p>
+          <div class="mt-auto">
+            <span class="text-accent-600 font-medium">Open the reader →</span>
+          </div>
+        </div>
+      </a>
+    </Show>
+  )
+}
+
 export const UserDashboardCards: Component = () => {
   return (
     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -276,6 +314,8 @@ export const UserDashboardCards: Component = () => {
       <BlockedCard />
 
       <WheelCard />
+
+      <DonationReaderCard />
     </div>
   )
 }

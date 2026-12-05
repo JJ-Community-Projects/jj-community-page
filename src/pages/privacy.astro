@@ -16,7 +16,7 @@ const heading = 'font-semibold'
     <PageHeader title="Privacy" />
     <Tile>
       <div class="flex max-w-prose flex-col gap-3 text-sm sm:text-base">
-        <p class="font-semibold">Last updated: November 2026</p>
+        <p class="font-semibold">Last updated: December 2026</p>
         <p>
           jinglejam.ostof.dev is a community project run by Ostof. You can get in touch at
           <a class={link} href="mailto:ostof13@gmail.com">ostof13@gmail.com</a>. The Twitch
@@ -58,6 +58,15 @@ const heading = 'font-semibold'
           <code>tiltify_oauth_state</code> cookie protects the login and expires after 10 minutes.
           Your account details are stored to run your profile and schedules. These are needed for
           logging in, so they aren't part of the analytics choice.
+        </p>
+
+        <h2 class={heading}>Donation reader</h2>
+        <p>
+          While the donation reader is used for a campaign, the donations to that campaign are
+          stored: the donor's display name, the amount, the comment and the time, as shown publicly
+          on Tiltify. When a signed-in user ticks a donation as read, the site records who ticked
+          it. The stored donations are deleted 30 days after the campaign has ended and nobody has
+          opened it in the reader.
         </p>
 
         <h2 class={heading}>Stored in your browser</h2>

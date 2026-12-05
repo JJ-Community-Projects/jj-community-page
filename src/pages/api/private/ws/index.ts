@@ -3,6 +3,7 @@ import { env } from 'cloudflare:workers'
 import type { APIRoute } from 'astro'
 import { upgradeDurableIteratorRequest } from '@orpc/experimental-durable-iterator/durable-object'
 import { rejectCrossOrigin } from '../../../../lib/sameOrigin.ts'
+import { DONATIONS_CHANNEL_PREFIX } from '../../../../do/donationReader/channels.ts'
 
 function resolveNamespaceByChannel(
   env: Env,
@@ -23,6 +24,8 @@ function resolveNamespaceByChannel(
   if (chn.startsWith('schedule:edit:')) return env.ScheduleEditingObject
   // Overlay wheel
   if (chn.startsWith('wheel:')) return env.WheelObject
+  // Donation reader (one object per campaign)
+  if (chn.startsWith(DONATIONS_CHANNEL_PREFIX)) return env.DonationReaderCampaign
   return null
 }
 

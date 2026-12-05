@@ -25,9 +25,14 @@ interface Props extends HeadProps {
    * content renders on the client: it can grow without moving the footer on screen (layout shift).
    */
   fillViewport?: boolean
+  /**
+   * `false` leaves out the site header, feedback banner and footer, and `main` gets no width or
+   * padding: the page lays itself out (the donation reader's focused view).
+   */
+  chrome?: boolean
 }
 
-const { width = 'content', nav = 'main', fillViewport = false, ...head } = Astro.props
+const { width = 'content', nav = 'main', fillViewport = false, chrome = true, ...head } = Astro.props
 
 ---
 
@@ -40,18 +45,22 @@ const { width = 'content', nav = 'main', fillViewport = false, ...head } = Astro
     >
     </div>
     <div class="page-frame flex min-h-dvh flex-col">
-      <SiteHeader nav={nav} />
-      {nav === 'main' && <FeedbackBanner />}
+      {chrome && <SiteHeader nav={nav} />}
+      {chrome && nav === 'main' && <FeedbackBanner />}
       <main
-        class:list={[
-          'mx-auto flex w-full flex-1 flex-col px-2 pt-4 sm:px-4',
-          widths[width],
-          fillViewport && 'min-h-lvh',
-        ]}
+        class:list={
+          chrome
+            ? [
+                'mx-auto flex w-full flex-1 flex-col px-2 pt-4 sm:px-4',
+                widths[width],
+                fillViewport && 'min-h-lvh',
+              ]
+            : 'flex w-full flex-1 flex-col'
+        }
       >
         <slot />
       </main>
-      <Footer />
+      {chrome && <Footer />}
     </div>
     <ConsentBanner />
   </body>

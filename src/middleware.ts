@@ -10,6 +10,8 @@ const SESSIONLESS_PREFIXES = [
   '/api/private/jj/',
   '/api/private/yogs/',
   '/api/jj-data/',
+  // Third-party deliveries (Tiltify): signed, never tied to a viewer.
+  '/api/webhooks/',
 ];
 
 /**

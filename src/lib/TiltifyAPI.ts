@@ -65,53 +65,6 @@ export interface TiltifyUserResponse {
   data: TiltifyUserData
 }
 
-export interface TiltifyCampaignAvatar {
-  alt: string
-  height: number
-  src: string
-  width: number
-}
-
-export interface TiltifyCampaignSocial {
-  discord?: string
-  facebook?: string
-  instagram?: string
-  snapchat?: string
-  tiktok?: string
-  twitch?: string
-  twitter?: string
-  website?: string
-  youtube?: string
-}
-
-export interface TiltifyCampaignTotalAmountRaised {
-  currency: string
-  value: string
-}
-
-export interface TiltifyCampaignData {
-  avatar: TiltifyCampaignAvatar
-  description: string
-  id: string
-  legacy_id: number
-  name: string
-  slug: string
-  social: TiltifyCampaignSocial
-  total_amount_raised: TiltifyCampaignTotalAmountRaised
-  url: string
-}
-
-export interface TiltifyCampaignMetadata {
-  after: string | null
-  before: string | null
-  limit: number
-}
-
-export interface TiltifyCampaignsResponse {
-  data: TiltifyCampaignData[]
-  metadata: TiltifyCampaignMetadata
-}
-
 // Raw wire shape (snake_case) of GET /campaigns/{id}/donation_matches — only the
 // fields we read. Don't cast to the generated camelCase DonationMatch model:
 // the raw JSON never has `startsAt`.
@@ -125,20 +78,6 @@ export interface TiltifyDonationMatch {
 
 export interface TiltifyDonationMatchesResponse {
   data: TiltifyDonationMatch[] | null
-}
-
-export interface TiltifyErrorFields {
-  [key: string]: string[]
-}
-
-export interface TiltifyError {
-  fields: TiltifyErrorFields | null
-  message: string
-  status: number
-}
-
-export interface TiltifyErrorResponse {
-  error: TiltifyError
 }
 
 export class TiltifyAPI {
@@ -442,42 +381,37 @@ export class TiltifyAPI {
     }
   }
 
+  /** App token with scope `public`, cached in KV as `tiltify:APP_TOKEN`. */
   async getAppToken() {
-    const tokenFromCache = await this.tokenCache.getToken('APP_TOKEN')
+    return this.getCachedAppToken('APP_TOKEN', 'public')
+  }
+
+  /**
+   * App token with scope `public webhooks:write` (webhook subscriptions, endpoint activation),
+   * cached separately in KV as `tiltify:APP_TOKEN_WEBHOOKS`.
+   */
+  async getWebhookAppToken(): Promise<string | null> {
+    return this.getCachedAppToken('APP_TOKEN_WEBHOOKS', 'public webhooks:write')
+  }
+
+  private async getCachedAppToken(
+    cacheKey: string,
+    scope: string,
+  ): Promise<string | null> {
+    const tokenFromCache = await this.tokenCache.getToken(cacheKey)
     if (tokenFromCache) {
       return tokenFromCache
     }
 
-    const token = await this.getNewAppToken()
+    const token = await this.getNewAppToken(scope)
 
     if (!token) {
       return null
     }
 
-    await this.tokenCache.storeToken('APP_TOKEN', token)
+    await this.tokenCache.storeToken(cacheKey, token)
 
     return token.accessToken
-  }
-
-  async getCampaignsByUser(
-    tiltifyId: string,
-  ): Promise<TiltifyCampaignsResponse | TiltifyErrorResponse> {
-    const resp = await fetch(
-      `https://v5api.tiltify.com/api/public/users/${tiltifyId}/campaigns?
-    updated_after=2024-10-01T00:00:00.000000Z`,
-      {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      },
-    )
-
-    if (!resp.ok) {
-      return (await resp.json()) as TiltifyErrorResponse
-    }
-
-    return (await resp.json()) as TiltifyCampaignsResponse
   }
 
   private async getNewToken(
@@ -514,7 +448,9 @@ export class TiltifyAPI {
     }
   }
 
-  private async getNewAppToken(): Promise<TiltifyToken | null> {
+  private async getNewAppToken(
+    scope = 'public',
+  ): Promise<TiltifyToken | null> {
     const TILTIFY_CLIENT_ID = this.env.TILTIFY_CLIENT_ID
     const TILTIFY_SECRET = this.env.TILTIFY_SECRET
     // credentials in the JSON body, never in the URL or a log (F-02)
@@ -522,7 +458,7 @@ export class TiltifyAPI {
       grant_type: 'client_credentials',
       client_id: TILTIFY_CLIENT_ID,
       client_secret: TILTIFY_SECRET,
-      scope: 'public',
+      scope,
     }
     const tokenRes = await fetch('https://v5api.tiltify.com/oauth/token', {
       method: 'POST',

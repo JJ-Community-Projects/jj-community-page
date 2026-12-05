@@ -16,6 +16,7 @@ import { AdminScheduleList } from './AdminScheduleList.tsx'
 import { AdminScheduleImportPanel } from './AdminScheduleImportPanel'
 import { AdminSchedulerSection } from './AdminSchedulerSection'
 import { AdminCampaignsList } from './AdminCampaignsList'
+import { AdminDonationReaderSection } from './AdminDonationReaderSection'
 
 // Badges read the same query options as their section, so TanStack shares the cache entry
 const OverlayStatus: Component = () => {
@@ -95,6 +96,10 @@ export const AdminDashboard: Component = () => {
         </AdminSection>
         <AdminSection value="campaigns" title="Campaigns">
           <AdminCampaignsList />
+        </AdminSection>
+        {/* Not force-mounted: the reader (and its socket) only exists while the section is open */}
+        <AdminSection value="donation-reader" title="Donation reader">
+          <AdminDonationReaderSection />
         </AdminSection>
 
         <Group>Content</Group>

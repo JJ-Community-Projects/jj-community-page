@@ -1,0 +1,41 @@
+---
+import { env } from 'cloudflare:workers'
+import PageShell from '../../../layouts/PageShell.astro'
+import { PageHeader } from '../../../components/ui/PageHeader'
+import { DonationReader } from '../../../components/features/donationReader/DonationReader'
+import { getDonationReaderAccess } from '../../../lib/services/donationReaderAccess.ts'
+
+const { session, user } = Astro.locals
+if (session === null) {
+  return Astro.redirect('/')
+}
+
+// Admins and allow-listed testers only; everyone else goes back to the dashboard
+const { allowed, admin } = await getDonationReaderAccess(env, user?.id)
+if (!allowed) {
+  return Astro.redirect('/dashboard')
+}
+
+// Admins: `?campaign=<link, @user/slug, +team/slug, id or streamer slug>` opens any campaign.
+// Ignored for everyone else (the island never sees it). A query string reads an unencoded `+` as
+// a space; a ref has `+` only as its first character (`+team/slug`), so that one comes back.
+const campaignParam = (Astro.url.searchParams.get('campaign') ?? '').replace(/^ /, '+').trim()
+const adminCampaignRef =
+  admin && campaignParam && campaignParam.length <= 300 ? campaignParam : undefined
+---
+
+<PageShell
+  width="wide"
+  fillViewport
+  title="Donation reader - Jingle Jam Community"
+  description="Read your campaign's donations as they come in."
+>
+  <div class="flex w-full flex-col gap-3">
+    <PageHeader
+      title="Donation reader"
+      align="start"
+      subtitle="Read your campaign's donations as they come in. Beta."
+    />
+    <DonationReader mode="user" adminCampaignRef={adminCampaignRef} client:only="solid-js" />
+  </div>
+</PageShell>

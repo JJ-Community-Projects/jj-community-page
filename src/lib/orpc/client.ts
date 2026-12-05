@@ -29,7 +29,9 @@ const linkPrivate = new RPCLink<PrivateClientContext>({
     return url
   },
   interceptors: [
-    onError((error) => {
+    onError((error, { signal }) => {
+      // A cancelled call (TanStack Query superseding or cancelling a fetch) isn't an error
+      if (signal?.aborted) return
       console.error('linkPrivate', error)
     }),
   ],

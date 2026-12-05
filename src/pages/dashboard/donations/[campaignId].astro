@@ -1,0 +1,36 @@
+---
+import { env } from 'cloudflare:workers'
+import PageShell from '../../../layouts/PageShell.astro'
+import { DonationReaderFocus } from '../../../components/features/donationReader/DonationReaderFocus'
+import { getDonationReaderAccess } from '../../../lib/services/donationReaderAccess.ts'
+import { CampaignIdSchema } from '../../../lib/schema/donationReader.ts'
+
+// The focused view: one campaign's reader alone (no site header, footer or campaign list), for a
+// second screen or a narrow window. Same access as the regular reader.
+const { session, user } = Astro.locals
+if (session === null) {
+  return Astro.redirect('/')
+}
+
+const { allowed } = await getDonationReaderAccess(env, user?.id)
+if (!allowed) {
+  return Astro.redirect('/dashboard')
+}
+
+// Same rule as the reader procedures; anything else goes to the regular reader. Whether the
+// campaign is theirs is checked by those procedures (admins any, testers their own).
+const campaignId = CampaignIdSchema.safeParse(Astro.params.campaignId)
+if (!campaignId.success) {
+  return Astro.redirect('/dashboard/donations')
+}
+---
+
+<PageShell
+  chrome={false}
+  title="Donation reader - Jingle Jam Community"
+  description="Read your campaign's donations as they come in."
+  robots="noindex,nofollow"
+  og={false}
+>
+  <DonationReaderFocus campaignId={campaignId.data} client:only="solid-js" />
+</PageShell>
