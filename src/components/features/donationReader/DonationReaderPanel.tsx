@@ -90,13 +90,13 @@ import {
 } from './view.ts'
 
 const PAGE_SIZE_OPTIONS = PAGE_SIZES.map((size) => ({ value: String(size), label: String(size) }))
-/** "Mark all read" asks first above this many unread donations on the page. */
+/** "Mark all read" confirms above this many unread rows on the page. */
 const CONFIRM_MARK_ALL = 20
-/** Read marks set here before the server confirms them (the broadcast brings the real user id). */
+/** Reader id for optimistic marks; the broadcast brings the real one. */
 const OPTIMISTIC_READER = 0
-/** How long a row that came back (its read mark failed) plays the enter animation. */
+/** Enter-animation time for a row that came back (failed read mark). */
 const BACK_MS = 1_000
-/** How long an undo waits for its rows to show up again (animation, focus) before giving up. */
+/** How long an undo waits for its rows to reappear (animation, focus) before giving up. */
 const RETURN_WAIT_MS = 8_000
 
 const StatusPill: Component<{
@@ -153,31 +153,29 @@ type DonationReaderPanelProps = {
   campaign: SelectedCampaign
   view: ReaderView
   onViewChange: (view: ReaderView) => void
-  /** A link to this campaign's focused view (`/dashboard/donations/<id>`): the reader alone. */
+  /** Show a link to the focused view (`/dashboard/donations/<id>`). */
   focusedViewLink?: boolean
-  /** Extra controls at the top right, before the filters chevron (the focused view's theme menu). */
+  /** Top-right controls before the filters chevron (e.g. the focused view's theme menu). */
   headerActions?: JSX.Element
 }
 
-/** The reader for one campaign: status, sort, filters and the live donation list. */
+/** One campaign's reader: status, sort, filters and the live list. */
 export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) => {
-  // The panel is keyed by campaign: a new campaign mounts a new panel (and a new socket)
+  // Keyed by campaign: a new campaign mounts a new panel (and socket)
   const campaignId = props.campaign.id
   const api = orpcPrivate.donationReader
   const queryClient = useQueryClient()
   const listKey = api.list.key({ type: 'query', input: { campaignId } })
 
-  // The visitor's filters, unread only unless "Show read donations" is on
+  // Unread only unless "Show read donations" is on
   const queryFilter = createMemo(() => listFilter(props.view), undefined, {
     equals: (a, b) => JSON.stringify(a) === JSON.stringify(b),
   })
 
-  // Rows per page (the "Per page" control, saved with the view)
   const pageSize = () => props.view.pageSize
 
-  // The page belongs to the sort, filter and page size it was picked in: another sort, filter,
-  // page size or "Show read donations" is page 1 again. Derived rather than reset by an effect, so
-  // the old page number is never fetched for the new view. (A new campaign mounts a new panel.)
+  // Page 1 again on another sort, filter, page size or "Show read". Derived rather than reset by an
+  // effect, so the old page number is never fetched for the new view.
   const viewSig = createMemo(() =>
     JSON.stringify([props.view.sort, queryFilter(), props.view.pageSize]),
   )
@@ -187,17 +185,15 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
 
   let listEl: HTMLOListElement | undefined
   let headingEl: HTMLHeadingElement | undefined
-  /** The list's panel: scrolled into view on a page change. */
+  /** Scrolled into view on a page change. */
   let listTopEl: HTMLDivElement | undefined
   let navEl: HTMLElement | undefined
   const rowElement = (id: string) =>
     listEl?.querySelector<HTMLElement>(`[data-donation-id="${CSS.escape(id)}"]`) ?? null
 
   /**
-   * Drops rows whose exit ended (or was cut short) from the page they were leaving (its total
-   * drops with them). The page on screen then refetches, so the next rows fill the gap; while an
-   * own read mark is still on its way the server may not have it yet, so the mark's answer does
-   * that instead (markRead below). Other pages refetch when they show next.
+   * Drops rows whose exit ended from their page, then the shown page refetches to fill the gap, unless
+   * an own read mark is pending (the server may not have it; markRead's answer refetches instead).
    */
   const dropEnded = (ended: readonly EndedExit[]) => {
     const byKey = new Map<string, { key: QueryKey; ids: string[] }>()
@@ -219,8 +215,7 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
         refetchType: isShown ? 'active' : 'none',
       })
     }
-    // Pages that never held the rows moved too (their total, or rows shifting up): stale, so
-    // they reload when opened
+    // Pages that never held the rows shifted too: stale, so they reload when opened
     void queryClient.invalidateQueries({
       queryKey: listKey,
       refetchType: 'none',
@@ -228,7 +223,7 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
     })
   }
 
-  // Rows leaving the list on screen (read in the unread-only view, an edit that drops them)
+  // Rows leaving the shown list (read in the unread-only view, or edited out)
   const exits = createRowExits<DonationRow>({ element: rowElement, onEnd: dropEnded })
 
   const feed = useDonationFeed({
@@ -242,8 +237,7 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
   })
   const status = () => feed.status.data
 
-  // One page per query (its key holds the sort, filter and offset). The previous page stays on
-  // screen, dimmed, until the next one is in.
+  // The previous page stays on screen, dimmed, until the next one is in
   const listOptions = () =>
     api.list.queryOptions({
       input: {
@@ -266,25 +260,20 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
 
   const total = () => list.data?.total ?? 0
   const pages = () => pageCount(total(), pageSize())
-  /**
-   * The page on screen refetches (rows left it, or the server has a change it should show). The
-   * campaign's other cached pages and views are marked stale too (no fetch now): their rows and
-   * total moved as well, so they reload when opened instead of showing the old cache.
-   */
+  // Refetches the shown page; other cached pages go stale (their rows/total moved too)
   const refetchShown = () => {
     void queryClient.invalidateQueries({ queryKey: listKey, refetchType: 'none' })
     void queryClient.invalidateQueries({ queryKey: listOptions().queryKey, exact: true })
   }
 
-  // Another sort, filter or page size: the "new donations" banner belonged to the old list, and
-  // rows leaving it may belong to the new one ("Show read donations" turned on): they come back,
-  // and drop out of the list they were leaving
+  // View change: the "new donations" banner belonged to the old list; leaving rows may belong to
+  // the new one ("Show read" on), so they come back and drop out of the old list
   createEffect(
     on(
       () => [props.view.sort, queryFilter(), props.view.pageSize],
       () => {
         feed.clearNewCount()
-        // Already page 1 by derivation; recorded, so going back to the old view starts there too
+        // Already page 1 by derivation; recorded so returning to the old view starts there too
         setPage(1)
         dropEnded(exits.stopAll())
         exits.release([...exits.gone()])
@@ -293,15 +282,14 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
     ),
   )
 
-  /** The list with this key is the one on screen (not shown as a placeholder for another). */
+  /** This key's list is on screen (not as a placeholder for another). */
   const showsList = (key: QueryKey) =>
     !list.isPlaceholderData && hashKey(key) === hashKey(listOptions().queryKey)
 
   const rows = createMemo(() => (list.data as ListData | undefined)?.items ?? [])
   const rowById = createMemo(() => new Map(rows().map((row) => [row.id, row])))
-  // Rendered by id: a read mark or an edit updates the row in place (focus and state stay).
-  // Leaving rows stay until their exit ends, even when a refetch has dropped them already; ended
-  // ones are skipped until the cache has caught up.
+  // By id, so read marks and edits update rows in place (focus and state stay). Leaving rows stay
+  // until their exit ends, even if a refetch dropped them; ended ones skipped until the cache catches up
   const ids = createMemo<string[]>((prev) => {
     const gone = exits.gone()
     const current = rows()
@@ -311,10 +299,7 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
   }, [])
   const rowOf = (id: string) => rowById().get(id) ?? exits.heldRow(id)
 
-  /**
-   * Keyboard users aren't dropped to <body> when the focused row leaves: focus moves to the next
-   * row's read toggle (or the previous one's, or the campaign heading when none is left).
-   */
+  // Focus leaves a leaving row for the next row's toggle (else previous, else heading), not <body>
   const moveFocusOff = (leaving: readonly string[]) => {
     const active = document.activeElement
     if (!active || !listEl?.contains(active)) return
@@ -328,10 +313,7 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
     ;(toggle ?? headingEl)?.focus()
   }
 
-  /**
-   * Rows of the list on screen that no longer belong in it: rendered ones leave with the exit
-   * (dropped from the cache when it ends), the rest are dropped right away.
-   */
+  // Shown-list rows that no longer belong: rendered ones exit (dropped when it ends), the rest now
   const leaveRows = (leaveIds: readonly string[]) => {
     const key = listOptions().queryKey
     const current = rowById()
@@ -344,7 +326,7 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
       queryClient.setQueryData<ListData>(key, (data) => (data ? removeRows(data, unseen) : data))
     }
     if (animate.length === 0) return
-    // Before the exit makes the rows inert, which would drop the focus
+    // Before the exit makes the rows inert (which drops focus)
     moveFocusOff(animate)
     exits.leave(
       animate.map((id) => ({ id, row: current.get(id)! })),
@@ -352,7 +334,7 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
     )
   }
 
-  // Keyboard users go on from the new page's first row once it is in
+  // Keyboard users continue from the new page's first row once it is in
   const [focusFirstRow, setFocusFirstRow] = createSignal(false)
   createEffect(() => {
     if (!focusFirstRow() || list.isPlaceholderData || list.isPending) return
@@ -365,9 +347,8 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
   })
 
   /**
-   * Another page: rows still leaving this one are gone at once, the list's top scrolls into view
-   * when it is above the screen, and a keyboard user's focus waits on the campaign heading (the
-   * page button may go) until the new page's first row is there.
+   * Leaving rows finish at once; the list top scrolls into view if above the screen; keyboard focus
+   * waits on the heading (the page button may go) until the new first row is in.
    */
   const goToPage = (target: number) => {
     const next = clampPage(target, pages())
@@ -378,7 +359,7 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
       navEl?.contains(active) === true &&
       active.matches(':focus-visible')
     exits.finishAll()
-    // New donations of newest are on page 1: the banner stays until that is where the reader goes
+    // Newest's new donations are on page 1: keep the banner until the reader goes there
     if (props.view.sort !== 'newest' || next === 1) feed.clearNewCount()
     setPage(next)
     feed.announce(`Page ${next} of ${pages()}`)
@@ -392,7 +373,7 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
     }
   }
 
-  /** Another page size: page 1 of it (derived), rows still leaving this page are gone at once. */
+  // Back to page 1 (derived); leaving rows finish at once
   const changePageSize = (next: ReaderView['pageSize']) => {
     if (next === pageSize()) return
     exits.finishAll()
@@ -400,8 +381,8 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
     feed.announce(`${next} per page`)
   }
 
-  // Past the last page (its rows left, a teammate marked all read, a shorter list): the last one.
-  // Only on the page's own data, not on the previous page shown meanwhile.
+  // Past the last page (rows left, all marked read, shorter list): go to the last. Only on the
+  // page's own data, not the placeholder.
   createEffect(() => {
     const data = list.data
     if (!data || list.isPlaceholderData) return
@@ -409,7 +390,7 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
     if (page() > last) untrack(() => goToPage(last))
   })
 
-  // Rows that came back after a failed read mark play the enter animation
+  // Rows back after a failed read mark play the enter animation
   const [backIds, setBackIds] = createSignal<ReadonlySet<string>>(new Set())
   const backTimers = new Set<ReturnType<typeof setTimeout>>()
   onCleanup(() => backTimers.forEach(clearTimeout))
@@ -428,17 +409,15 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
   }
 
   /**
-   * Rows an undo brings back. Once one is on the page again (the refetch after the server has the
-   * unmark), the ones that had left play the enter animation and, when asked, focus goes to the
-   * first one's tick, unless the reader moved focus meanwhile. Given up after RETURN_WAIT_MS (the
-   * rows went to another page).
+   * Rows an undo brings back. Once one is on the page again, those that had left animate in and, if
+   * asked and focus hasn't moved, its tick gets focus. Given up after RETURN_WAIT_MS (another page).
    */
   type Returning = {
     ids: ReadonlySet<string>
-    /** Not on the page (or leaving it) when the undo started: they come back in. */
+    /** Off the page or leaving when the undo started: animate back in. */
     animate: ReadonlySet<string>
     focus: boolean
-    /** Where focus was when the undo started. */
+    /** Focus when the undo started. */
     focusFrom: Element | null
   }
   const [returning, setReturning] = createSignal<Returning | null>(null)
@@ -450,7 +429,6 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
       setReturning(null)
       return
     }
-    // Not on the page, or on their way out of it: they come back in
     const rendered = new Set(ids())
     const leaving = exits.leaving()
     setReturning({
@@ -492,7 +470,7 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
     return url && url.startsWith('https://') ? url : null
   }
 
-  // Member campaigns seen in any loaded list (a filtered list only shows the chosen one)
+  // Members seen in any loaded list (a filtered list only shows the chosen one)
   const seenMembers = new Map<string, string>()
   const members = createMemo((): [string, string][] | null => {
     if (!isTeam()) return null
@@ -507,9 +485,8 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
   const [actionError, setActionError] = createSignal<string>()
 
   /**
-   * Optimistic read marks: stop list fetches first (they would overwrite the change), keep a
-   * snapshot for the rollback, and remember whether a fetch was stopped so it is redone after.
-   * Unread-only lists lose the rows that became read (the one on screen with their exit).
+   * Cancels list fetches (they'd overwrite the change), snapshots for rollback and remembers an
+   * interrupted fetch to redo after.
    */
   const optimistic = async (
     fn: (data: ListData) => ListData,
@@ -534,8 +511,8 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
     }
   }
 
-  // One read toggle per row at a time, so quick read/unread clicks can't land out of order. Rows
-  // "Mark all read" sent out count too, until the server has answered.
+  // One read toggle per row at a time, so quick clicks can't land out of order. Includes rows
+  // "Mark all read" sent out, until the server answers.
   const [pendingReads, setPendingReads] = createSignal<ReadonlySet<string>>(new Set())
   const setPending = (pendingIds: readonly string[], pending: boolean) => {
     if (pendingIds.length === 0) return
@@ -549,9 +526,8 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
     })
   }
 
-  // Ended rows render again once the cache no longer has them, or once they belong in the list
-  // again (marked unread by someone else). Own read marks wait for the server first, so a list
-  // fetched before it had them can't flash them back.
+  // Ended rows render again once the cache drops them or they match again (unread by someone else).
+  // Own marks wait for the server, so a list fetched before it had them can't flash them back.
   createEffect(() => {
     const gone = exits.gone()
     if (gone.size === 0) return
@@ -566,7 +542,7 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
     if (settled.length > 0) exits.release(settled)
   })
 
-  /** A read change failed: exits are called back, rows that had left come back in. */
+  /** Failed read change: cancel exits; rows that had left animate back in. */
   const bringBack = (back: readonly string[]) => {
     const rendered = new Set(ids())
     exits.cancel(back)
@@ -597,14 +573,13 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
         if (vars.read && vars.donationIds.length === 1) settleOneMark(vars.donationIds[0], !error)
         let undone = false
         for (const id of vars.donationIds) if (undoingIds.delete(id)) undone = true
-        // Unmarked by an undo: the page on screen may have refetched before the server had it
+        // Undo unmark: the shown page may have refetched before the server had it
         if (undone && !error) refetchShown()
         if (undone && error) setReturning(null)
         if (!error && vars.read) {
-          // Read for good: a page fetched before the server had it doesn't bring them back
+          // Read for good: a page fetched before the server had it can't bring them back
           feed.dropFromUnreadLists(vars.donationIds)
-          // The unread-only page fills the gap now that the server has the marks (rows still
-          // leaving do that when their exit ends)
+          // Server has the marks: the unread-only page fills the gap (leaving rows: when exit ends)
           if (!props.view.showRead && !vars.donationIds.some((id) => exits.isLeaving(id))) {
             refetchShown()
           }
@@ -614,23 +589,21 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
     }),
   )
 
-  /**
-   * Ticked on a row: in the unread-only view it leaves right away, the server call runs alongside.
-   * Marked read, it can be undone (the undo bar); unticking can't.
-   */
+  // Unread-only view: a ticked row leaves at once, the call runs alongside. Read marks can be undone,
+  // unticks can't
   const toggleRead = (id: string, read: boolean) => {
     const row = rowOf(id)
     if (read && row) {
       offerUndo(oneSlot(++undoSeq, id, `${formatAmount(row.amountMinor, row.currency)} from ${row.donorName}`))
     } else if (!read) {
-      // Unread again by hand: nothing left to undo for it
+      // Unread again by hand: nothing to undo
       setUndo((slot) => (slot?.kind === 'one' && slot.id === id ? null : slot))
     }
     if (read && !props.view.showRead) leaveRows([id])
     markRead.mutate({ campaignId, donationIds: [id], read })
   }
 
-  /** The rows the running "Mark all read" sent out of the list (back in if it fails). */
+  /** Rows the running "Mark all read" sent out of the list (back in if it fails). */
   let markAllLeaving: string[] = []
   const markAllRead = useMutation(() =>
     api.markAllRead.mutationOptions({
@@ -647,8 +620,7 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
         setPending(markAllLeaving, false)
         markAllLeaving = []
         settleAllMark(markAllSeq, error ? null : (data ?? null))
-        // Unread donations newer than the bound can be on other pages (another sort, more
-        // pages): refetch before the list says there are none
+        // Unread rows newer than the bound may be on other pages: refetch before showing none
         if (!error) {
           void queryClient.invalidateQueries({ queryKey: listKey })
           if (!props.view.showRead) setToFirstPage(true)
@@ -657,7 +629,7 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
     }),
   )
 
-  // After "Mark all read" in the unread-only view: back to page 1 once the marked rows have left
+  // After "Mark all read" in unread-only view: back to page 1 once the marked rows have left
   const [toFirstPage, setToFirstPage] = createSignal(false)
   createEffect(() => {
     if (!toFirstPage() || exits.leaving().size > 0) return
@@ -666,10 +638,10 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
   })
 
   const unreadLoaded = () => rows().filter((row) => row.readBy === null).length
-  // Up to the newest donation on screen, never "now": one that arrives meanwhile stays unread
+  // Newest row on screen, never "now": one arriving meanwhile stays unread
   const markAllBound = () => newestCompletedAt(rows())
   const [confirmOpen, setConfirmOpen] = createSignal(false)
-  // It marks everything up to that time, not only what is shown: ask whenever that differs
+  // Marks everything up to that time, not only what is shown: confirm whenever that differs
   const markAllNeedsConfirm = () =>
     activeFilters() > 0 ||
     props.view.sort !== 'newest' ||
@@ -681,14 +653,14 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
     if (markAllNeedsConfirm()) setConfirmOpen(true)
     else doMarkAll()
   }
-  // In the unread-only view the marked rows leave together, in one exit
+  // Unread-only view: the marked rows leave together, in one exit
   const doMarkAll = () => {
     setConfirmOpen(false)
     const upTo = markAllBound()
     if (!upTo || markAllRead.isPending) return
     const marking = readAllIds(rows(), upTo)
     markAllSeq = ++undoSeq
-    // The count on screen until the server says how many it marked
+    // On-screen count until the server says how many it marked
     offerUndo(allSlot(markAllSeq, marking.length, props.view.showRead ? [] : marking))
     if (!props.view.showRead) {
       markAllLeaving = marking
@@ -698,22 +670,22 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
     markAllRead.mutate({ campaignId, upTo })
   }
 
-  // --- Undo: one slot, the last own "mark as read" or "Mark all read" ---
+  // Undo: one slot, the last own "mark as read" or "Mark all read"
 
   const [undo, setUndo] = createSignal<UndoSlot | null>(null)
   let undoSeq = 0
-  /** The running "Mark all read"'s slot. */
+  /** Slot seq of the running "Mark all read". */
   let markAllSeq = 0
-  /** Undo asked for before the server had the mark it undoes: sent once it has (or dropped). */
+  /** Undo pressed before the server had the mark: sent once it has (or dropped). */
   let queuedUndo: UndoSlot | null = null
-  /** Rows an undo is unmarking (its announcement, the refetch after). */
+  /** Rows an undo is unmarking (for its announcement and the refetch after). */
   const undoingIds = new Set<string>()
   let barEl: HTMLDivElement | undefined
 
-  /** A new mark replaces the slot; the bar appears without taking focus (the mark is announced). */
+  /** The bar appears without taking focus (the mark is announced). */
   const offerUndo = (slot: UndoSlot) => setUndo(slot)
 
-  /** Focus in the bar when it goes (Undo, dismiss) waits on the campaign heading. */
+  /** Focus in the closing bar moves to the campaign heading. */
   const keepFocusOffBar = () => {
     if (barEl?.contains(document.activeElement)) headingEl?.focus({ preventScroll: true })
   }
@@ -728,7 +700,7 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
       onSuccess: () => {
         feed.announce('Undone')
         feed.refreshOverview()
-        // The broadcasts bring the rows back too, but list refreshes from events are throttled
+        // Broadcasts bring the rows back too, but event-driven list refreshes are throttled
         void queryClient.invalidateQueries({ queryKey: listKey })
       },
       onError: (error) => {
@@ -750,9 +722,8 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
   }
 
   /**
-   * Undo (the button or Ctrl+Z): the bar goes first, so a second press can't send it twice. The
-   * row comes back where it belongs (enter animation, focus on its tick when it is on this page).
-   * A mark still on its way is undone once the server has it.
+   * Button or Ctrl+Z. The bar goes first so a second press can't resend; a mark still in flight is
+   * undone once the server has it.
    */
   const runUndo = () => {
     const slot = untrack(undo)
@@ -766,7 +737,7 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
     else queuedUndo = slot
   }
 
-  /** A single mark of `id` settled: the slot can be undone now, or is gone (it failed). */
+  /** Single mark settled: the slot becomes undoable, or goes (failed). */
   const settleOneMark = (id: string, ok: boolean) => {
     setUndo((slot) => settleOne(slot, id, ok))
     const queued = queuedUndo
@@ -776,7 +747,7 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
     if (ok) queueMicrotask(() => sendUndo({ ...queued, settled: true }))
   }
 
-  /** "Mark all read" settled (`result` null: it failed): the slot gets its token, or goes. */
+  /** "Mark all read" settled (`result` null: failed): the slot gets its token, or goes. */
   const settleAllMark = (seq: number, result: { updated: number; undoToken: string | null } | null) => {
     const failed = { updated: 0, undoToken: null }
     setUndo((slot) => settleAll(slot, seq, result ?? failed))
@@ -788,8 +759,7 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
     else setReturning(null)
   }
 
-  // Ctrl+Z / Cmd+Z while the bar is up, unless focus is in a text field (its own undo) or the
-  // "Mark all read" dialog is open
+  // Ctrl/Cmd+Z while the bar is up, unless in a text field (its own undo) or the confirm dialog is open
   if (typeof window !== 'undefined') {
     const onKeyDown = (event: KeyboardEvent) => {
       if (!undo() || confirmOpen() || event.defaultPrevented || !isUndoShortcut(event)) return
@@ -801,7 +771,7 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
     onCleanup(() => window.removeEventListener('keydown', onKeyDown))
   }
 
-  // The new donations: page 1 of newest, else this page again (the rows stay until it is in)
+  // Page 1 of newest, else refetch this page (rows stay until it is in)
   const showNew = () => {
     feed.clearNewCount()
     if (props.view.sort === 'newest' && page() !== 1) goToPage(1)
@@ -811,7 +781,7 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
   const [filtersOpen, setFiltersOpen] = createSignal(
     typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches,
   )
-  // The visitor's filters (the read toggle isn't one)
+  // The read toggle doesn't count
   const activeFilters = () => countFilters(props.view.filter)
   const toggleShowRead = () =>
     props.onViewChange({ ...props.view, showRead: !props.view.showRead })
@@ -829,11 +799,11 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
       </p>
 
       <section class={panelClass(props.mode, 'flex flex-col gap-3')} aria-label="Campaign">
-        {/* The filters chevron stays top right; the title and links share the rest and wrap */}
+        {/* Filters chevron stays top right; title and links share the rest and wrap */}
         <div class="flex items-start gap-2">
           <div class="flex min-w-0 flex-1 flex-wrap items-start gap-2">
             <div class="min-w-0 flex-1">
-              {/* Focus lands here when the last focused row leaves the list */}
+              {/* Focus lands here when the last focused row leaves */}
               <h2
                 ref={headingEl}
                 tabindex="-1"
@@ -865,7 +835,7 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
                 </Button>
               )}
             </Show>
-            {/* A plain link: same tab on click, a new tab with a middle or modifier click */}
+            {/* Plain link: same tab on click, new tab on middle/modifier click */}
             <Show when={props.focusedViewLink && !blocked()}>
               <Button
                 size="sm"
@@ -891,7 +861,7 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
                 aria-controls={`filters-${campaignId}`}
                 onClick={() => setFiltersOpen((open) => !open)}
               >
-                {/* Turns over while the filters are open; reduced motion: it just flips */}
+                {/* Turns over while filters are open; reduced motion: just flips */}
                 <FaSolidChevronDown
                   class={cn(
                     'size-3.5 transition-transform duration-200 ease-(--ease-out-strong) motion-reduce:transition-none',
@@ -997,10 +967,9 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
               </Alert>
             </Match>
             <Match when={true}>
-              {/* The list's panel. No gap: the undo bar carries its own spacing, so it opens
-                  and closes without the rows jumping */}
+              {/* No gap: the undo bar carries its own spacing, so it opens/closes without rows jumping */}
               <div ref={listTopEl} class={panelClass(props.mode, 'flex scroll-mt-3 flex-col')}>
-                {/* Above the first row; stays through "All caught up" (Mark all read) */}
+                {/* Above the first row; stays through "All caught up" */}
                 <UndoBar
                   ref={(el) => (barEl = el)}
                   slot={undo()}
@@ -1056,7 +1025,7 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
                   </Match>
                   <Match when={true}>
                     <div class="flex flex-col gap-3">
-                      {/* No gap: each row carries its spacing (-mb-2 takes the last one back) */}
+                      {/* No gap: rows carry their spacing (-mb-2 undoes the last one's) */}
                       <ol
                         ref={listEl}
                         aria-label="Donations"
@@ -1088,8 +1057,8 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
                           {readerErrorMessage(list.error)}
                         </p>
                       </Show>
-                      {/* Up to 10 donations: no footer. The page buttons only when there is more than
-                          one page; the range and "Per page" stay (back to a bigger page size) */}
+                      {/* Up to 10 donations: no footer. Page buttons only with more than one page;
+                          range and "Per page" stay (to pick a bigger size again) */}
                       <Show when={showsPageSize(total())}>
                         <div class="flex flex-col items-center gap-1.5 pt-1">
                           <Show when={pages() > 1}>

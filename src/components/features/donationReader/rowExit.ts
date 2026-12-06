@@ -1,28 +1,22 @@
 import { batch, createSignal, onCleanup, untrack } from 'solid-js'
 import type { QueryKey } from '@tanstack/solid-query'
 
-// The exit of donation rows that leave the list on screen (marked read in the unread-only view, an
-// edit that no longer matches the filter). The row fades while its grid track collapses, so the
-// rows below close the gap together with the fade instead of jumping up after it. The row stays in
-// the cache until its exit ends; then the reader drops it.
-//
-// WAAPI rather than CSS classes: the end is awaited (`finished`) to drop the row, an exit that is
-// called back (the mutation failed) reverses from wherever it is, and reduced motion is read when
-// the exit starts. The fade is compositor-only (opacity, transform); the collapse animates
-// `grid-template-rows` on the leaving rows alone, nothing re-renders per frame.
+// Exit of rows leaving the visible list: fade while the grid track collapses, so rows below close
+// the gap with the fade. Row stays in the cache until the exit ends.
+// WAAPI, not CSS classes: `finished` is awaited, a cancelled exit reverses from where it is, and
+// reduced motion is read at start. Fade is compositor-only; collapse animates only leaving rows.
 
-/** `--ease-out-strong` in global.css: things that leave ease out. */
+/** `--ease-out-strong` in global.css. */
 const EASE_OUT_STRONG = 'cubic-bezier(0.23, 1, 0.32, 1)'
-/** As `--animate-fade-out`: the row has faded before the gap has fully closed. */
+/** As `--animate-fade-out`: faded before the gap fully closes. */
 const FADE_MS = 150
-/** As the accordion tokens: the gap closes in one short move, with the fade. */
+/** As the accordion tokens. */
 const COLLAPSE_MS = 200
-/** An exit whose animation never finishes (hidden tab, detached element) ends this much later. */
+/** Extra wait for an animation that never finishes (hidden tab, detached element). */
 const FALLBACK_MS = 150
 
 type Exit<T> = {
   row: T
-  /** The list it leaves. */
   key: QueryKey
   el: HTMLElement | null
   animations: Animation[]
@@ -31,20 +25,19 @@ type Exit<T> = {
 
 export type EndedExit = { id: string; key: QueryKey }
 
-/** The row's content box (the `li`'s only child): it fades and is clipped while the track shrinks. */
+/** The `li`'s only child: fades and is clipped while the track shrinks. */
 const bodyOf = (el: HTMLElement) =>
   el.firstElementChild instanceof HTMLElement ? el.firstElementChild : null
 
 function animateOut(el: HTMLElement, reduce: boolean): Animation[] {
   const body = bodyOf(el)
   if (!body) return []
-  // Lets the track shrink below the content's height and clips the content meanwhile (only now:
-  // at rest it would clip the card's ring)
+  // Let the track shrink below content height; only now, at rest it would clip the card's ring
   body.style.overflow = 'hidden'
   body.style.minHeight = '0'
   body.style.transformOrigin = 'top'
   const timing = { easing: EASE_OUT_STRONG, fill: 'forwards' as const }
-  // Reduced motion: a plain quick fade, no movement (the rows below move up when it's removed)
+  // Reduced motion: plain fade, no movement
   const fade = body.animate(
     reduce ? { opacity: [1, 0] } : { opacity: [1, 0], transform: ['none', 'scale(0.98)'] },
     { ...timing, duration: FADE_MS },
@@ -66,13 +59,11 @@ function resetStyles(el: HTMLElement | null) {
 }
 
 /**
- * Row exits of one list. `leave` starts them (focus must already be off the rows), `onEnd` gets
- * the rows whose exit ended, to drop them from the cache. Ended rows are `gone`: the list skips
- * them until the cache no longer has them (`release`). Call once per panel; it cleans up after
- * itself (unfinished exits end at once, so the cache doesn't keep their rows).
+ * Row exits of one list. `leave` needs focus already off the rows; `onEnd` gets ended rows to drop
+ * from the cache. Ended rows stay `gone` until `release`. Once per panel; cleanup ends open exits.
  */
 export function createRowExits<T>(options: {
-  /** The rendered `li` of a row, or null. */
+  /** The row's rendered `li`, or null. */
   element: (id: string) => HTMLElement | null
   onEnd: (ended: EndedExit[]) => void
 }) {
@@ -99,9 +90,9 @@ export function createRowExits<T>(options: {
       setGone((ids) => new Set(ids).add(id))
       syncLeaving()
     })
-    // The list no longer renders it: the held end state can go
+    // No longer rendered: drop the held end state
     exit.animations.forEach((animation) => animation.cancel())
-    // Exits that end together (Mark all read) leave the cache in one go
+    // Exits ending together (Mark all read) leave the cache in one go
     if (ended.push({ id, key: exit.key }) === 1) queueMicrotask(flush)
   }
 
@@ -117,7 +108,7 @@ export function createRowExits<T>(options: {
       const exit: Exit<T> = { row, key, el, animations }
       exits.set(id, exit)
       added = true
-      // The guarantee: `finished` never comes in a hidden tab or for a detached element
+      // `finished` never fires in a hidden tab or for a detached element
       const wait = animations.length === 0 ? 0 : (reduce ? FADE_MS : COLLAPSE_MS) + FALLBACK_MS
       exit.timer = setTimeout(() => end(id, exit), wait)
       if (animations.length > 0) {
@@ -130,7 +121,7 @@ export function createRowExits<T>(options: {
     if (added) syncLeaving()
   }
 
-  /** Calls exits back (the change failed): the rows play back in from where they are. */
+  /** Change failed: rows play back in from where they are. */
   const cancel = (ids: readonly string[]) => {
     let changed = false
     for (const id of ids) {
@@ -160,25 +151,19 @@ export function createRowExits<T>(options: {
     if (changed) syncLeaving()
   }
 
-  /**
-   * Calls every running exit back (another view: the rows may belong there) and returns them, so
-   * the caller can drop them from the list they were leaving.
-   */
+  /** View changed (rows may belong there): cancel all exits, return them to drop from the old list. */
   const stopAll = (): EndedExit[] => {
     const stopped = [...exits].map(([id, exit]) => ({ id, key: exit.key }))
     cancel(stopped.map((exit) => exit.id))
     return stopped
   }
 
-  /**
-   * Ends every running exit now (another page of the same list: the rows still leave, they just
-   * don't animate any more). `onEnd` gets them as usual.
-   */
+  /** Page changed: end all exits now, no animation; `onEnd` gets them as usual. */
   const finishAll = () => {
     for (const [id, exit] of [...exits]) end(id, exit)
   }
 
-  /** Ended rows the list may render again (the cache dropped them, or they are back). */
+  /** Ended rows the list may render again (dropped from the cache, or back). */
   const release = (ids: readonly string[]) => {
     const current = untrack(gone)
     if (!ids.some((id) => current.has(id))) return
@@ -202,9 +187,8 @@ export function createRowExits<T>(options: {
   })
 
   return {
-    /** Rows in their exit (reactive). */
     leaving,
-    /** Rows whose exit ended, not rendered until released (reactive). */
+    /** Ended rows, not rendered until released. */
     gone,
     leave,
     cancel,
@@ -212,7 +196,7 @@ export function createRowExits<T>(options: {
     finishAll,
     release,
     isLeaving: (id: string) => exits.has(id),
-    /** The row data of a leaving row (rendered while a refetch has already dropped it). */
+    /** Leaving row's data (rendered after a refetch already dropped it). */
     heldRow: (id: string) => exits.get(id)?.row,
   }
 }

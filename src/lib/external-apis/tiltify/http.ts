@@ -1,9 +1,8 @@
 import { z } from 'zod/v4'
 import { tiltifyListEnvelopeSchema } from '../../schema/donationReader.ts'
 
-// Shared request helper for the Tiltify v5 API: bearer token, quota headers, Zod validation and
-// error mapping. Never logs: errors are thrown with the status, the endpoint path and (for a
-// validation failure) the failing field paths, never a payload, token or donor data. Callers log.
+// Tiltify v5 request helper: bearer token, quota headers, Zod validation, error mapping.
+// Never logs; errors carry status, path and field paths only (no payload, token or donor data).
 
 export const TILTIFY_API_BASE = 'https://v5api.tiltify.com'
 
@@ -15,19 +14,16 @@ const MAX_IN_CALL_RETRY_AFTER_MS = 1_000
 export const DEFAULT_429_RETRY_MS = 60_000
 /** Largest page Tiltify serves. */
 export const MAX_PAGE_LIMIT = 100
-/** Hard stop for the list helpers that follow a whole cursor chain. */
+/** Page cap for helpers that follow a whole cursor chain. */
 export const MAX_PAGES = 20
 
-/** Remaining Tiltify quota, per app (shared with the rest of the site). Null when not sent. */
+/** Remaining Tiltify quota; per app, so shared with the rest of the site. Null when not sent. */
 export type TiltifyQuota = { hourRemaining: number | null; dayRemaining: number | null }
 
 /** Below this hourly remainder, background work (backfill) should pause. */
 export const QUOTA_LOW_HOURLY = 1000
 
-/**
- * Parses `x-quota-remaining: "hour";n=7183, "day";n=127996` (one header or several, which
- * `Headers.get` joins with ", "). Unknown or malformed parts are ignored.
- */
+/** Parses `x-quota-remaining: "hour";n=7183, "day";n=127996`; repeated headers arrive ", "-joined. */
 export function parseQuota(headers: Headers): TiltifyQuota {
   const quota: TiltifyQuota = { hourRemaining: null, dayRemaining: null }
   const raw = headers.get('x-quota-remaining')
@@ -61,9 +57,8 @@ export function parseRetryAfter(value: string | null, now = Date.now()): number 
 }
 
 /**
- * A failed Tiltify call. `status` is the HTTP status, or 0 for a network error, an unreadable
- * body or a response that failed validation. `retryAfterMs` is set for 429 (and 5xx with a
- * Retry-After header). `path` is the endpoint path, without the query string.
+ * `status` is 0 for a network error, unreadable body or failed validation. `retryAfterMs` is set for
+ * 429 (and 5xx with Retry-After). `path` excludes the query string.
  */
 export class TiltifyHttpError extends Error {
   status: number
@@ -129,9 +124,8 @@ export async function discardBody(res: Response) {
 }
 
 /**
- * Sends one request. Retries once after RETRY_DELAY_MS on a network error or a 5xx (unless its
- * Retry-After is long); never retries a 4xx. Resolves with an OK response (or a 404 with
- * `allow404`), else throws a TiltifyHttpError.
+ * Retries once on a network error or 5xx (unless Retry-After is long), never on a 4xx.
+ * Returns an OK response (or a 404 with `allow404`), else throws TiltifyHttpError.
  */
 export async function tiltifyRequest(
   token: string,
@@ -201,7 +195,6 @@ export async function readJson<S extends z.ZodType>(
   return parsed.data
 }
 
-/** One page of a cursor-paginated list endpoint. */
 export async function fetchPage<S extends z.ZodType>(
   token: string,
   path: string,
@@ -209,8 +202,8 @@ export async function fetchPage<S extends z.ZodType>(
   query: Query = {},
 ): Promise<TiltifyPage<z.infer<S>>> {
   const { res, quota } = await tiltifyRequest(token, path, { query })
-  // Items are checked one by one: a single malformed item is dropped instead of failing the
-  // page, which would stall a cursor chain (backfill) on it forever.
+  // Validate per item: a malformed item is dropped, else it fails the page and stalls a cursor
+  // chain (backfill) forever.
   const envelope = await readJson(res, tiltifyListEnvelopeSchema(z.unknown()), path)
   const data: z.infer<S>[] = []
   for (const item of envelope.data) {
@@ -225,10 +218,7 @@ export async function fetchPage<S extends z.ZodType>(
   }
 }
 
-/**
- * Follows a cursor chain from the first page: stops at a null cursor, an empty page or
- * `maxPages`. Pages of MAX_PAGE_LIMIT items to save quota.
- */
+/** Follows the cursor chain to a null cursor, empty page or `maxPages`; max page size saves quota. */
 export async function fetchAllPages<S extends z.ZodType>(
   token: string,
   path: string,

@@ -27,7 +27,7 @@ export type SelectedCampaign = {
 type CampaignSwitcherProps = {
   selectedId: string | null
   onSelect: (campaign: SelectedCampaign) => void
-  /** The last campaign from the prefs, once they have loaded (undefined = not yet). */
+  /** Last campaign from prefs; undefined until they load. */
   initialId: string | null | undefined
 }
 
@@ -76,7 +76,7 @@ const toSelected = (item: DonationReaderCampaignItem): SelectedCampaign => ({
   url: item.url,
 })
 
-/** The user's own Tiltify campaigns: active ones, then ended ones behind a disclosure. */
+/** Own Tiltify campaigns: active, then ended behind a disclosure. */
 export const CampaignSwitcher: Component<CampaignSwitcherProps> = (props) => {
   const api = orpcPrivate.donationReader
   const queryClient = useQueryClient()
@@ -98,7 +98,7 @@ export const CampaignSwitcher: Component<CampaignSwitcherProps> = (props) => {
   const active = createMemo(() => campaigns.data?.campaigns.filter((c) => c.active) ?? [])
   const ended = createMemo(() => campaigns.data?.campaigns.filter((c) => !c.active) ?? [])
 
-  // First selection: the last campaign if it is still listed, else the first active one
+  // First selection: last campaign if still listed, else first active
   let initialised = false
   createEffect(() => {
     const list = campaigns.data?.campaigns

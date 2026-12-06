@@ -4,9 +4,8 @@ import { getFact, getFactBySlugs } from '../external-apis/tiltify/index.ts'
 import type { DonationReaderCampaignItem } from '../schema/donationReader.ts'
 import { TiltifyAPI } from '../TiltifyAPI.ts'
 
-// Donation reader campaigns: which ones belong to Jingle Jam (from the JingleJamData object's
-// stored campaigns), the admin campaign picker, and resolving a pasted Tiltify link. Used by the
-// donation reader oRPC procedures; takes `env`, so pages can use it too.
+// Which campaigns are Jingle Jam (JingleJamData's stored campaigns), the admin picker, and resolving a
+// pasted Tiltify link. Takes `env`, so pages can use it too.
 
 export type CampaignKind = 'campaign' | 'team'
 
@@ -52,15 +51,10 @@ function jjKind(campaign: JJCampaign): CampaignKind | undefined {
 }
 
 /**
- * Marks the Jingle Jam campaigns of a user's list (`jingleJam: true`). A campaign is Jingle Jam
- * when:
- * 1. its id is one of the JingleJamData object's stored campaigns, or
- * 2. it is a member campaign of such a team campaign (`teamCampaignId`), or
- * 3. it belongs to the same Tiltify fundraising event as a campaign matched by 1 or 2 (covers a
- *    campaign created after the tracker's last refresh).
- * Cause ids are not used: a charity's cause also has campaigns outside Jingle Jam. The stored
- * campaigns are the current year's (beta serves 2025 on purpose, so 2026 campaigns stay unmarked
- * there).
+ * Sets `jingleJam` when a campaign is (1) stored in JingleJamData, (2) a member of such a team campaign,
+ * or (3) in the same fundraising event as 1 or 2 (covers campaigns newer than the tracker's last refresh).
+ * Not by cause: causes also have campaigns outside Jingle Jam. Stored campaigns are the current year's
+ * (beta serves 2025 on purpose, so 2026 campaigns stay unmarked there).
  */
 export async function markJingleJamCampaigns(
   env: Env,
@@ -119,7 +113,6 @@ export async function jingleJamCampaignOptions(
     )
 }
 
-// ---------------------------------------------------------------------------------------------
 // Tiltify links
 
 export type TiltifyCampaignRef =
@@ -145,14 +138,9 @@ function slugRef(segments: string[]): TiltifyCampaignRef | null {
 }
 
 /**
- * What an admin pastes into the picker or puts into `?campaign=`, one of:
- * - a campaign link: `https://tiltify.com/@user/slug` or `https://tiltify.com/+team/slug`, with
- *   or without `www.` and a trailing slash; query and fragment ignored;
- * - the path of such a link: `@user/slug` or `+team/slug`, URL-encoded or not, trailing slash
- *   allowed;
- * - a campaign id (UUID);
- * - a bare Tiltify user slug: that streamer's Jingle Jam campaign (a campaign slug alone isn't
- *   unique on Tiltify).
+ * What an admin pastes or puts into `?campaign=`: a campaign link (`https://[www.]tiltify.com/@user/slug`
+ * or `+team/slug`, trailing slash ok, query/fragment ignored), its path (URL-encoded or not), a campaign
+ * id, or a bare user slug (that streamer's Jingle Jam campaign; a campaign slug alone isn't unique).
  * Null for anything else: http:, other hosts, sub-pages, a mistyped id, junk.
  */
 export function parseTiltifyCampaignRef(input: string): TiltifyCampaignRef | null {
@@ -199,10 +187,7 @@ export class TiltifyUnavailableError extends Error {
   }
 }
 
-/**
- * The stored Jingle Jam campaign of the Tiltify user with this slug (as given, else lowercased).
- * Never asks Tiltify: a streamer without a stored Jingle Jam campaign is not found.
- */
+/** Stored Jingle Jam campaign of the Tiltify user with this slug (as given, else lowercased). */
 async function jingleJamCampaignOfUser(
   env: Env,
   slug: string,
@@ -223,10 +208,7 @@ async function jingleJamCampaignOfUser(
   }
 }
 
-/**
- * The campaign a ref points at: a streamer slug from the stored Jingle Jam campaigns (no Tiltify
- * request), everything else from Tiltify with the app token. Null when it isn't found.
- */
+/** Streamer slug: stored Jingle Jam campaigns only (no Tiltify request); else Tiltify. Null if not found. */
 export async function resolveTiltifyCampaign(
   env: Env,
   ref: TiltifyCampaignRef,

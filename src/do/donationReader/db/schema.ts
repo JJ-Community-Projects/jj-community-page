@@ -1,12 +1,9 @@
 import { sql } from 'drizzle-orm'
 import { index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core'
 
-// The DonationReaderCampaign object's own SQLite tables (one database per campaign object).
-// Not the D1 schema: generated with `npm run drizzle:generate:donation-reader` into ./migrations,
-// applied inside the object by storage.ts. Never import this from src/lib/db/schema.
-//
-// Property names are the column names: rows.ts and listQuery.ts work on raw snake_case rows,
-// and `typeof donations.$inferSelect` is that row type.
+// DonationReaderCampaign's own SQLite tables (one DB per object), not D1. Migrations from
+// `npm run drizzle:generate:donation-reader`, applied by storage.ts. Never import from src/lib/db/schema.
+// Property names = column names: rows.ts and listQuery.ts use raw snake_case rows ($inferSelect).
 
 export const donations = sqliteTable(
   'donations',
@@ -28,11 +25,11 @@ export const donations = sqliteTable(
     has_match: integer().notNull().default(0),
     sustained: integer().notNull().default(0),
     facts: text(),
-    /** 1 when amount_cmp_minor was stored without an exchange rate (rate 1); fixed once one arrives. */
+    /** 1 when amount_cmp_minor was stored without a rate (rate 1); fixed once one arrives. */
     fx_estimated: integer().notNull().default(0),
     /**
-     * How current the stored fields are (normalized timestamp): a webhook's `meta.generated_at`,
-     * or the REST fetch time minus REST_LAG_MS. An older source never overwrites a newer one.
+     * Normalized timestamp of the data: webhook `meta.generated_at`, or REST fetch time minus
+     * REST_LAG_MS. An older source never overwrites a newer one.
      */
     source_at: text(),
     first_seen_at: integer().notNull(),

@@ -1,5 +1,5 @@
-// Tiltify v5 client for the donation reader. Every function takes the bearer token; get it from
-// TiltifyAPI.getAppToken() (public reads) or TiltifyAPI.getWebhookAppToken() (subscriptions).
+// Tiltify v5 client. Every function takes a bearer token: TiltifyAPI.getAppToken() (public reads)
+// or TiltifyAPI.getWebhookAppToken() (subscriptions).
 
 export {
   DEFAULT_429_RETRY_MS,

@@ -17,7 +17,7 @@ import {
 } from '../users/user-dashboard/common/UserList.tsx'
 import { DonationReader } from '../donationReader/DonationReader'
 
-/** One allow-listed tester; name and slug are null when the user (or its Tiltify account) is gone. */
+/** Name and slug are null when the user (or its Tiltify account) is gone. */
 type Tester = {
   userId: number
   tiltifyName: string | null
@@ -240,10 +240,7 @@ const BetaTesters: Component = () => {
   )
 }
 
-/**
- * Tester allow-list + the reader with the admin campaign picker. The section is not force-mounted,
- * so the reader (and its socket) only exists while the section is open.
- */
+/** Not force-mounted, so the reader (and its socket) only exists while the section is open. */
 export const AdminDonationReaderSection: Component = () => (
   <>
     <BetaTesters />

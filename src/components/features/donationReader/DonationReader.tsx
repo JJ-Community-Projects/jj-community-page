@@ -27,14 +27,13 @@ export type DonationReaderProps = {
   /** `user`: the caller's own campaigns; `admin`: any Jingle Jam campaign or Tiltify link. */
   mode: ReaderMode
   /**
-   * User mode, admins only (the page passes it for admins alone): `?campaign=` of the page, a
-   * Tiltify link, `@user/slug`, `+team/slug`, campaign id or Jingle Jam streamer slug. Opens that
-   * campaign in the regular reader until the admin goes back to their own campaigns.
+   * User mode, admins only: the page's `?campaign=` (Tiltify link, `@user/slug`, `+team/slug`, id or
+   * streamer slug). Opens that campaign until the admin goes back to their own.
    */
   adminCampaignRef?: string
 }
 
-/** Drops `?campaign=` from the address bar, without a reload. */
+/** Without a reload. */
 function dropCampaignParam() {
   const url = new URL(window.location.href)
   if (!url.searchParams.has('campaign')) return
@@ -57,13 +56,13 @@ const Reader: Component<DonationReaderProps> = (props) => {
     (props.mode === 'user' || access.data?.admin === true)
 
   const [selected, setSelected] = createSignal<SelectedCampaign | null>(null)
-  // Mobile: the campaign list folds away once a campaign is open (always shown on large screens)
+  // Mobile: campaign list folds away once a campaign is open (always shown on lg)
   const [pickerOpen, setPickerOpen] = createSignal(true)
 
   const { prefs, prefsSettled, patchPrefs, view, setView, restored } = useSavedView({
     enabled: allowed,
   })
-  // Admins reopen their last campaign once the prefs are in (users get it through the switcher)
+  // Admins reopen their last campaign once prefs load (users get it via the switcher)
   createEffect(
     on(
       restored,
@@ -79,8 +78,8 @@ const Reader: Component<DonationReaderProps> = (props) => {
     ),
   )
 
-  // Admins: a restored campaign is only an id; fill name, kind and link from the picker's list
-  // (shared cache entry). One that isn't a Jingle Jam campaign keeps the status() name.
+  // Admins: a restored campaign is only an id; fill details from the picker's (shared) list.
+  // Non-Jingle Jam campaigns keep the status() name.
   const campaignOptions = useQuery(() =>
     api.admin.campaignOptions.queryOptions({
       enabled: props.mode === 'admin' && allowed(),
@@ -104,12 +103,12 @@ const Reader: Component<DonationReaderProps> = (props) => {
     }
     setSelected(campaign)
     setPickerOpen(false)
-    // subscribe() stores it server-side as the last campaign; mirror that in the cache
+    // subscribe() stores it as last campaign server-side; mirror in the cache
     patchPrefs({ lastCampaignId: campaign.id })
   }
 
-  // Admins in user mode: `?campaign=` opens that campaign (resolved by the server) instead of
-  // their own, until they pick one of theirs or go back. Testers never get the prop.
+  // Admins in user mode: `?campaign=` (server-resolved) overrides their own until they pick one of
+  // theirs or go back. Testers never get the prop.
   const [adminRef, setAdminRef] = createSignal(
     untrack(() => (props.mode === 'user' ? props.adminCampaignRef : undefined)) ?? null,
   )
@@ -137,7 +136,7 @@ const Reader: Component<DonationReaderProps> = (props) => {
     dropCampaignParam()
     setAdminRef(null)
   }
-  // Back to the normal selection: the switcher picks the last (or first active) campaign again
+  // The switcher then picks the last (or first active) campaign again
   const backToOwn = () => {
     batch(() => {
       leaveAdminView()
@@ -145,15 +144,13 @@ const Reader: Component<DonationReaderProps> = (props) => {
       setPickerOpen(true)
     })
   }
-  // A campaign of their own ends the admin view
   const selectOwn = (campaign: SelectedCampaign) => {
     batch(() => {
       if (adminRef() !== null) leaveAdminView()
       select(campaign)
     })
   }
-  // Held back (undefined) during an admin view, so the switcher doesn't pick one of the admin's
-  // own campaigns over it; released on the way back, so it picks the normal one then
+  // undefined during an admin view, so the switcher doesn't auto-pick an own campaign over it
   const switcherInitialId = () =>
     prefsSettled() && !adminView() ? (prefs.data?.lastCampaignId ?? null) : undefined
   const kindLabel = (kind: SelectedCampaign['kind']) =>
@@ -268,7 +265,7 @@ const Reader: Component<DonationReaderProps> = (props) => {
               </Match>
             </Switch>
 
-            {/* Keyed by id: another campaign mounts a fresh panel (and socket), the same one stays */}
+            {/* Keyed by id: a new campaign mounts a fresh panel (and socket) */}
             <Show
               when={selected()?.id}
               keyed
@@ -299,7 +296,7 @@ const Reader: Component<DonationReaderProps> = (props) => {
   )
 }
 
-/** The live Tiltify donation reader (an island with its own query client). */
+/** Live Tiltify donation reader; island with its own query client. */
 export const DonationReader: Component<DonationReaderProps> = (props) => (
   <QueryClientProvider client={readerQueryClient}>
     <Reader mode={props.mode} adminCampaignRef={props.adminCampaignRef} />

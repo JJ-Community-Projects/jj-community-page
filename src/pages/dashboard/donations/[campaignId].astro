@@ -5,8 +5,7 @@ import { DonationReaderFocus } from '../../../components/features/donationReader
 import { getDonationReaderAccess } from '../../../lib/services/donationReaderAccess.ts'
 import { CampaignIdSchema } from '../../../lib/schema/donationReader.ts'
 
-// The focused view: one campaign's reader alone (no site header, footer or campaign list), for a
-// second screen or a narrow window. Same access as the regular reader.
+// Focused view: one campaign, no site chrome or campaign list (second screen, narrow window).
 const { session, user } = Astro.locals
 if (session === null) {
   return Astro.redirect('/')
@@ -17,8 +16,7 @@ if (!allowed) {
   return Astro.redirect('/dashboard')
 }
 
-// Same rule as the reader procedures; anything else goes to the regular reader. Whether the
-// campaign is theirs is checked by those procedures (admins any, testers their own).
+// Shape check only; ownership is checked by the reader procedures (admins any, testers their own)
 const campaignId = CampaignIdSchema.safeParse(Astro.params.campaignId)
 if (!campaignId.success) {
   return Astro.redirect('/dashboard/donations')

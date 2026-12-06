@@ -5,9 +5,8 @@ import type {
 } from '../../lib/schema/donationReader.ts'
 import { normalizeTimestamp, type DonationDbRow } from './rows.ts'
 
-// The reader's list query as SQL over the campaign object's `donations` table: filters, sort,
-// keyset or offset pagination and the matching count. Bound parameters only; the only text spliced in comes from the fixed
-// SORTS table below.
+// Reader list query as SQL: filters, sort, keyset or offset paging, count. Bound parameters only;
+// the only spliced-in text comes from the fixed SORTS table.
 
 export type ParsedListQuery = z.output<typeof DonationListQuerySchema>
 
@@ -33,13 +32,13 @@ function fromBase64Url(text: string): string {
   return new TextDecoder().decode(Uint8Array.from(binary, (c) => c.charCodeAt(0)))
 }
 
-/** The opaque cursor after `row` in `sort` order: its sort key and id. */
+/** Opaque cursor after `row`: its sort key and id. */
 export function encodeCursor(sort: DonationSort, row: DonationDbRow): string {
   const cursor: Cursor = { s: sort, k: row[SORTS[sort].key], id: row.id }
   return toBase64Url(JSON.stringify(cursor))
 }
 
-/** The cursor's key and id, or null for a missing, malformed or other-sort cursor. */
+/** Null for a missing, malformed or other-sort cursor. */
 export function decodeCursor(
   sort: DonationSort,
   raw: string | undefined,
@@ -70,12 +69,12 @@ function flag(where: string[], value: boolean | undefined, condition: string) {
   else if (value === false) where.push(`NOT ${condition}`)
 }
 
-/** The error message `buildListSql` throws for an unreadable cursor (the oRPC layer maps it). */
+/** Thrown by `buildListSql` for an unreadable cursor; mapped by the oRPC layer. */
 export const INVALID_CURSOR = 'invalid-cursor'
 
 type Where = { where: string[]; params: (string | number)[] }
 
-/** The filter as WHERE conditions with their bound parameters (shared by the page and the count). */
+/** WHERE conditions + params, shared by page and count. */
 function filterWhere(query: ParsedListQuery): Where {
   const { filter } = query
   const where: string[] = []
@@ -126,9 +125,8 @@ const whereClause = (where: string[]) =>
   where.length > 0 ? `WHERE ${where.join(' AND ')}` : ''
 
 /**
- * SELECT for one page; `limit` rows at most (the caller asks for one more to see if more exist).
- * With `offset` it pages by `LIMIT ? OFFSET ?` and ignores `cursor`; else by keyset after the
- * cursor. Throws `Error(INVALID_CURSOR)` for a malformed cursor or one made for another sort.
+ * One page, at most `limit` rows (caller asks one extra to detect more). `offset` wins over
+ * `cursor` (keyset). Throws `Error(INVALID_CURSOR)` for a malformed or other-sort cursor.
  */
 export function buildListSql(
   query: ParsedListQuery,
@@ -165,7 +163,7 @@ export function buildListSql(
   return { sql, params }
 }
 
-/** COUNT of the rows matching the filter (no cursor, no offset): the list's `total`. */
+/** The list's `total`: rows matching the filter, ignoring cursor and offset. */
 export function buildCountSql(query: ParsedListQuery): {
   sql: string
   params: (string | number)[]

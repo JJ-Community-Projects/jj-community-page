@@ -16,9 +16,8 @@ export type ListFactDonationsOptions = {
 }
 
 /**
- * One page of `GET /api/public/facts/{fact_id}/donations` (personal and team campaigns alike).
- * The sort order is undocumented: callers must page the whole chain (`nextCursor` until null or
- * an empty page) and never assume newest-first.
+ * One page of `GET /api/public/facts/{fact_id}/donations` (personal and team campaigns).
+ * Sort order is undocumented: page the whole chain, never assume newest-first.
  */
 export function listFactDonations(
   token: string,

@@ -1,6 +1,6 @@
 // Tiltify webhook signatures: `X-Tiltify-Signature` is the base64 HMAC-SHA256 of
 // `<X-Tiltify-Timestamp>.<raw body>`, keyed with the endpoint's signing key as UTF-8 text.
-// Plain Web Crypto, no Workers-only imports, so the unit tests run it in Node too.
+// Plain Web Crypto (no Workers-only imports) so unit tests can run it in Node.
 
 const encoder = new TextEncoder()
 
@@ -11,7 +11,6 @@ function bytesOf(data: ArrayBuffer | Uint8Array): Uint8Array {
     : new Uint8Array(data)
 }
 
-/** The signed message: the timestamp, a dot, then the raw body bytes unchanged. */
 function signedMessage(timestamp: string, rawBody: ArrayBuffer | Uint8Array): Uint8Array<ArrayBuffer> {
   const prefix = encoder.encode(`${timestamp}.`)
   const body = bytesOf(rawBody)
@@ -38,10 +37,7 @@ function toBase64(bytes: Uint8Array): string {
   return btoa(binary)
 }
 
-/**
- * Strict base64 decode: null for anything that doesn't re-encode to the same text (`atob` alone
- * accepts missing padding and ignores whitespace). Looks only at the provided value.
- */
+/** Strict base64: null unless it re-encodes to the same text (`atob` allows missing padding, whitespace). */
 function fromBase64(text: string): Uint8Array | null {
   if (text === '') return null
   let binary: string
@@ -73,10 +69,7 @@ export async function tiltifySignature(
   return toBase64(await hmacSha256(secret, signedMessage(timestamp, rawBody)))
 }
 
-/**
- * Whether `signature` (the `X-Tiltify-Signature` value) matches the raw body and timestamp.
- * Invalid base64 is false; the comparison is constant-time.
- */
+/** Checks an `X-Tiltify-Signature` value against timestamp + raw body. Invalid base64 is false. */
 export async function verifyTiltifySignature(
   secret: string,
   timestamp: string,

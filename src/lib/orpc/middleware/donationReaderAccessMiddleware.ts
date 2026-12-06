@@ -5,9 +5,8 @@ import { authMiddleware } from './authMiddleware.ts'
 import { getDonationReaderAccess } from '../../services/donationReaderAccess.ts'
 
 /**
- * Donation reader procedures: admins and allow-listed testers only.
- * Anonymous → UNAUTHORIZED (authMiddleware), logged in but not allowed → FORBIDDEN.
- * Keeps the context authMiddleware sets (`userId`, `user`, ...) and `db`, and adds `donationReaderAdmin`.
+ * Admins and allow-listed testers only: anonymous → UNAUTHORIZED, logged in but not allowed → FORBIDDEN.
+ * Keeps authMiddleware's context and `db`; adds `donationReaderAdmin`.
  */
 export const donationReaderAccessMiddleware = dbMiddleware
   .concat(authMiddleware)

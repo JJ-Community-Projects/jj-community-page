@@ -29,9 +29,8 @@ export async function fetchGbpToEurRate(): Promise<number> {
 }
 
 /**
- * The latest rates from `base` to each of `symbols` (units of the symbol per 1 `base`). Only
- * usable rates are returned; a symbol Frankfurter doesn't know is left out. Throws when the
- * request fails or the answer has no usable rate at all.
+ * Latest rates from `base` (symbol units per 1 `base`); unknown or unusable symbols are left out.
+ * Throws when the request fails or no rate is usable.
  */
 export async function fetchLatestRates(
   base: string,

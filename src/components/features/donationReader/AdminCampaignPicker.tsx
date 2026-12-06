@@ -25,7 +25,7 @@ type AdminCampaignPickerProps = {
   onSelect: (campaign: SelectedCampaign) => void
 }
 
-/** Admins: any Jingle Jam campaign by name or owner, or any campaign by its Tiltify link. */
+/** Any Jingle Jam campaign by name or owner, or any campaign by Tiltify link. */
 export const AdminCampaignPicker: Component<AdminCampaignPickerProps> = (props) => {
   const api = orpcPrivate.donationReader.admin
   const options = useQuery(() =>
@@ -49,7 +49,7 @@ export const AdminCampaignPicker: Component<AdminCampaignPickerProps> = (props) 
     return { shown: found.slice(0, MAX_MATCHES), total: found.length }
   })
 
-  // Paste a link: resolved by the server (Tiltify lookup)
+  // Pasted link: resolved server-side via Tiltify
   const linkId = createUniqueId()
   const [link, setLink] = createSignal('')
   const [linkError, setLinkError] = createSignal<string>()

@@ -68,10 +68,7 @@ async function testerList(
   }))
 }
 
-/**
- * Channel token lifetime. Every renewal calls `subscribe` again, which re-opens the campaign and
- * queues a Tiltify gap-fill, so renewals are kept rare.
- */
+/** Channel token lifetime; each renewal re-runs `subscribe` (re-open + Tiltify gap-fill), so keep it long. */
 const TOKEN_TTL_SECONDS = 1800
 
 /** A forced campaign list refresh is ignored while the list is younger than this. */
@@ -119,10 +116,7 @@ async function ownCampaignKind(
   }
 }
 
-/**
- * Admins may read any campaign; testers only campaigns in their own Tiltify list (FORBIDDEN
- * otherwise). For a tester the campaign's kind comes back too (from the same lookup).
- */
+/** Admins: any campaign; testers: only their own Tiltify list (else FORBIDDEN), also returning its kind. */
 async function assertCampaignAccess(
   context: ReaderContext,
   campaignId: string,
@@ -135,10 +129,7 @@ async function assertCampaignAccess(
   return { kind }
 }
 
-/**
- * An admin's hint for `open()`: the stored Jingle Jam campaign's type, else the admin's own list,
- * else none (the campaign object then reads the kind from Tiltify).
- */
+/** Admin `open()` kind hint: stored Jingle Jam campaign type, else own list, else none (DO asks Tiltify). */
 async function adminCampaignKind(
   context: ReaderContext,
   campaignId: string,
@@ -213,7 +204,7 @@ const removeTester = os.admin.removeTester
     ),
   )
 
-// --- Reader ---
+// Reader
 
 const campaigns = os.campaigns
   .use(donationReaderAccessMiddleware)
@@ -314,7 +305,7 @@ const setView = os.setView
     await donationReaderUserStub(context.env, context.userId).setView(input.view)
   })
 
-// --- Admin: campaign picker ---
+// Admin: campaign picker
 
 const campaignOptions = os.admin.campaignOptions
   .use(adminAuthMiddleware)

@@ -1,4 +1,4 @@
-// Limits, timings and storage keys of the campaign donation reader (DonationReaderCampaign).
+// DonationReaderCampaign limits, timings and storage keys.
 
 export const SECOND = 1_000
 export const MINUTE = 60 * SECOND
@@ -9,16 +9,13 @@ export const DAY = 24 * HOUR
 export const BACKFILL_CAP = 20_000
 /** Tiltify pages (of 100) per backfill alarm run. */
 export const BACKFILL_PAGES_PER_RUN = 5
-/** Tiltify pages per gap-fill alarm run; a longer chain continues on the next run. */
+/** Tiltify pages per gap-fill alarm run; longer chains continue next run. */
 export const GAPFILL_PAGES_PER_RUN = 20
 /** Delay before a paged task's next run. */
 export const STEP_MS = SECOND
 /** Gap-fill re-reads this far back from the newest stored donation (late completions, edits). */
 export const GAPFILL_OVERLAP_MS = 10 * MINUTE
-/**
- * How far REST may lag behind webhooks: a REST row counts as current as of fetch time minus
- * this, so it never overwrites a webhook edit generated within that window.
- */
+/** REST rows count as current at fetch time minus this, so they never overwrite a recent webhook edit. */
 export const REST_LAG_MS = 10 * MINUTE
 export const RECONCILE_EVERY_MS = 2 * MINUTE
 export const UNSUBSCRIBE_AFTER_MS = 15 * MINUTE
@@ -35,19 +32,16 @@ export const FX_TTL_MS = 12 * HOUR
 export const FX_RETRY_MS = 10 * MINUTE
 export const WEBHOOK_EVENT_TTL_MS = 7 * DAY
 export const MARK_READ_MAX = 200
-/** The overview's "last 12 hours": donations completed this recently. */
+/** Overview's "last 12 hours" window (by completion time). */
 export const OVERVIEW_RECENT_MS = 12 * HOUR
 /** How long "Mark all read" can be undone. */
 export const UNDO_TTL_MS = 10 * MINUTE
-/**
- * Most ids an undo batch keeps (the backfill cap): a "Mark all read" that marks more can't be
- * undone (no batch, `undoToken: null`).
- */
+/** A "Mark all read" marking more ids than this can't be undone (`undoToken: null`). */
 export const UNDO_MAX_IDS = BACKFILL_CAP
 /** Ids per `read` event an undo publishes. */
 export const UNDO_EVENT_CHUNK = 500
 
-/** Alarm tasks, in the order a due alarm runs them (campaign info before anything that needs it). */
+/** Alarm tasks in run order (campaign info before anything that needs it). */
 export const TASKS = [
   'subscribe',
   'backfill',

@@ -25,10 +25,7 @@ interface Props extends HeadProps {
    * content renders on the client: it can grow without moving the footer on screen (layout shift).
    */
   fillViewport?: boolean
-  /**
-   * `false` leaves out the site header, feedback banner and footer, and `main` gets no width or
-   * padding: the page lays itself out (the donation reader's focused view).
-   */
+  /** `false`: no site header, feedback banner or footer, and a bare `main` (the page lays itself out). */
   chrome?: boolean
 }
 

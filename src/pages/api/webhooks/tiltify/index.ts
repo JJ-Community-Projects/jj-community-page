@@ -1,16 +1,12 @@
-// Tiltify webhook deliveries (`*:donation_updated`) for the donation reader. Configure the
-// endpoint at Tiltify as `https://<host>/api/webhooks/tiltify` without a trailing slash
-// (`trailingSlash: 'never'` answers a 301, which fails the delivery).
+// Tiltify `*:donation_updated` deliveries. Configure as `https://<host>/api/webhooks/tiltify`, no
+// trailing slash (`trailingSlash: 'never'` answers a 301, which fails the delivery).
 //
-// Order: raw bytes, signature, then parse. Once the signature is verified every outcome is a 204:
-// a non-2xx makes Tiltify retry, and after about an hour of failures it deactivates the endpoint
-// for every subscription. Replays are deduped on `meta.id` in the campaign object, so there is no
-// timestamp window (Tiltify's retries keep the original timestamp).
+// Order: raw bytes, signature, then parse. After verification always 204: a non-2xx makes Tiltify
+// retry, and ~1 h of failures deactivates the endpoint for every subscription. Replays are deduped
+// on `meta.id` in the campaign object; no timestamp window (retries keep the original timestamp).
 //
-// Astro's `checkOrigin` (astro.config.mjs) doesn't block this POST: it only checks form content
-// types (`application/x-www-form-urlencoded`, `multipart/form-data`, `text/plain`), and even then
-// lets a request without `Sec-Fetch-Site` and `Origin` through. Tiltify sends `application/json`
-// and no Origin. The workers tests stub Astro, so this is documented here, not tested there.
+// Astro's `checkOrigin` doesn't block this POST: it only checks form content types and lets requests
+// without `Sec-Fetch-Site`/`Origin` through; Tiltify sends JSON, no Origin. Untested (tests stub Astro).
 //
 // Never log donor names, comments, signatures or the secret: event ids, campaign ids and reasons only.
 export const prerender = false
@@ -29,10 +25,7 @@ const SIGNATURE_HEADER = 'x-tiltify-signature'
 const TIMESTAMP_HEADER = 'x-tiltify-timestamp'
 const ENDPOINT_HEADER = 'x-tiltify-endpoint'
 
-/**
- * A donation delivery is a few KB (one donation, its facts and matches); 64 KB leaves a wide
- * margin, so a real delivery never gets the pre-verification 413 (which Tiltify would retry).
- */
+/** Deliveries are a few KB; 64 KB keeps real ones clear of the pre-verification 413 (Tiltify retries it). */
 const MAX_BODY_BYTES = 64 * 1024
 /** Routing fallback: campaign objects tried at most per delivery. */
 const MAX_CANDIDATES = 4
@@ -69,7 +62,7 @@ export const POST: APIRoute = async ({ request }) => {
   if (!(await verifyTiltifySignature(secret, timestamp, rawBody, signature)))
     return text('invalid signature', 401)
 
-  // Verified: from here on always 204, whatever happens.
+  // Verified: always 204 from here on.
   try {
     await handleVerified(request, rawBody)
   } catch (error) {
@@ -78,7 +71,6 @@ export const POST: APIRoute = async ({ request }) => {
   return accepted()
 }
 
-/** `Content-Length` over the limit (when the request declares one). */
 function declaredTooLarge(request: Request): boolean {
   const declared = request.headers.get('content-length')
   if (declared === null) return false
@@ -87,9 +79,8 @@ function declaredTooLarge(request: Request): boolean {
 }
 
 /**
- * The raw body, or null once it passes `max` bytes. Read as a stream and cancelled at the cap, so
- * an unsigned request without `Content-Length` can't make the isolate buffer a huge body before
- * the signature check.
+ * Raw body, or null past `max` bytes. Streamed and cancelled at the cap so an unsigned request without
+ * `Content-Length` can't make the isolate buffer a huge body before the signature check.
  */
 async function readBodyCapped(request: Request, max: number): Promise<Uint8Array | null> {
   if (!request.body) return new Uint8Array(0)
@@ -160,9 +151,8 @@ function warnOnEndpointMismatch(request: Request, eventId: string): void {
 }
 
 /**
- * The campaign objects to try, in order. `meta.subscription_source_id` is the campaign the
- * subscription was made on, so it alone decides. Without it (unverified team behaviour): the team
- * campaign, team-like facts, then the donation's own campaign.
+ * Campaign objects to try, in order. `meta.subscription_source_id` (the subscribed campaign) alone
+ * decides; without it (unverified team behaviour): team campaign, team-like facts, own campaign.
  */
 function routingCandidates(envelope: TiltifyWebhookEnvelope): string[] {
   const source = envelope.meta.subscription_source_id

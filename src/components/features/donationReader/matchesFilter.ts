@@ -3,17 +3,13 @@ import type {
   DonationRow,
 } from '../../../lib/schema/donationReader.ts'
 
-// The list filter on the client, for donations that arrive on the live feed: the same semantics as
-// the campaign object's SQL (amount range on the converted amount, inclusive completed_at range,
-// SQLite LIKE / TRIM quirks), so a live row shows up exactly when a refetch would return it.
+// Client-side list filter for live rows; mirrors the campaign DO's SQL (converted amount,
+// inclusive completed_at range, SQLite LIKE/TRIM quirks) so live rows match what a refetch returns.
 
 const ISO_TIMESTAMP =
   /^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2}:\d{2})(?:\.(\d+))?(Z|[+-]\d{2}:?\d{2})?$/i
 
-/**
- * The stored timestamp form: UTC with six fraction digits (`2026-12-05T15:03:17.499094Z`), so
- * text order is time order. No zone = UTC. Null for anything unreadable.
- */
+/** Stored form: UTC, 6 fraction digits, so text order is time order. No zone = UTC; null if invalid. */
 export function normalizeTimestamp(
   value: string | null | undefined,
 ): string | null {
@@ -48,7 +44,6 @@ const hasComment = (row: DonationRow) =>
 const flagOk = (wanted: boolean | undefined, actual: boolean) =>
   wanted === undefined || wanted === actual
 
-/** Whether the list query with `filter` would return `row`. */
 export function matchesFilter(row: DonationRow, filter: DonationFilter): boolean {
   if (filter.amountMin !== undefined && row.amountCmpMinor < filter.amountMin)
     return false

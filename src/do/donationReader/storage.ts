@@ -13,16 +13,13 @@ const deadlineKey = (task: Task) => `alarm:${task}`
 const failuresKey = (task: Task) => `fail:${task}`
 
 /**
- * The campaign object's SQLite storage: the Drizzle database (db/schema.ts), its migrations, the
- * `meta` key-value table (campaign info, task deadlines, failure counts) and the small queries
- * several parts of the object need. No business rules.
- *
- * Nothing is created before the first open (`ensureSchema()`); an object that has tables gets
- * new migrations when it wakes (`migrateIfCreated()`, from the constructor).
+ * The campaign object's SQLite storage: Drizzle db + migrations, the `meta` key-value table (campaign
+ * info, task deadlines, failure counts) and shared queries. No business rules.
+ * Nothing is created before the first open (`ensureSchema()`); existing tables migrate on wake.
  */
 export class CampaignStore {
   readonly db: CampaignDb
-  /** Whether our tables exist (cached once seen; reset by `forget()` after a purge). */
+  /** Cached once seen; reset by `forget()` after a purge. */
   private schemaReady = false
   private lastWebhookPrune = 0
 
@@ -30,7 +27,7 @@ export class CampaignStore {
     this.db = drizzle(storage, { schema })
   }
 
-  /** Raw SQL on the same database (dynamic list queries, listQuery.ts). */
+  /** Raw SQL for the dynamic list queries (listQuery.ts). */
   get sql(): SqlStorage {
     return this.storage.sql
   }
@@ -39,13 +36,7 @@ export class CampaignStore {
     return this.storage.transactionSync(fn)
   }
 
-  // -------------------------------------------------------------------------------------------
-  // Tables
-
-  /**
-   * Whether our tables exist, without creating anything. Checks our own `meta` table: the
-   * iterator base class keeps a table of its own in every object, opened or not.
-   */
+  /** Creates nothing. Checks for `meta`: the iterator base class has its own table in every object. */
   hasSchema(): boolean {
     if (!this.schemaReady) {
       this.schemaReady =
@@ -56,20 +47,17 @@ export class CampaignStore {
     return this.schemaReady
   }
 
-  /** The first open: creates the tables (all migrations, in one transaction). */
+  /** First open: creates the tables (all migrations, one transaction). */
   async ensureSchema() {
     if (!this.hasSchema()) await this.migrate()
   }
 
-  /** On wake: brings an object opened under an older schema up to date. Creates nothing new. */
+  /** On wake: migrates an object opened under an older schema. Creates nothing for an unopened one. */
   async migrateIfCreated() {
     if (this.hasSchema()) await this.migrate()
   }
 
-  /**
-   * Applies the migrations not applied yet. On failure Drizzle rolls back cleanly but rethrows
-   * only "Rollback" (the statement's own error is lost): the log at least says it was the schema.
-   */
+  /** On failure Drizzle rolls back but rethrows only "Rollback" (real error lost): log it was the schema. */
   private async migrate() {
     try {
       await migrate(this.db, migrations)
@@ -84,9 +72,6 @@ export class CampaignStore {
   forget() {
     this.schemaReady = false
   }
-
-  // -------------------------------------------------------------------------------------------
-  // meta
 
   get(key: MetaKey): string | null {
     return this.getRaw(key)
@@ -107,7 +92,7 @@ export class CampaignStore {
     this.setRaw(deadlineKey(task), at)
   }
 
-  /** Sets the deadline unless one is set already; returns the deadline now in effect. */
+  /** Returns the deadline now in effect. */
   setDeadlineIfUnset(task: Task, at: number): number {
     const existing = this.getDeadline(task)
     if (existing !== null) return existing
@@ -115,7 +100,7 @@ export class CampaignStore {
     return at
   }
 
-  /** Consecutive failures of a task (for its back-off). */
+  /** Consecutive failures, for back-off. */
   failures(task: Task): number {
     return Number(this.getRaw(failuresKey(task)) ?? 0)
   }
@@ -137,9 +122,6 @@ export class CampaignStore {
     this.db.insert(meta).values({ k: key, v }).onConflictDoUpdate({ target: meta.k, set: { v } }).run()
   }
 
-  // -------------------------------------------------------------------------------------------
-  // Campaign
-
   /** Opened at least once (and not purged since). Creates nothing. */
   isOpened(): boolean {
     return this.hasSchema() && this.get(META.campaignId) !== null
@@ -155,17 +137,11 @@ export class CampaignStore {
     return this.get(META.kind) === 'team' ? 'team' : 'campaign'
   }
 
-  // -------------------------------------------------------------------------------------------
-  // Donations
-
   storedCount(): number {
     return this.db.select({ n: count() }).from(donations).get()?.n ?? 0
   }
 
-  /**
-   * Counts over every stored donation: all, completed at or after `since` (a normalized
-   * timestamp), and read (with a read mark). One query.
-   */
+  /** All, completed at or after `since` (normalized timestamp), and read. One query. */
   counts(since: string): { total: number; since: number; read: number } {
     const row = this.db
       .select({
@@ -183,7 +159,7 @@ export class CampaignStore {
     return this.db.select({ newest: max(donations.completed_at) }).from(donations).get()?.newest ?? null
   }
 
-  /** Whether any row is stored without an exchange rate (amount compared unconverted). */
+  /** Any row stored without an exchange rate (amount compared unconverted). */
   hasEstimated(): boolean {
     return (
       this.db
@@ -204,9 +180,6 @@ export class CampaignStore {
       .map((r) => r.currency)
   }
 
-  // -------------------------------------------------------------------------------------------
-  // Webhook dedupe
-
   isDuplicate(metaId: string): boolean {
     return (
       this.db
@@ -221,7 +194,7 @@ export class CampaignStore {
     this.db.insert(webhookEvents).values({ meta_id: metaId, received_at: now }).run()
   }
 
-  /** Forgets delivery ids older than WEBHOOK_EVENT_TTL_MS, at most once an hour. */
+  /** Forgets webhook delivery ids older than WEBHOOK_EVENT_TTL_MS, at most hourly. */
   pruneWebhookEvents(now: number) {
     if (now - this.lastWebhookPrune < HOUR) return
     this.lastWebhookPrune = now

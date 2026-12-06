@@ -11,10 +11,8 @@ type PaginationProps = {
 }
 
 /**
- * Prev / Next with the page numbers between them (`1 … 4 5 6 … 15`); on narrow screens just
- * "Page 5 of 15". The ends are aria-disabled, not disabled, so focus stays on them. The range
- * ("51–100 of 734") and the page size sit below it, outside the landmark (the reader's list
- * footer): they stay when everything fits on one page.
+ * Narrow screens show "Page 5 of 15". Ends are aria-disabled, not disabled, so focus stays. Range
+ * and page size live outside (list footer): they still show when all rows fit one page.
  */
 export const Pagination: Component<PaginationProps> = (props) => {
   const atFirst = () => props.page <= 1

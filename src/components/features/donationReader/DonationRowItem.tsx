@@ -15,25 +15,21 @@ import { formatAbsolute, formatAmount, formatRelative } from './format.ts'
 
 type DonationRowItemProps = {
   row: DonationRow
-  /** Team campaigns show the member campaign a donation was made on. */
+  /** Team campaigns: show the member campaign. */
   showMember: boolean
   now: number
-  /** Arrived live just now (or is back after a failed read mark): plays the enter animation. */
+  /** Just arrived live (or back after a failed read mark): plays the enter animation. */
   fresh: boolean
-  /** On its way out of the list (rowExit.ts animates it; the fade owns the opacity meanwhile). */
+  /** Exiting (rowExit.ts); the fade owns opacity meanwhile. */
   leaving: boolean
-  /** A read toggle of this row is on its way to the server. */
+  /** Read toggle in flight. */
   readPending: boolean
   onToggleRead: (read: boolean) => void
 }
 
 const chipIcon = 'size-2.5'
 
-/**
- * One donation: amount, donor, comment, time, extras and the read tick. The `li` is a one-track
- * grid and the spacing to the next row sits inside its content box, so an exit can collapse the
- * track (rowExit.ts) and close the whole gap.
- */
+/** `li` is a one-track grid with spacing inside its content, so an exit collapses the whole gap. */
 export const DonationRowItem: Component<DonationRowItemProps> = (props) => {
   const read = () => props.row.readBy !== null
   const comment = () => props.row.donorComment?.trim() ?? ''
@@ -41,12 +37,10 @@ export const DonationRowItem: Component<DonationRowItemProps> = (props) => {
   const toggle = () => {
     if (!props.readPending && !props.leaving) props.onToggleRead(!read())
   }
-  // The whole card ticks it too (pointer users). The tick button stays the keyboard and screen
-  // reader control, so the card gets no role or tab stop of its own.
+  // Card click toggles for pointer users; the tick button is the keyboard/AT control, so no role
   const onCardClick = (event: MouseEvent) => {
-    // the tick and any other control handle their own clicks
     if ((event.target as Element).closest('button, a, input, select, textarea, [role="button"]')) return
-    // finishing a text selection (copying a comment) isn't a tick
+    // Ending a text selection isn't a tick
     if (window.getSelection()?.toString()) return
     toggle()
   }
@@ -138,7 +132,7 @@ export const DonationRowItem: Component<DonationRowItemProps> = (props) => {
             aria-pressed={read()}
             aria-label={`Read: ${amount()} from ${props.row.donorName}`}
             title={read() ? 'Mark as unread' : 'Mark as read'}
-            // aria-disabled, not disabled: a disabled button drops keyboard focus mid-toggle
+            // Not `disabled`: that drops keyboard focus mid-toggle
             aria-disabled={props.readPending || undefined}
             data-read-toggle
             onClick={toggle}

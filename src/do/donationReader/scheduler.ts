@@ -13,9 +13,8 @@ import {
 } from './constants.ts'
 import type { CampaignStore } from './storage.ts'
 
-// One Durable Object alarm, multiplexed over the campaign's tasks: each task keeps its deadline
-// in `meta` (`alarm:<task>`) and the alarm is set to the earliest one. Failed tasks back off and
-// show as a status error until their next success.
+// One DO alarm multiplexed over the campaign's tasks: each keeps its deadline in `meta` (`alarm:<task>`),
+// the alarm is set to the earliest. Failed tasks back off and show a status error until they succeed.
 
 /** Tiltify's hourly quota is nearly used up (shared with the rest of the site): pause. */
 export class QuotaLowError extends Error {
@@ -50,7 +49,7 @@ function errorKeyFor(task: Task): MetaKey | null {
 export class TaskScheduler {
   constructor(private readonly store: CampaignStore) {}
 
-  /** Earliest deadline -> the one Durable Object alarm (or none). */
+  /** Sets the alarm to the earliest deadline (or deletes it). */
   async schedule(): Promise<void> {
     const deadlines = TASKS.map((task) => this.store.getDeadline(task)).filter(
       (d): d is number => d !== null,
@@ -60,8 +59,8 @@ export class TaskScheduler {
   }
 
   /**
-   * Pushes a due task's deadline out by TASK_LEASE_MS instead of clearing it: if the object is
-   * evicted during the task's Tiltify call, the deadline (and the alarm) still bring it back.
+   * Pushes a due task's deadline out by TASK_LEASE_MS instead of clearing it: if the object is evicted
+   * mid Tiltify call, the deadline (and alarm) still bring it back.
    */
   lease(task: Task): number {
     const lease = Date.now() + TASK_LEASE_MS
@@ -69,12 +68,12 @@ export class TaskScheduler {
     return lease
   }
 
-  /** The task finished: clear its deadline unless it set itself a new one. */
+  /** Clears the deadline unless the task set itself a new one. */
   release(task: Task, lease: number) {
     if (this.store.getDeadline(task) === lease) this.store.setDeadline(task, null)
   }
 
-  /** A task failed: back off and record its status error. True when the status changed. */
+  /** Backs off and records the status error. True when the status changed. */
   retryLater(task: Task, error: unknown): boolean {
     const failures = this.store.failures(task) + 1
     const { delay, detail } = retryDelay(error, failures)
@@ -97,7 +96,7 @@ export class TaskScheduler {
     return errorKey !== null
   }
 
-  /** A task succeeded: reset its back-off and clear its status error. True when one was cleared. */
+  /** Resets back-off and clears the status error. True when one was cleared. */
   clearFailure(task: Task): boolean {
     this.store.setFailures(task, null)
     const errorKey = errorKeyFor(task)

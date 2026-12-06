@@ -34,10 +34,9 @@ import {
 
 const SEARCH_DEBOUNCE_MS = 300
 
-/** The member select's "all" option (campaign ids are UUIDs, so it can't collide). */
+/** Campaign ids are UUIDs, so this can't collide. */
 const ALL_MEMBERS = 'all'
 
-/** One line under each "Show only" filter: what it keeps. */
 const TOGGLE_HELP: Record<ToggleKey, string> = {
   hasComment: 'The donor left a message.',
   hasReward: "The donor claimed one of the campaign's rewards.",
@@ -46,10 +45,7 @@ const TOGGLE_HELP: Record<ToggleKey, string> = {
   hasMatch: 'Made while a donation match was running, so a sponsor matched it.',
 }
 
-/**
- * The explainer under a checkbox toggles it too, like its label: a click inside the element the
- * input is described by (Kobalte links the description with aria-describedby).
- */
+/** Clicking the explainer toggles like the label (Kobalte links it via aria-describedby). */
 const onExplainerClick = (event: MouseEvent, toggle: () => void) => {
   const root = event.currentTarget as HTMLElement
   const target = event.target as Node
@@ -61,9 +57,9 @@ const onExplainerClick = (event: MouseEvent, toggle: () => void) => {
 }
 
 type AmountInputProps = {
-  /** The full label ("Min amount"); also the accessible name on narrow screens. */
+  /** Always the accessible name. */
   label: string
-  /** Shown instead of `label` on very narrow screens ("Min"), so it never wraps. */
+  /** Shown instead of `label` on very narrow screens, so it never wraps. */
   short: string
   /** Minor units of `currency`. */
   value: number | undefined
@@ -71,10 +67,10 @@ type AmountInputProps = {
   onChange: (minor: number | undefined) => void
 }
 
-/** An amount in the campaign currency's major units ("5", "5.50"), kept as minor units. */
+/** Typed in major units ("5.50"), stored as minor units. */
 const AmountInput: Component<AmountInputProps> = (props) => {
   const id = createUniqueId()
-  // What the visitor typed, until it is valid and the field loses focus
+  // Raw text until valid and blurred
   const [draft, setDraft] = createSignal<string | null>(null)
   const [error, setError] = createSignal<string>()
 
@@ -110,14 +106,13 @@ const AmountInput: Component<AmountInputProps> = (props) => {
           ? 'Enter a whole amount, like 500'
           : `Enter an amount like 5 or 5.${'5'.padEnd(decimals, '0')}`,
       )
-      // The bound stays out of the query until it reads as an amount
+      // Invalid bound stays out of the query
       props.onChange(undefined)
     }
   }
 
   return (
     <div class="flex min-w-0 flex-col gap-1">
-      {/* One line: the short text on very narrow screens, the full one stays the accessible name */}
       <label for={id} class="text-fg-muted text-xs font-semibold whitespace-nowrap">
         <span aria-hidden="true" class="min-[400px]:hidden">
           {props.short}
@@ -151,18 +146,17 @@ const AmountInput: Component<AmountInputProps> = (props) => {
 type DonationFiltersProps = {
   view: ReaderView
   onChange: (view: ReaderView) => void
-  /** The campaign currency (amount filters compare the converted amount); null until known. */
+  /** Amount filters compare the converted amount; null until known. */
   currency: string | null
   /** Team campaigns: member campaigns seen so far, [id, name]. */
   members: [string, string][] | null
 }
 
-/** Search, amount range, time range and on/off filters for the donation list. */
 export const DonationFilters: Component<DonationFiltersProps> = (props) => {
   const setFilter = (patch: Partial<DonationFilter>) =>
     props.onChange({ ...props.view, filter: { ...props.view.filter, ...patch } })
 
-  // Search: typed text right away, the query after a pause
+  // Field updates at once, query debounced
   const [search, setSearch] = createSignal(props.view.filter.q ?? '')
   let searchTimer: ReturnType<typeof setTimeout> | undefined
   onCleanup(() => clearTimeout(searchTimer))
@@ -175,7 +169,7 @@ export const DonationFilters: Component<DonationFiltersProps> = (props) => {
       SEARCH_DEBOUNCE_MS,
     )
   }
-  // A view replaced from outside (restored prefs, "Clear filters") resets the field
+  // View replaced from outside (restored prefs, "Clear filters") resets the field
   createEffect(
     on(
       () => props.view.filter.q,
@@ -206,7 +200,7 @@ export const DonationFilters: Component<DonationFiltersProps> = (props) => {
 
   const active = () => countFilters(props.view.filter) > 0
 
-  // The read toggle isn't a filter: it stays as it is
+  // Keeps the read toggle (not a filter)
   const clearAll = () => {
     clearTimeout(searchTimer)
     setSearch('')
@@ -228,7 +222,6 @@ export const DonationFilters: Component<DonationFiltersProps> = (props) => {
         onInput={onSearch}
       />
 
-      {/* Min and max side by side, one line of label each, inputs on one line */}
       <div class="grid grid-cols-2 items-start gap-3">
         <AmountInput
           label="Min amount"
@@ -246,7 +239,6 @@ export const DonationFilters: Component<DonationFiltersProps> = (props) => {
         />
       </div>
 
-      {/* Time on its own row; a custom range adds from and to in the same row */}
       <div class="grid grid-cols-1 items-start gap-3 sm:grid-cols-2">
         <Select
           label="Time"
@@ -304,7 +296,6 @@ export const DonationFilters: Component<DonationFiltersProps> = (props) => {
 
       <fieldset class="flex flex-col gap-2">
         <legend class="text-fg-muted mb-1 text-xs font-semibold">Show only</legend>
-        {/* Two columns with the explainers (one on phones); the box sits on the label's line */}
         <div class="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
           <For each={TOGGLES}>
             {([key, label]) => {

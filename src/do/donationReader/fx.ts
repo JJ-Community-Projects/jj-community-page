@@ -6,9 +6,8 @@ import { donations } from './db/schema.ts'
 import { convertMinor, fxFactor, type ParsedAmount } from './rows.ts'
 import type { CampaignStore } from './storage.ts'
 
-// Donation amounts converted to the campaign currency, so amounts in different currencies sort
-// and filter together. A row stored without a rate keeps its own amount and `fx_estimated = 1`
-// until a rate is known.
+// Amounts converted to the campaign currency so mixed currencies sort and filter together.
+// A row stored without a rate keeps its own amount with `fx_estimated = 1` until one is known.
 
 /** Rates from the campaign currency (`base`, null while unknown) to other currencies. */
 export type Fx = { base: string | null; rates: Record<string, number> }
@@ -29,10 +28,8 @@ export function comparable(amount: ParsedAmount, fx: Fx): { minor: number; estim
 }
 
 /**
- * Rates from the campaign currency to `currencies` (and to the currencies of rows stored
- * without a rate), cached in `meta` for FX_TTL_MS. A failed refetch keeps using the old
- * cached rates and is not retried for FX_RETRY_MS. Rows stored without a rate are recomputed
- * as soon as their rate is known.
+ * Rates to `currencies` + those of estimated rows, cached in `meta` for FX_TTL_MS. A failed refetch
+ * keeps the old rates and waits FX_RETRY_MS. Estimated rows are recomputed once their rate is known.
  */
 export async function ratesFor(store: CampaignStore, currencies: string[]): Promise<Fx> {
   const base = store.get(META.currency)
@@ -66,7 +63,7 @@ export async function ratesFor(store: CampaignStore, currencies: string[]): Prom
   return { base, rates }
 }
 
-/** Unreadable cache: none (refetch). */
+/** Unreadable cache reads as none (refetch). */
 function readCache(store: CampaignStore): CachedRates | null {
   try {
     return JSON.parse(store.get(META.fxRates) ?? 'null') as CachedRates | null

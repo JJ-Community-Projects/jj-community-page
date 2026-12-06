@@ -4,9 +4,8 @@ import { MARK_READ_MAX, UNDO_TTL_MS } from './constants.ts'
 import { donations, readMarks, undoBatches } from './db/schema.ts'
 import type { CampaignDb, CampaignStore } from './storage.ts'
 
-// Read marks, shared by everyone reading the campaign, and the undo batches of "Mark all read"
-// (undoable for UNDO_TTL_MS by the user who made it). Storage only: the campaign object
-// validates input with these schemas and publishes the events.
+// Shared read marks + "Mark all read" undo batches (undoable by their author for UNDO_TTL_MS).
+// Storage only: the campaign object validates input with these schemas and publishes events.
 
 export const MarkReadInputSchema = z.object({
   donationIds: z.array(z.string().min(1).max(64)).max(MARK_READ_MAX),
@@ -26,7 +25,7 @@ export const UndoMarkAllInputSchema = z.object({
 
 export type MarkAllReadResult = {
   updated: number
-  /** Undoes this "Mark all read" for 10 minutes (`undoMarkAll`); null when nothing was marked. */
+  /** For `undoMarkAll` within 10 minutes; null when nothing or more than `undoMaxIds` was marked. */
   undoToken: string | null
 }
 
@@ -36,7 +35,6 @@ export type UndoMarkAllResult = {
   expired?: true
 }
 
-/** Unread donations completed at or before `bound`. */
 const unreadUpTo = (db: CampaignDb, bound: string) =>
   and(
     lte(donations.completed_at, bound),
@@ -48,7 +46,7 @@ const unreadUpTo = (db: CampaignDb, bound: string) =>
     ),
   )
 
-/** Marks (or unmarks) `ids` read; unknown ids are skipped. Returns the ids that exist. */
+/** Unknown ids are skipped; returns the ids that exist. */
 export function setReadMarks(
   store: CampaignStore,
   ids: string[],
@@ -80,10 +78,7 @@ export function setReadMarks(
   })
 }
 
-/**
- * Marks every unread donation completed at or before `bound` read, and keeps the ids it marked
- * as an undo batch unless there are more than `undoMaxIds` of them (then `undoToken` is null).
- */
+/** Marks unread donations completed <= `bound` read; keeps an undo batch unless > `undoMaxIds`. */
 export function markAllUnread(
   store: CampaignStore,
   userId: number,
@@ -134,9 +129,8 @@ export function markAllUnread(
 }
 
 /**
- * Uses up the user's undo batch `token`: clears the read marks of its donations that still carry
- * the batch's mark (same user, same time), so a donation marked again since (by anyone) stays
- * read. Returns the ids it unmarked, or null for an unknown, expired or another user's token.
+ * Consumes `token`: unmarks only donations still carrying the batch's mark, so ones re-marked since
+ * stay read. Returns the unmarked ids, or null for an unknown, expired or another user's token.
  */
 export function takeUndoBatch(
   store: CampaignStore,
@@ -151,7 +145,7 @@ export function takeUndoBatch(
     // Another user's token leaves the batch to its owner
     if (!batch || batch.user_id !== userId) return null
     db.delete(undoBatches).where(eq(undoBatches.token, token)).run()
-    // Still marked by this batch: the same user at the same time (in the batch's order)
+    // Still marked by this batch: same user and read_at (result in batch order)
     const byBatch = and(eq(readMarks.read_by_user_id, userId), eq(readMarks.read_at, batch.read_at))
     const marked = new Set(
       db
@@ -169,7 +163,7 @@ export function takeUndoBatch(
   })
 }
 
-/** Drops undo batches 10 minutes old or older (on every write that reads or adds one). */
+/** Drops expired batches; called on every write that reads or adds one. */
 function pruneUndoBatches(store: CampaignStore, now: number) {
   store.db
     .delete(undoBatches)
@@ -177,7 +171,7 @@ function pruneUndoBatches(store: CampaignStore, now: number) {
     .run()
 }
 
-/** The ids an undo batch stored (a JSON array of strings); anything else reads as none. */
+/** Anything but a JSON string array reads as none. */
 function parseIds(json: string): string[] {
   try {
     const value: unknown = JSON.parse(json)

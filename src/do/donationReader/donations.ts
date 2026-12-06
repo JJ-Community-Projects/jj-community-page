@@ -24,7 +24,7 @@ export type UpsertResult =
   | { stale: true }
   | { stale: false; isNew: boolean; changed: boolean; row: DonationRow | null }
 
-/** The donations of a REST page whose amount can be read; the rest are skipped (logged by id). */
+/** Skips (and logs by id) donations with an unreadable amount. */
 export function parseDonations(items: TiltifyDonationWire[]): ParsedDonation[] {
   const readable: ParsedDonation[] = []
   for (const d of items) {
@@ -38,15 +38,11 @@ export function parseDonations(items: TiltifyDonationWire[]): ParsedDonation[] {
 }
 
 /**
- * Insert or update one donation; `first_seen_at` is kept on an update. Every write records its
- * source time on the row (`source_at`, kept past the webhook_events prune), and data that is
- * not newer is skipped without touching any field (`stale`):
- * - a webhook whose `meta.generated_at` is not after the stored source time (an older delivery,
- *   or a replay of the same one after its `meta.id` was pruned);
- * - a REST page (source time = fetch time minus REST_LAG_MS) before the stored source time,
- *   i.e. while the row was written by a webhook within the last REST_LAG_MS.
- * Runs inside the caller's transaction (with the dedupe mark for webhooks). `withRow` also
- * returns the published row shape.
+ * Insert or update (keeps `first_seen_at`). Each write stamps `source_at` (outlives the
+ * webhook_events prune); older data is skipped untouched (`stale`):
+ * - webhook: `meta.generated_at` not after `source_at` (older delivery, or replay after prune);
+ * - REST (fetch time - REST_LAG_MS): before `source_at`, i.e. a webhook wrote it within REST_LAG_MS.
+ * Runs in the caller's transaction (with the webhook dedupe mark). `withRow`: also the published row.
  */
 export function upsertDonation(
   store: CampaignStore,
@@ -87,7 +83,7 @@ export function upsertDonation(
   return { stale: false, isNew: !existing, changed, row }
 }
 
-/** One stored donation joined with its read mark (the row shape `fromDbRow` publishes). */
+/** Stored donation joined with its read mark (`fromDbRow` input). */
 function listRow(store: CampaignStore, id: string): DonationListDbRow {
   const row = store.db
     .select({

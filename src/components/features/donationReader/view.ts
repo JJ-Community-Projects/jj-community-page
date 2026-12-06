@@ -5,8 +5,7 @@ import type {
   DonationSort,
 } from '../../../lib/schema/donationReader.ts'
 
-// The reader's view (sort + filter + read donations shown or not + page size) and how it is saved
-// in the user's prefs.
+// Reader view (sort, filter, show read, page size) and its saved form in the user's prefs.
 
 export const SORTS: DonationSort[] = ['newest', 'oldest', 'amountDesc', 'amountAsc']
 
@@ -17,15 +16,14 @@ export const SORT_LABELS: Record<DonationSort, string> = {
   amountAsc: 'Lowest amount',
 }
 
-/** Rows per page: the "Per page" choices. */
 export const PAGE_SIZES: DonationPageSize[] = [10, 20, 50]
 
 export const DEFAULT_PAGE_SIZE: DonationPageSize = 50
 
-/** The "Per page" control shows only when the list has more rows than the smallest page. */
+/** "Per page" shows only when the list has more rows than the smallest page. */
 export const showsPageSize = (total: number) => total > PAGE_SIZES[0]
 
-/** A page size from anywhere (a saved view, the control's string value); anything else is 50. */
+/** Accepts a saved view's number or the control's string; anything else is the default. */
 export function toPageSize(value: unknown): DonationPageSize {
   const n = typeof value === 'string' ? Number(value) : value
   return PAGE_SIZES.find((size) => size === n) ?? DEFAULT_PAGE_SIZE
@@ -42,10 +40,7 @@ export const TIME_RANGE_LABELS: Record<TimeRange, string> = {
   custom: 'Custom',
 }
 
-/**
- * The on/off filters; the UI only sets them to true (off = unset). `unreadOnly` isn't one of them:
- * it follows `showRead` (see `listFilter`).
- */
+/** On/off filters, only ever set to true (off = unset). `unreadOnly` follows `showRead` instead. */
 export const TOGGLES = [
   ['hasComment', 'Has comment'],
   ['hasReward', 'Has reward'],
@@ -58,12 +53,11 @@ export type ToggleKey = (typeof TOGGLES)[number][0]
 
 export type ReaderView = {
   sort: DonationSort
-  /** The visitor's filters (never `unreadOnly`). */
+  /** Never `unreadOnly`. */
   filter: DonationFilter
   range: TimeRange
-  /** Read donations are listed too; off by default (the list holds what is still to read). */
+  /** Off by default: the list holds what is still to read. */
   showRead: boolean
-  /** Rows per page. */
   pageSize: DonationPageSize
 }
 
@@ -75,10 +69,7 @@ export const DEFAULT_VIEW: ReaderView = {
   pageSize: DEFAULT_PAGE_SIZE,
 }
 
-/**
- * Without unset values, empty text, off toggles and `unreadOnly`: the visitor's filters, as a
- * stable object (their count is the Filters badge).
- */
+/** Drops unset values, empty text, off toggles and `unreadOnly`; key count is the Filters badge. */
 export function cleanFilter(filter: DonationFilter): DonationFilter {
   const out: DonationFilter = {}
   if (filter.amountMin !== undefined) out.amountMin = filter.amountMin
@@ -92,17 +83,17 @@ export function cleanFilter(filter: DonationFilter): DonationFilter {
   return out
 }
 
-/** How many filters the visitor set (the read toggle isn't one). */
+/** The read toggle doesn't count. */
 export const countFilters = (filter: DonationFilter) => Object.keys(cleanFilter(filter)).length
 
-/** The filter the list is queried with: the visitor's filters, unread only unless `showRead`. */
+/** Query filter: the visitor's filters, unread only unless `showRead`. */
 export function listFilter(view: Pick<ReaderView, 'filter' | 'showRead'>): DonationFilter {
   const filter = cleanFilter(view.filter)
   if (!view.showRead) filter.unreadOnly = true
   return filter
 }
 
-/** The first moment of today, local time, as ISO. */
+/** Local midnight, as ISO. */
 export const startOfToday = (now = new Date()) => {
   const start = new Date(now)
   start.setHours(0, 0, 0, 0)
@@ -113,10 +104,8 @@ export const oneHourAgo = (now = Date.now()) =>
   new Date(now - 3_600_000).toISOString()
 
 /**
- * What goes into the prefs: no search text, no member campaign (it belongs to one campaign) and
- * no relative time range ("Last hour" saved as a fixed time would be wrong tomorrow). The read
- * choice is always written out (`unreadOnly: false` = read donations shown); the page size only
- * when it isn't the default (50).
+ * No search text, member campaign (campaign-specific) or relative range (stale tomorrow).
+ * `unreadOnly` always written (false = read shown); page size only when not the default.
  */
 export function toSavedView(view: ReaderView): NonNullable<DonationReaderPrefs['view']> {
   const filter = cleanFilter(view.filter)
@@ -133,9 +122,8 @@ export function toSavedView(view: ReaderView): NonNullable<DonationReaderPrefs['
 }
 
 /**
- * A saved view back to the UI state; a saved time range is a custom one. Only an explicit
- * `unreadOnly: false` shows read donations: views saved before the toggle existed (no
- * `unreadOnly`) open unread only, like a new reader. No (or an unknown) page size is 50.
+ * A saved time range is custom. Only explicit `unreadOnly: false` shows read donations, so older
+ * views without it open unread only. Missing/unknown page size is the default.
  */
 export function fromSavedView(saved: DonationReaderPrefs['view']): ReaderView {
   if (!saved) return DEFAULT_VIEW
@@ -149,7 +137,7 @@ export function fromSavedView(saved: DonationReaderPrefs['view']): ReaderView {
   }
 }
 
-/** ISO -> the value of a `datetime-local` input (local time, minutes). */
+/** ISO -> `datetime-local` value (local time, minutes). */
 export function toLocalInput(iso: string | undefined): string {
   if (!iso) return ''
   const date = new Date(iso)
@@ -158,7 +146,7 @@ export function toLocalInput(iso: string | undefined): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`
 }
 
-/** A `datetime-local` value (local, no zone) -> ISO in UTC; undefined when empty or unreadable. */
+/** `datetime-local` value (local, no zone) -> UTC ISO; undefined when empty or invalid. */
 export function fromLocalInput(value: string, endOfMinute = false): string | undefined {
   if (!value) return undefined
   const date = new Date(value)

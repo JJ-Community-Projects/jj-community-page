@@ -41,9 +41,8 @@ export function currencyExponent(currency: string): number {
 }
 
 /**
- * "182.32" GBP -> 18232, "5" -> 500, "5.1" -> 510, "0.5" -> 50; "500" JPY -> 500. Extra
- * fraction digits are accepted only when they are zeros ("5.000" GBP -> 500). Throws on anything
- * else (empty, "1e3", "1,000", more precision than the currency has, unsafe integers).
+ * "182.32" GBP -> 18232, "5.1" -> 510, "500" JPY -> 500; extra fraction digits only if zeros ("5.000").
+ * Throws otherwise (empty, "1e3", "1,000", more precision than the currency has, unsafe integers).
  */
 export function toMinorUnits(value: string, currency: string): number {
   const exponent = currencyExponent(currency)

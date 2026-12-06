@@ -262,7 +262,7 @@ const WheelCard: Component = () => (
   </a>
 )
 
-// Admins and allow-listed testers only: renders nothing (no grid cell) for everyone else
+// Admins and allow-listed testers only; others get no grid cell
 const DonationReaderCard: Component = () => {
   const access = useQuery(() =>
     orpcPrivate.donationReader.access.queryOptions({

@@ -5,8 +5,8 @@ import {
   type TiltifyQuota,
 } from './http.ts'
 
-// Private API, needs an app token with scope `public webhooks:write`
-// (TiltifyAPI.getWebhookAppToken). The response bodies aren't needed and are discarded.
+// Private API: needs an app token with scope `public webhooks:write` (TiltifyAPI.getWebhookAppToken).
+// Response bodies are unused and discarded.
 
 function subscriptionPath(endpointId: string, eventId: string) {
   return apiPath(
@@ -20,9 +20,8 @@ function subscriptionPath(endpointId: string, eventId: string) {
 }
 
 /**
- * `PUT .../webhook_endpoints/{endpoint_id}/webhook_subscriptions/{event_id}`: subscribe the
- * endpoint to a campaign, team campaign or event. An upsert: one subscription per (endpoint,
- * event), the event types are replaced.
+ * `PUT .../webhook_endpoints/{endpoint_id}/webhook_subscriptions/{event_id}` (campaign, team campaign
+ * or event). Upsert: one subscription per (endpoint, event); event types are replaced.
  */
 export async function putSubscription(
   token: string,

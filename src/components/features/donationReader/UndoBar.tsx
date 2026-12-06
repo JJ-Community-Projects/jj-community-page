@@ -4,12 +4,12 @@ import { FaSolidRotateLeft, FaSolidXmark } from 'solid-icons/fa'
 import { Button, IconButton } from '../../ui/Button'
 import { UNDO_MS, type UndoSlot, undoMessage } from './undo.ts'
 
-/** `--ease-out-strong` in global.css: things that enter or leave ease out. */
+/** `--ease-out-strong` in global.css. */
 const EASE_OUT_STRONG = 'cubic-bezier(0.23, 1, 0.32, 1)'
-/** Like the accordion and dialog tokens: opens in 200 ms, closes a little quicker. */
+/** As the accordion and dialog tokens: closes a little quicker than it opens. */
 const ENTER_MS = 200
 const EXIT_MS = 150
-/** Reduced motion: a quick fade, no height change. */
+/** Reduced motion: fade only. */
 const FADE_MS = 150
 
 type UndoBarProps = {
@@ -17,15 +17,13 @@ type UndoBarProps = {
   slot: UndoSlot | null
   onUndo: () => void
   onDismiss: () => void
-  /** The bar's time is up (10 s, paused while hovered or focused). */
+  /** Paused while hovered or focused. */
   onTimeout: () => void
   ref?: (el: HTMLDivElement) => void
 }
 
 /**
- * The bar opens its own height (its grid track, 0fr to 1fr) while it fades in, so the rows below
- * slide down with it instead of jumping; it closes the same way. Reduced motion: a quick fade, no
- * height animation. The leaving bar is inert, so it takes no clicks or focus on its way out.
+ * Grid track 0fr<->1fr with the fade, so rows below slide instead of jumping. Leaving bar is inert.
  * WAAPI: `finished` tells solid-transition-group when to remove it.
  */
 function animate(el: Element, kind: 'enter' | 'exit', done: () => void) {
@@ -36,12 +34,12 @@ function animate(el: Element, kind: 'enter' | 'exit', done: () => void) {
   const timing = {
     easing: EASE_OUT_STRONG,
     duration: reduce ? FADE_MS : enter ? ENTER_MS : EXIT_MS,
-    // The leaving bar stays closed until it is removed
+    // Leaving bar stays closed until removed
     fill: enter ? ('none' as const) : ('forwards' as const),
   }
   const animations = [(body ?? el).animate({ opacity: enter ? [0, 1] : [1, 0] }, timing)]
   if (!reduce && body) {
-    // Clipped only while the track moves: at rest it would cut off the card's ring
+    // Clip only while moving: at rest it would cut off the card's ring
     body.style.overflow = 'hidden'
     animations.push(
       el.animate({ gridTemplateRows: enter ? ['0fr', '1fr'] : ['1fr', '0fr'] }, timing),
@@ -55,11 +53,7 @@ function animate(el: Element, kind: 'enter' | 'exit', done: () => void) {
     })
 }
 
-/**
- * The bar's countdown: UNDO_MS from when its slot was offered, restarted for a new slot, held
- * while the pointer is over it or focus is in it (WCAG 2.2.1) and resumed with the time it had
- * left.
- */
+/** UNDO_MS per slot; held while hovered or focused (WCAG 2.2.1), resumes with the time left. */
 const Countdown: Component<{ seq: number; held: boolean; onTimeout: () => void }> = (props) => {
   let remaining = UNDO_MS
   let startedAt = 0
@@ -94,10 +88,8 @@ const Countdown: Component<{ seq: number; held: boolean; onTimeout: () => void }
 }
 
 /**
- * The undo bar above the list's first row. Not a live region: the reader announces the mark
- * itself, without donor data, and the bar never takes focus when it appears. Its spacing to the
- * rows sits inside the part that opens and closes, so nothing below jumps. A new slot only swaps
- * the text (and restarts the countdown); the bar doesn't replay its entrance.
+ * Not a live region: the reader announces the mark itself, without donor data; never takes focus.
+ * Spacing sits inside the animated part. A new slot swaps text only, no replayed entrance.
  */
 export const UndoBar: Component<UndoBarProps> = (props) => {
   const [hovered, setHovered] = createSignal(false)
@@ -126,7 +118,7 @@ export const UndoBar: Component<UndoBarProps> = (props) => {
               if (!(next instanceof Node) || !event.currentTarget.contains(next)) setFocused(false)
             }}
           >
-            {/* The track's only child: min-h-0 lets it shrink below its content while it moves */}
+            {/* min-h-0: lets the track shrink below content height */}
             <div class="min-h-0">
               <Countdown
                 seq={slot().seq}

@@ -17,12 +17,9 @@ import { TiltifyAPI } from '../../lib/TiltifyAPI.ts'
 import { buildCampaignList, MAX_TEAMS } from './campaignList.ts'
 
 // One app user's donation reader state, keyed `user:<appUserId>` (channels.ts):
-//
-// - The campaigns the user may read: their Tiltify integration events (personal and team
-//   campaigns) plus the team campaigns of every team they are in, fetched with the app token
-//   and cached for 10 minutes. The oRPC access check (`isOwnCampaign`) reads the same list.
-// - Their last opened campaign and saved sort + filter + page size.
-//
+// - Campaigns they may read: Tiltify integration events plus their teams' campaigns, fetched with
+//   the app token, cached 10 min. The oRPC access check (`isOwnCampaign`) reads the same list.
+// - Last opened campaign and saved view (sort, filter, page size).
 // Two storage records, no alarm. Never logs tokens: statuses and counts only.
 
 const MINUTE = 60_000
@@ -46,7 +43,7 @@ const CampaignLookupSchema = z.object({ tiltifyUserId: IdSchema, campaignId: IdS
 const LastCampaignSchema = DonationReaderPrefsSchema.shape.lastCampaignId
 const ViewSchema = DonationReaderPrefsSchema.shape.view
 
-/** Fresh: fetched less than CAMPAIGN_LIST_TTL_MS ago (a future fetchedAt is not fresh). */
+/** A future fetchedAt is not fresh. */
 function isFresh(fetchedAt: number, now: number) {
   const age = now - fetchedAt
   return age >= 0 && age < CAMPAIGN_LIST_TTL_MS
@@ -86,13 +83,9 @@ export class DonationReaderUser extends DurableObject<Env> {
     promise: Promise<DonationReaderCampaignList>
   } | null = null
 
-  // -------------------------------------------------------------------------------------------
-  // Campaign list
-
   /**
-   * The user's campaigns, active first. Served from the cache while it is younger than 10 minutes
-   * (unless `force`). When Tiltify fails, the last cached list comes back with `stale: true`; with
-   * nothing cached the error is rethrown.
+   * Active first. Cached 10 min (unless `force`). On a Tiltify failure the last cached list comes back
+   * with `stale: true`; with nothing cached the error is rethrown.
    */
   async campaigns(input: {
     tiltifyUserId: string
@@ -116,12 +109,12 @@ export class DonationReaderUser extends DurableObject<Env> {
     }
   }
 
-  /** Whether the campaign (personal, team, or a team the user is in) is in the user's list. */
+  /** Personal, team, or a campaign of a team the user is in. */
   async isOwnCampaign(input: { tiltifyUserId: string; campaignId: string }): Promise<boolean> {
     return (await this.findCampaign(input)) !== null
   }
 
-  /** The campaign's kind from the user's list, or null when it isn't one of theirs. */
+  /** null when the campaign isn't in the user's list. */
   async campaignKind(input: {
     tiltifyUserId: string
     campaignId: string
@@ -169,8 +162,8 @@ export class DonationReaderUser extends DurableObject<Env> {
   }
 
   /**
-   * integration_events and teams, then each team's team_campaigns (first MAX_TEAMS teams). Every
-   * call is awaited before the first failure is thrown, so none is left running.
+   * integration_events + teams, then team_campaigns for the first MAX_TEAMS teams. All calls settle
+   * before the first failure is thrown, so none is left running.
    */
   private async fetchCampaigns(tiltifyUserId: string): Promise<DonationReaderCampaignItem[]> {
     const token = await new TiltifyAPI(this.env).getAppToken()
@@ -199,13 +192,7 @@ export class DonationReaderUser extends DurableObject<Env> {
     })
   }
 
-  // -------------------------------------------------------------------------------------------
-  // Preferences
-
-  /**
-   * Last campaign and saved view; a stored value that no longer validates reads as null. A page
-   * size that doesn't validate only drops the page size (the default, 50), not the whole view.
-   */
+  /** A stored value that no longer validates reads as null (an invalid page size alone: see readView). */
   async getPrefs(): Promise<DonationReaderPrefs> {
     const stored = await this.ctx.storage.get<Partial<DonationReaderPrefs>>(KEY.prefs)
     const lastCampaignId = LastCampaignSchema.safeParse(stored?.lastCampaignId ?? null)

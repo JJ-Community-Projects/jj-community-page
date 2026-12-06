@@ -2,11 +2,8 @@ import { eq } from 'drizzle-orm'
 import { getDB } from '../db/db.ts'
 import { users } from '../db/schema/auth-schema.ts'
 
-/**
- * Donation reader access: admins (`users.role = 'admin'`) plus the testers admins allow-list in
- * `/admin`. The allow-list is a ConfigDO string config holding a JSON array of user ids.
- * Used by the oRPC middleware and by Astro pages, so it takes `env` + a user id, not a context.
- */
+// Access: admins (`users.role = 'admin'`) plus testers allow-listed in `/admin` (ConfigDO string config,
+// JSON array of user ids). Takes `env` + user id, not a context, so Astro pages can use it too.
 export const DONATION_READER_ALLOWLIST_KEY = 'donationReader:allowedUserIds'
 
 export type DonationReaderAccess = { allowed: boolean; admin: boolean }

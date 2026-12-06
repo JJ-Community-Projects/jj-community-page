@@ -6,10 +6,8 @@ import type {
   TiltifyTeamWire,
 } from '../../lib/schema/donationReader.ts'
 
-// A user's campaign picker list, built from Tiltify wire objects: the user's integration events
-// (personal campaigns and team campaigns) plus the team campaigns of every team they are in,
-// deduped by id and sorted active first, newest first. Pure functions; the user Durable Object
-// does the fetching and caching.
+// A user's campaign picker list: their integration events plus their teams' team campaigns,
+// deduped by id, active first, newest first. Pure; the user DO fetches and caches.
 
 /** Teams whose campaigns are listed (users/{id}/teams beyond this are dropped). */
 export const MAX_TEAMS = 25
@@ -25,9 +23,8 @@ const isActive = (status: string | null, retiredAt: string | null) =>
   status === 'published' && !retiredAt
 
 /**
- * An integration event is a team campaign when it carries team-only fields (`team_id` / `team`)
- * and no `user_id`. A personal campaign with `team_campaign_id` is a member campaign of that team
- * campaign, still kind 'campaign'.
+ * 'team' when it has team-only fields (`team_id` / `team`) and no `user_id`. A personal campaign
+ * with `team_campaign_id` is a member campaign, still 'campaign'.
  */
 export function integrationEventKind(e: TiltifyIntegrationEventWire): 'campaign' | 'team' {
   return (e.team_id || e.team) && !e.user_id ? 'team' : 'campaign'
@@ -61,7 +58,7 @@ export function fromIntegrationEvent(
   }
 }
 
-/** A team campaign. The wire has no cause or fundraising event id, so both stay null here. */
+/** The wire has no cause or fundraising event id, so both stay null. */
 export function fromTeamCampaign(
   tc: TiltifyTeamCampaignWire,
   team?: TiltifyTeamWire,
@@ -86,10 +83,7 @@ export function fromTeamCampaign(
   }
 }
 
-/**
- * The same campaign from two sources: field by field, `a` wins where it has a value. Kind is
- * 'team' if either source says so.
- */
+/** Same campaign from two sources: `a` wins per field where set; 'team' if either says so. */
 export function mergeItems(
   a: DonationReaderCampaignItem,
   b: DonationReaderCampaignItem,
@@ -140,9 +134,8 @@ export function compareCampaigns(
 }
 
 /**
- * Integration events ∪ team campaigns, deduped by id (the team_campaigns copy wins field by
- * field), member campaigns given their team's name when the team campaign is listed, sorted and
- * capped at MAX_CAMPAIGNS.
+ * Integration events ∪ team campaigns, deduped by id (team_campaigns copy wins per field), member
+ * campaigns given their listed team campaign's name, sorted, capped at MAX_CAMPAIGNS.
  */
 export function buildCampaignList(input: {
   integrationEvents: TiltifyIntegrationEventWire[]

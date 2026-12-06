@@ -5,10 +5,8 @@ import type {
 import { currencyExponent, toMinorUnits } from '../../lib/services/donationAmount.ts'
 import type { donations } from './db/schema.ts'
 
-// Mapping between Tiltify's donation wire shape, the campaign object's `donations` table and the
-// reader's DonationRow. Pure functions, no storage access.
+// Tiltify donation wire <-> `donations` table <-> DonationRow. Pure, no storage access.
 
-/** A row of the `donations` table (db/schema.ts). */
 export type DonationDbRow = typeof donations.$inferSelect
 
 /** A donation row joined with its read mark. */
@@ -17,7 +15,7 @@ export type DonationListDbRow = DonationDbRow & {
   read_at: number | null
 }
 
-/** The columns an upsert writes from the donation itself: everything but the bookkeeping. */
+/** Columns an upsert takes from the donation itself (no bookkeeping). */
 export type DonationFields = Omit<
   DonationDbRow,
   'source_at' | 'first_seen_at' | 'updated_at'
@@ -48,10 +46,8 @@ const ISO_TIMESTAMP =
   /^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2}:\d{2})(?:\.(\d+))?(Z|[+-]\d{2}:?\d{2})?$/i
 
 /**
- * One fixed form for every stored or compared timestamp: UTC with six fraction digits
- * (`2026-12-05T15:03:17.499094Z`), so text order is time order. Tiltify sends microseconds,
- * clients send milliseconds or none; without this `…17Z` would sort after `…17.4Z`. A timestamp
- * without a zone is read as UTC. Null for anything unreadable.
+ * UTC with six fraction digits (`2026-12-05T15:03:17.499094Z`) so text order is time order; Tiltify
+ * sends µs, clients ms or none (`…17Z` would sort after `…17.4Z`). No zone = UTC. Null if unreadable.
  */
 export function normalizeTimestamp(value: string | null | undefined): string | null {
   if (!value) return null
@@ -81,22 +77,20 @@ export function timestampMs(normalized: string): number {
 
 export type ParsedAmount = { minor: number; currency: string }
 
-/** The donation's amount in minor units. Throws on an amount or currency we can't read. */
+/** Amount in minor units. Throws on an unreadable amount or currency. */
 export function parseAmount(d: TiltifyDonationWire): ParsedAmount {
   const currency = d.amount.currency.trim().toUpperCase()
   return { minor: toMinorUnits(d.amount.value, currency), currency }
 }
 
 /**
- * Factor from minor units of `from` to minor units of `to`, with `rate` = units of `from` per
- * 1 `to` (what Frankfurter answers for `base=<to>&symbols=<from>`). Also used in SQL, so a
- * recomputed row matches one converted on ingest.
+ * Minor `from` -> minor `to`; `rate` = `from` per 1 `to` (Frankfurter `base=<to>&symbols=<from>`).
+ * Also used in SQL, so a recomputed row matches one converted on ingest.
  */
 export function fxFactor(from: string, to: string, rate: number): number {
   return 10 ** currencyExponent(to) / 10 ** currencyExponent(from) / rate
 }
 
-/** Minor units of `from` -> minor units of `to` (see fxFactor). */
 export function convertMinor(
   minor: number,
   from: string,
@@ -107,10 +101,7 @@ export function convertMinor(
   return Math.round(minor * fxFactor(from, to, rate))
 }
 
-/**
- * The table columns for a donation. `amountCmpMinor` is already converted; `fxEstimated` says
- * it was converted without a rate.
- */
+/** `amountCmpMinor` is already converted; `fxEstimated`: converted without a rate. */
 export function donationFields(
   d: TiltifyDonationWire,
   amount: ParsedAmount,
@@ -155,7 +146,6 @@ export function donationFields(
   }
 }
 
-/** Whether an upsert of `fields` would change the stored row. */
 export function fieldsDiffer(existing: DonationDbRow, fields: DonationFields): boolean {
   return DONATION_FIELD_NAMES.some((name) => existing[name] !== fields[name])
 }
@@ -170,7 +160,7 @@ function parseJsonArray(value: string | null): unknown[] {
   }
 }
 
-/** The member campaign's name from the stored facts; null on the campaign's own donations. */
+/** From the stored facts; null on the campaign's own donations. */
 function memberCampaignName(
   row: DonationDbRow,
   ownCampaignId: string | null,

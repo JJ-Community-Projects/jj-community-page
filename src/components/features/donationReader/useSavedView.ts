@@ -8,14 +8,13 @@ import { DEFAULT_VIEW, fromSavedView, type ReaderView, toSavedView } from './vie
 const SAVE_VIEW_DEBOUNCE_MS = 1_000
 
 /**
- * The visitor's reader prefs and the view (sort, filters, "Show read", page size) they saved:
- * restored once the prefs have loaded (or failed), then saved on change, debounced, and never
- * before the restore. A change still waiting on unmount is saved right away.
+ * Restores the saved view once prefs load (or fail), then saves changes debounced, never before the
+ * restore. A pending save is flushed on unmount.
  */
 export function useSavedView(options: { enabled: () => boolean }) {
   const api = orpcPrivate.donationReader
   const queryClient = useQueryClient()
-  // The cached prefs follow what this session saves, so a remount restores the latest view
+  // Keep cached prefs in sync with saves, so a remount restores the latest view
   const patchPrefs = (patch: Partial<DonationReaderPrefs>) =>
     queryClient.setQueryData(api.prefs.queryKey(), (old) => (old ? { ...old, ...patch } : old))
 
@@ -29,13 +28,13 @@ export function useSavedView(options: { enabled: () => boolean }) {
   const prefsSettled = () => prefs.isSuccess || prefs.isError
 
   const [view, setView] = createSignal<ReaderView>(DEFAULT_VIEW)
-  /** The saved view is in `view` (or the default, when the prefs failed). */
+  /** `view` holds the saved view (or the default when prefs failed). */
   const [restored, setRestored] = createSignal(false)
 
   let lastSaved = ''
   let saveTimer: ReturnType<typeof setTimeout> | undefined
   let pendingSave: (() => void) | undefined
-  // Unmounted (the admin section collapsed) with a change still waiting: save it now
+  // Flush on unmount (e.g. admin section collapsed)
   onCleanup(() => {
     clearTimeout(saveTimer)
     pendingSave?.()
@@ -54,7 +53,7 @@ export function useSavedView(options: { enabled: () => boolean }) {
         if (!restored()) return
         const saved = toSavedView(current)
         const json = JSON.stringify(saved)
-        // Cancel first: back to the saved view within the debounce must drop the pending save
+        // Cancel first: returning to the saved view within the debounce drops the pending save
         clearTimeout(saveTimer)
         pendingSave = undefined
         if (json === lastSaved) return
@@ -63,7 +62,7 @@ export function useSavedView(options: { enabled: () => boolean }) {
           lastSaved = json
           patchPrefs({ view: saved })
           api.setView.call({ view: saved }).catch(() => {
-            // Not saved: the next change tries again
+            // Next change retries
             lastSaved = ''
           })
         }

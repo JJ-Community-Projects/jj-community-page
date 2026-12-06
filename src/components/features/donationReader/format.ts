@@ -21,7 +21,7 @@ export function formatAmount(minor: number, currency: string): string {
   }
 }
 
-/** A stored timestamp (microseconds) -> epoch ms. */
+/** Stored timestamp (microseconds) -> epoch ms. */
 export const timestampMs = (iso: string) => {
   const ms = Date.parse(iso)
   return Number.isNaN(ms) ? Date.parse(`${iso.slice(0, 23)}Z`) : ms
@@ -55,7 +55,7 @@ export const plural = (n: number, one: string, many: string) =>
 
 export type StatusTone = 'live' | 'neutral' | 'warning'
 
-/** The status pill's text, tone and a longer explanation for its title. */
+/** Status pill text, tone and title tooltip. */
 export function describeStatus(status: DonationReaderStatus): {
   label: string
   tone: StatusTone
@@ -99,7 +99,6 @@ export function describeStatus(status: DonationReaderStatus): {
 export const errorCode = (error: unknown): string | undefined =>
   error instanceof ORPCError ? error.code : undefined
 
-/** What the reader shows for a failed call. */
 export function readerErrorMessage(error: unknown): string {
   switch (errorCode(error)) {
     case 'FORBIDDEN':
@@ -115,7 +114,7 @@ export function readerErrorMessage(error: unknown): string {
 
 const NO_RETRY = ['FORBIDDEN', 'UNAUTHORIZED', 'BAD_REQUEST', 'NOT_FOUND']
 
-/** TanStack retry: never for errors a retry can't fix, else twice. */
+/** TanStack retry: twice, never for errors a retry can't fix. */
 export const retryUnlessFinal = (count: number, error: unknown) => {
   const code = errorCode(error)
   if (code && NO_RETRY.includes(code)) return false

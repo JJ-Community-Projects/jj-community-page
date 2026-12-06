@@ -96,11 +96,7 @@ const CampaignOptionListSchema = z.array(DonationReaderCampaignOptionSchema)
 
 const ResolveUrlInputSchema = z.object({ url: z.string().min(1).max(300) })
 
-/**
- * The campaign a Tiltify link, `@user/slug`, `+team/slug`, campaign id or Jingle Jam streamer slug
- * points at; null when it isn't found. `status` is null for a stored Jingle Jam campaign (the
- * tracker doesn't keep it).
- */
+/** Null when not found. `status` is null for a stored Jingle Jam campaign (the tracker doesn't keep it). */
 export const DonationReaderResolvedCampaignSchema = z
   .object({
     id: z.string(),
@@ -114,8 +110,8 @@ export const DonationReaderResolvedCampaignSchema = z
 // Any logged-in user: decides whether the dashboard shows the donation reader card
 const access = oc.output(DonationReaderAccessSchema)
 
-// --- Reader (admins and allow-listed testers). Campaign-scoped calls: admins any campaign,
-// testers only campaigns in their own Tiltify list (else FORBIDDEN). ---
+// Reader (admins + allow-listed testers). Campaign-scoped calls: admins any campaign, testers only
+// campaigns in their own Tiltify list (else FORBIDDEN).
 
 // The caller's own campaigns (personal, team, their teams' campaigns), Jingle Jam ones marked
 const campaigns = oc
@@ -138,28 +134,26 @@ const markRead = oc.input(MarkReadInputSchema).output(UpdatedSchema)
 
 const markAllRead = oc.input(MarkAllReadInputSchema).output(MarkAllReadOutputSchema)
 
-// Unmarks what the caller's own "Mark all read" marked (and nobody marked again since), within 10
-// minutes; NOT_FOUND when the token is unknown, expired, used or someone else's
+// Undoes the caller's own "Mark all read" (rows not re-marked since) within 10 min; NOT_FOUND when the
+// token is unknown, expired, used or someone else's
 const undoMarkAllRead = oc.input(UndoMarkAllReadInputSchema).output(UpdatedSchema)
 
 const prefs = oc.output(DonationReaderPrefsSchema)
 
 const setView = oc.input(SetViewInputSchema)
 
-// --- Admin: manage the tester allow-list ---
+// Admin: tester allow-list
 const testers = oc.output(TesterListSchema)
 
 const addTester = oc.input(TesterInputSchema).output(TesterListSchema)
 
 const removeTester = oc.input(TesterInputSchema).output(TesterListSchema)
 
-// --- Admin: pick any Jingle Jam campaign, or any campaign by its Tiltify link ---
+// Admin: pick any Jingle Jam campaign, or any campaign by its Tiltify link
 const campaignOptions = oc.output(CampaignOptionListSchema)
 
-// Resolves what an admin pasted or put into `?campaign=` (`url` keeps its name but takes any of
-// these): a Tiltify campaign link, `@user/slug` or `+team/slug` (URL-encoded or not) or a campaign
-// id, all looked up on Tiltify; or a bare Tiltify user slug, that streamer's stored Jingle Jam
-// campaign (no Tiltify request). BAD_REQUEST for anything else.
+// `url` also takes non-URLs: a Tiltify campaign link, `@user/slug`, `+team/slug` or campaign id (looked up
+// on Tiltify), or a bare user slug (stored Jingle Jam campaign, no Tiltify request). Else BAD_REQUEST.
 const resolveUrl = oc
   .input(ResolveUrlInputSchema)
   .output(DonationReaderResolvedCampaignSchema)

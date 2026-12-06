@@ -386,10 +386,7 @@ export class TiltifyAPI {
     return this.getCachedAppToken('APP_TOKEN', 'public')
   }
 
-  /**
-   * App token with scope `public webhooks:write` (webhook subscriptions, endpoint activation),
-   * cached separately in KV as `tiltify:APP_TOKEN_WEBHOOKS`.
-   */
+  /** App token with scope `public webhooks:write`, cached in KV as `tiltify:APP_TOKEN_WEBHOOKS`. */
   async getWebhookAppToken(): Promise<string | null> {
     return this.getCachedAppToken('APP_TOKEN_WEBHOOKS', 'public webhooks:write')
   }

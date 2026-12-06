@@ -75,21 +75,15 @@ import {
 import { QuotaLowError, TaskScheduler } from './scheduler.ts'
 import { CampaignStore } from './storage.ts'
 
-// One campaign's donation reader (personal or team campaign). Keyed by the channel string
-// `donations:<campaignId>` (channels.ts), so the WebSocket upgrade, the webhook route and the
-// oRPC procedures all reach the same object.
-//
-// - Live donations come from a Tiltify webhook subscription (`ingestWebhook`). REST only fills
-//   history (backfill on the first open), the gap since the last open (gap-fill) and, while a
-//   reader is connected, a slow reconcile that catches webhooks Tiltify failed to deliver.
-// - The subscription is made by the first `open()` (or a reader reconnecting) and deleted 15
-//   minutes after the last reader left. A campaign retired and unopened for 30 days is deleted.
-// - Read marks are shared by everyone reading the campaign and pushed on the channel. A "Mark all
-//   read" can be undone by the user who made it for 10 minutes (readMarks.ts).
-// - One Durable Object alarm, multiplexed over the tasks (scheduler.ts).
-// - Nothing is stored before the first `open()`: the tables are created there (storage.ts).
-//
-// Never logs donor names, comments or tokens: campaign and donation ids, statuses and counts only.
+// One campaign's donation reader (personal or team), keyed `donations:<campaignId>` (channels.ts) so
+// the WebSocket upgrade, webhook route and oRPC procedures reach the same object.
+// - Live donations come via Tiltify webhook. REST only backfills history (first open), fills the gap
+//   since the last open, and, while a reader is connected, reconciles webhooks Tiltify failed to send.
+// - Subscription made on open() (or reconnect), deleted 15 min after the last reader left. Retired and
+//   unopened for 30 days: everything deleted.
+// - Read marks are shared and pushed on the channel; "Mark all read" is undoable by its user for 10 min.
+// - One alarm multiplexed over the tasks (scheduler.ts). Nothing stored before the first open().
+// Never logs donor names, comments or tokens: ids, statuses and counts only.
 
 const OpenInputSchema = z.object({
   campaignId: z.string().min(1).max(64),
@@ -99,18 +93,12 @@ const OpenInputSchema = z.object({
 export type IngestResult = {
   stored: boolean
   duplicate: boolean
-  /**
-   * `not-open`: nobody opened this campaign (nothing stored); `invalid`: unreadable payload;
-   * `stale`: older than what is stored (its `meta.id` is still recorded as seen).
-   */
+  /** not-open: nothing stored; invalid: unreadable; stale: older than stored (meta.id still marked seen) */
   reason?: 'not-open' | 'invalid' | 'stale'
 }
 
 export class DonationReaderCampaign extends DurableIteratorObject<DonationReaderEvent> {
-  /**
-   * Limits and the webhook endpoint id, per instance so tests can shrink or unset them.
-   * `endpointId` undefined = from the environment, null = none (REST only).
-   */
+  /** Per instance so tests can override. `endpointId`: undefined = from env, null = none (REST only). */
   tuning: {
     backfillCap: number
     backfillPagesPerRun: number
@@ -134,8 +122,7 @@ export class DonationReaderCampaign extends DurableIteratorObject<DonationReader
   private purged = false
 
   constructor(state: DurableObjectState<{}>, env: Env) {
-    // DEI calls onSubscribed for every socket that subscribes, including a reconnect with an
-    // old token that never went through open()
+    // onSubscribed fires for every subscribing socket, incl. a reconnect with an old token (no open())
     let self: DonationReaderCampaign | undefined
     super(state, env, {
       signingKey: env.ORPC_DEI_SIGNING_KEY,
@@ -146,20 +133,18 @@ export class DonationReaderCampaign extends DurableIteratorObject<DonationReader
     self = this
     this.store = new CampaignStore(state.storage)
     this.tasks = new TaskScheduler(this.store)
-    // An object opened under an older schema gets the new migrations before anything else runs
+    // Migrate on wake: an object opened under an older schema migrates before anything else runs
     const store = this.store
     void state.blockConcurrencyWhile(() => store.migrateIfCreated())
   }
 
-  // -------------------------------------------------------------------------------------------
-  // RPC
+  // ---- RPC ----
 
   /**
-   * A reader is about to subscribe (called by the oRPC procedure before it hands out the
-   * channel token). The first open creates the tables, loads the campaign and starts the
-   * backfill; every open makes sure the webhook subscription exists, cancels a pending
-   * unsubscribe and queues a gap-fill. Tiltify failures don't throw: they show as `retrying` and
-   * are retried on the alarm.
+   * Called by the procedure before it hands out the channel token. First open creates the tables,
+   * loads the campaign and starts the backfill; every open ensures the webhook subscription, cancels
+   * a pending unsubscribe and queues a gap-fill. Tiltify failures don't throw: shown as `retrying`,
+   * retried on the alarm.
    */
   async open(input: { campaignId: string; kind?: CampaignKind }): Promise<DonationReaderStatus> {
     const { campaignId, kind } = OpenInputSchema.parse(input)
@@ -196,16 +181,15 @@ export class DonationReaderCampaign extends DurableIteratorObject<DonationReader
   }
 
   /**
-   * One webhook delivery (already verified by the route). Deduped on `meta.id`; a new delivery
-   * for a stored donation is an edit (`isNew: false`, `first_seen_at` kept); a delivery
-   * generated before the stored data is `stale`. A campaign nobody opened stores nothing.
+   * One delivery, verified by the route. Deduped on `meta.id`; a new delivery for a stored donation is
+   * an edit (`isNew: false`, `first_seen_at` kept); one generated before the stored data is `stale`.
    */
   async ingestWebhook(envelope: TiltifyWebhookEnvelope): Promise<IngestResult> {
     if (!this.store.isOpened()) return { stored: false, duplicate: false, reason: 'not-open' }
     const parsed = TiltifyWebhookEnvelopeSchema.safeParse(envelope)
     if (!parsed.success) return { stored: false, duplicate: false, reason: 'invalid' }
     const { data, meta } = parsed.data
-    // Defence in depth: a delivery routed to the wrong object names another campaign
+    // Defence in depth: reject a delivery routed here that names another campaign
     const own = this.store.requireCampaignId()
     const named = [
       meta.subscription_source_id,
@@ -226,8 +210,8 @@ export class DonationReaderCampaign extends DurableIteratorObject<DonationReader
     const source = {
       webhookGeneratedAt: normalizeTimestamp(meta.generated_at) ?? timestampFromMs(Date.now()),
     }
-    // Dedupe mark and upsert together: a failed upsert must not turn Tiltify's retry into a
-    // "duplicate". Re-checked inside: a retention purge may have run during the rates fetch.
+    // Dedupe mark + upsert in one transaction: a failed upsert must not make Tiltify's retry a
+    // "duplicate". Re-checked inside: a retention purge may run during the rates fetch.
     const result = await this.storeParsed([{ d: data, amount }], source, true, (now) => {
       if (!this.store.isOpened()) return 'not-open'
       if (this.store.isDuplicate(meta.id)) return 'duplicate'
@@ -242,10 +226,9 @@ export class DonationReaderCampaign extends DurableIteratorObject<DonationReader
   }
 
   /**
-   * One page of donations: server-side filter and sort, numbered (`offset`) or keyset (`cursor`)
-   * pagination, and `total`, the rows matching the filter. A cursor it can't read (or one made
-   * for another sort) gives an empty page with `invalidCursor: true`; it is not thrown, since a
-   * rejecting RPC method is reported as an error on the object's side.
+   * Server-side filter + sort, `offset` or keyset `cursor` pagination; `total` = rows matching. A bad
+   * cursor (or one for another sort) gives an empty page with `invalidCursor: true`, not a throw:
+   * a rejecting RPC method is reported as an error on the object's side.
    */
   async list(query: DonationListQuery = {}): Promise<DonationListPage> {
     const parsed = DonationListQuerySchema.parse(query)
@@ -273,7 +256,7 @@ export class DonationReaderCampaign extends DurableIteratorObject<DonationReader
     }
   }
 
-  /** Marks (or unmarks) donations read for everyone on the campaign. Unknown ids are skipped. */
+  /** Read marks are shared by everyone on the campaign. Unknown ids are skipped. */
   async markRead(input: {
     donationIds: string[]
     read: boolean
@@ -290,10 +273,8 @@ export class DonationReaderCampaign extends DurableIteratorObject<DonationReader
   }
 
   /**
-   * Marks every unread donation completed at or before `upTo` (default: all stored) read. The ids
-   * it marked are kept for 10 minutes as an undo batch (`undoMarkAll`), unless there are more than
-   * `undoMaxIds` of them: then no batch is kept and `undoToken` is null (as when nothing was
-   * marked).
+   * Marks unread donations completed at or before `upTo` (default: all) read. Marked ids are kept
+   * 10 min as an undo batch; over `undoMaxIds` (or nothing marked) no batch and `undoToken` is null.
    */
   async markAllRead(input: { userId: number; upTo?: string }): Promise<MarkAllReadResult> {
     const { userId, upTo } = MarkAllReadInputSchema.parse(input)
@@ -307,10 +288,9 @@ export class DonationReaderCampaign extends DurableIteratorObject<DonationReader
   }
 
   /**
-   * Undoes the caller's own "Mark all read" (within 10 minutes); a donation marked again since
-   * (by anyone) stays read. The batch is used up, and one `read` event per `undoEventChunk` ids
-   * tells the readers. Unknown, expired or another user's token: `expired`, nothing changed (a
-   * return value: a rejecting RPC method is reported as an error on the object's side).
+   * Undoes the caller's own "Mark all read" within 10 min; donations re-marked since stay read. Uses
+   * up the batch; one `read` event per `undoEventChunk` ids. Unknown/expired/other user's token:
+   * `expired`, returned not thrown (a rejecting RPC method is reported as an error on the object's side).
    */
   async undoMarkAll(input: { token: string; userId: number }): Promise<UndoMarkAllResult> {
     const parsed = UndoMarkAllInputSchema.safeParse(input)
@@ -330,10 +310,7 @@ export class DonationReaderCampaign extends DurableIteratorObject<DonationReader
     return this.buildStatus()
   }
 
-  /**
-   * The overview above the reader's list, over every stored donation (no filter): how many, how
-   * many completed in the last 12 hours, read and unread. All zero before the first open.
-   */
+  /** Counts over all stored donations (no filter): total, last 12 h, read, unread. Zero before open. */
   async overview(): Promise<DonationReaderOverview> {
     if (!this.store.isOpened()) return { total: 0, last12h: 0, read: 0, unread: 0 }
     const counts = this.store.counts(timestampFromMs(Date.now() - OVERVIEW_RECENT_MS))
@@ -345,8 +322,7 @@ export class DonationReaderCampaign extends DurableIteratorObject<DonationReader
     }
   }
 
-  // -------------------------------------------------------------------------------------------
-  // Durable Object events
+  // ---- Durable Object events ----
 
   async alarm(): Promise<void> {
     if (!this.store.isOpened()) {
@@ -391,8 +367,7 @@ export class DonationReaderCampaign extends DurableIteratorObject<DonationReader
     await this.readerLeft()
   }
 
-  // -------------------------------------------------------------------------------------------
-  // Alarm tasks
+  // ---- Alarm tasks ----
 
   private async runTask(task: Task): Promise<void> {
     switch (task) {
@@ -430,9 +405,8 @@ export class DonationReaderCampaign extends DurableIteratorObject<DonationReader
   }
 
   /**
-   * Pages the whole cursor chain from the start, a few pages per run (Tiltify's order is
-   * undocumented, so nothing is skipped), until Tiltify returns no next cursor. Rows are not
-   * published one by one: readers refetch the list on the status events.
+   * Pages the whole cursor chain from the start, a few pages per run (Tiltify's order is undocumented,
+   * so nothing is skipped). Rows aren't published one by one: readers refetch on status events.
    */
   private async runBackfill(): Promise<void> {
     const store = this.store
@@ -476,10 +450,9 @@ export class DonationReaderCampaign extends DurableIteratorObject<DonationReader
   }
 
   /**
-   * Everything completed since the newest stored donation minus GAPFILL_OVERLAP_MS. The bound
-   * and the cursor stay in `meta` until Tiltify returns no next cursor, so a chain longer than
-   * one run continues on the next (never relying on REST order). New and changed rows go out as
-   * `donation` events. False when it didn't run (backfill still going, campaign info missing).
+   * Everything completed since the newest stored donation minus GAPFILL_OVERLAP_MS. Bound and cursor
+   * persist in `meta` until the chain ends, so a long chain continues next run (never relying on REST
+   * order). New/changed rows go out as `donation` events. False when skipped (backfill, no info).
    */
   private async runGapFill(): Promise<boolean> {
     const store = this.store
@@ -518,10 +491,9 @@ export class DonationReaderCampaign extends DurableIteratorObject<DonationReader
   }
 
   /**
-   * While a reader is connected: a slow gap-fill every RECONCILE_EVERY_MS (webhooks lost while
-   * the endpoint was deactivated; the only live source in REST-only mode). With nobody
-   * connected it stops, and queues the unsubscribe if nothing else did (a reader that took a
-   * token but never connected, or a socket that ended without a close event).
+   * While a reader is connected: slow gap-fill every RECONCILE_EVERY_MS (webhooks lost while the
+   * endpoint was deactivated; the only live source in REST-only mode). With nobody connected it stops
+   * and queues the unsubscribe if nothing did (token never used, or a socket ended without a close).
    */
   private async runReconcile(): Promise<boolean> {
     if (this.openSocketCount() === 0) {
@@ -565,9 +537,8 @@ export class DonationReaderCampaign extends DurableIteratorObject<DonationReader
   }
 
   /**
-   * Re-armed by every open to last open + RETENTION_IDLE_MS. Deletes everything once the
-   * campaign is retired (or gone) and nobody opened it since; otherwise checks again later.
-   * Aborts if a reader shows up during its Tiltify calls.
+   * Re-armed by every open to last open + RETENTION_IDLE_MS. Deletes everything once the campaign is
+   * retired (or gone) and unopened since; else rechecks later. Aborts if a reader shows up mid-call.
    */
   private async runRetention(): Promise<void> {
     const store = this.store
@@ -624,8 +595,7 @@ export class DonationReaderCampaign extends DurableIteratorObject<DonationReader
     if (this.tasks.clearFailure(task) && publish) this.publishStatus()
   }
 
-  // -------------------------------------------------------------------------------------------
-  // Tiltify campaign + subscription
+  // ---- Tiltify campaign + subscription ----
 
   /**
    * Loads the campaign (first time), makes sure the webhook subscription matches the campaign
@@ -702,7 +672,7 @@ export class DonationReaderCampaign extends DurableIteratorObject<DonationReader
     )
   }
 
-  /** The webhook endpoint id, or null when none is configured (REST-only mode). */
+  /** null: no endpoint configured (REST-only mode). */
   private endpointId(): string | null {
     if (this.tuning.endpointId !== undefined) return this.tuning.endpointId
     return this.env.TILTIFY_WEBHOOK_ENDPOINT_ID?.trim() || null
@@ -720,13 +690,9 @@ export class DonationReaderCampaign extends DurableIteratorObject<DonationReader
     return token
   }
 
-  // -------------------------------------------------------------------------------------------
-  // Readers (sockets)
+  // ---- Readers (sockets) ----
 
-  /**
-   * Open sockets. Inside webSocketClose the closing socket is no longer listed (it reports
-   * CLOSING), so this is right there too.
-   */
+  /** Correct inside webSocketClose too: the closing socket reports CLOSING, so it isn't counted. */
   private openSocketCount(): number {
     return this.ctx.getWebSockets().filter((ws) => ws.readyState === WebSocket.OPEN).length
   }
@@ -737,8 +703,8 @@ export class DonationReaderCampaign extends DurableIteratorObject<DonationReader
   }
 
   /**
-   * A socket subscribed (DEI onSubscribed): also a reconnect with an old token that skipped
-   * open(). Cancels a pending unsubscribe, keeps reconciling, re-subscribes if needed.
+   * DEI onSubscribed, incl. a reconnect with an old token that skipped open(). Cancels a pending
+   * unsubscribe, keeps reconciling, re-subscribes if needed.
    */
   private readerJoined(): void {
     if (!this.store.isOpened()) return
@@ -763,8 +729,7 @@ export class DonationReaderCampaign extends DurableIteratorObject<DonationReader
     await this.tasks.schedule()
   }
 
-  // -------------------------------------------------------------------------------------------
-  // Donations
+  // ---- Donations ----
 
   /** Upserts a REST page; with `publish`, new and changed rows go out as events. */
   private async storeDonations(items: TiltifyDonationWire[], publish: boolean): Promise<void> {
@@ -808,8 +773,7 @@ export class DonationReaderCampaign extends DurableIteratorObject<DonationReader
     return results
   }
 
-  // -------------------------------------------------------------------------------------------
-  // Status
+  // ---- Status ----
 
   private buildStatus(): DonationReaderStatus {
     const store = this.store

@@ -97,7 +97,7 @@ export const AdminDashboard: Component = () => {
         <AdminSection value="campaigns" title="Campaigns">
           <AdminCampaignsList />
         </AdminSection>
-        {/* Not force-mounted: the reader (and its socket) only exists while the section is open */}
+        {/* Not force-mounted: the reader and its socket live only while the section is open */}
         <AdminSection value="donation-reader" title="Donation reader">
           <AdminDonationReaderSection />
         </AdminSection>

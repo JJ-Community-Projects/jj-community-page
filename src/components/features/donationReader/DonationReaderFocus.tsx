@@ -11,16 +11,16 @@ import { statusQueryOptions } from './useDonationFeed.ts'
 import { useSavedView } from './useSavedView.ts'
 
 export type DonationReaderFocusProps = {
-  /** Checked by the page (shape and reader access); a campaign that isn't theirs is refused by the panel. */
+  /** Shape and access checked by the page; the panel refuses a campaign that isn't theirs. */
   campaignId: string
 }
 
 const READER_URL = '/dashboard/donations'
 
 const Focus: Component<DonationReaderFocusProps> = (props) => {
-  // The page let them in already: no access check here, the prefs load right away
+  // Page already checked access, so prefs load right away
   const { view, setView, restored } = useSavedView({ enabled: () => true })
-  // The panel's own status entry (same key): the name once the campaign has loaded
+  // Same key as the panel's status query
   const status = useQuery(() => statusQueryOptions(props.campaignId))
   const campaignName = () => status.data?.campaign?.name
 
@@ -36,7 +36,7 @@ const Focus: Component<DonationReaderFocusProps> = (props) => {
           {(name) => <p class="text-on-canvas-muted min-w-0 truncate text-sm">{name()}</p>}
         </Show>
       </div>
-      {/* After the saved view is in, so the list isn't fetched twice (default view, then saved) */}
+      {/* Wait for the saved view, so the list isn't fetched twice (default, then saved) */}
       <Show
         when={restored()}
         fallback={
@@ -51,9 +51,8 @@ const Focus: Component<DonationReaderFocusProps> = (props) => {
           view={view()}
           onViewChange={setView}
           headerActions={
-            // No site header here, so the theme menu sits in the panel. Its trigger is made for
-            // the red canvas: on the panel it takes the panel's text colours and the chevron's
-            // 40 px height (the header's own menu stays as it is).
+            // No site header here, so the theme menu sits in the panel; restyle its canvas-made
+            // trigger with panel colours and the chevron's 40 px height
             <div class="[&_button]:text-fg-muted [&_button:hover]:text-fg [&_button:hover]:bg-tint [&_button]:h-10">
               <ThemeMenu />
             </div>
@@ -64,7 +63,7 @@ const Focus: Component<DonationReaderFocusProps> = (props) => {
   )
 }
 
-/** The reader for one campaign alone, with a way back (the focused view's island). */
+/** Focused view island: one campaign, with a way back. */
 export const DonationReaderFocus: Component<DonationReaderFocusProps> = (props) => (
   <QueryClientProvider client={readerQueryClient}>
     <Focus campaignId={props.campaignId} />

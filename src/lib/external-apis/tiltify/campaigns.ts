@@ -32,9 +32,8 @@ export function getFact(
 }
 
 /**
- * `GET /api/public/facts/by/slugs/{owner}/{slug}`, where owner is `@user` or `+team` (as in the
- * tiltify.com URL). Null on 404. The prefix stays literal (a valid path character); the rest is
- * encoded.
+ * `GET /api/public/facts/by/slugs/{owner}/{slug}`; owner is `@user` or `+team` as in tiltify.com URLs.
+ * Null on 404. The prefix stays literal (valid path char); the rest is encoded.
  */
 export async function getFactBySlugs(
   token: string,
@@ -50,10 +49,7 @@ export async function getFactBySlugs(
   return getFactAt(token, `${base}/${ownerSegment}/${encodeURIComponent(slug)}`)
 }
 
-/**
- * `GET /api/public/users/{user_id}/integration_events`: the user's campaigns and team campaigns.
- * Follows the whole cursor chain (max 20 pages).
- */
+/** `GET /api/public/users/{user_id}/integration_events`: campaigns + team campaigns. Max 20 pages. */
 export function listUserIntegrationEvents(
   token: string,
   userId: string,
@@ -65,7 +61,7 @@ export function listUserIntegrationEvents(
   )
 }
 
-/** `GET /api/public/users/{user_id}/teams`: the teams the user is in. Whole chain, max 20 pages. */
+/** `GET /api/public/users/{user_id}/teams`. Max 20 pages. */
 export function listUserTeams(
   token: string,
   userId: string,
@@ -77,7 +73,7 @@ export function listUserTeams(
   )
 }
 
-/** `GET /api/public/teams/{team_id}/team_campaigns`. Whole chain, max 20 pages. */
+/** `GET /api/public/teams/{team_id}/team_campaigns`. Max 20 pages. */
 export function listTeamCampaigns(
   token: string,
   teamId: string,

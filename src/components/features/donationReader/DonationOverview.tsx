@@ -13,8 +13,8 @@ const ITEMS: { key: keyof DonationReaderOverview; label: string }[] = [
 const NUMBER = new Intl.NumberFormat('en-GB')
 
 /**
- * The counts above the reader's list, over the whole campaign (the filters don't change them).
- * Kept current by the feed (socket events, own read marks, a 30 s poll); not a live region, so the counts don't talk over the announcements.
+ * Whole-campaign counts (filters don't apply), kept current by the feed (socket, own marks, 30 s
+ * poll). Not a live region, so it doesn't talk over the announcements.
  */
 export const DonationOverview: Component<{
   mode: ReaderMode
@@ -36,7 +36,7 @@ export const DonationOverview: Component<{
                   </>
                 }
               >
-                {/* JSX, not a bare string: Show runs this once, the braces keep the count reactive */}
+                {/* JSX, not a bare string: Show runs this once; braces keep it reactive */}
                 {(overview) => <>{NUMBER.format(overview()[item.key])}</>}
               </Show>
             </dd>

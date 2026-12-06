@@ -1,13 +1,9 @@
 import { z } from 'zod/v4'
 
-// Tiltify v5 wire shapes (snake_case, as the JSON arrives) for the donation reader. Hand-written on
-// purpose: the generated camelCase models in src/lib/externalAPI/tiltify/api/ don't match the raw
-// JSON (F-107), so never cast to them.
-//
-// Lenient by design: only the fields we rely on are required, everything else is
-// `.nullable().optional()`, and enum-like fields (`status`, `usage_type`, `match_type`) are plain
-// strings, so a new Tiltify value doesn't fail a whole page. Unknown keys are stripped, not
-// rejected. One item failing validation fails its whole list page, so keep required fields minimal.
+// Tiltify v5 wire shapes (snake_case raw JSON). Hand-written: the generated camelCase models in
+// src/lib/externalAPI/tiltify/api/ don't match the raw JSON (F-107), so never cast to them.
+// Lenient: enum-like fields are plain strings, unknown keys stripped. One invalid item fails its whole
+// list page, so keep required fields minimal.
 
 const nullish = <T extends z.ZodType>(schema: T) => schema.nullable().optional()
 
@@ -143,9 +139,9 @@ export const TiltifyFactWireSchema = z.object({
 export type TiltifyFactWire = z.infer<typeof TiltifyFactWireSchema>
 
 /**
- * An item of `users/{id}/integration_events`: the spec's `oneOf Campaign | TeamCampaign`, so a
- * superset of both. Campaigns carry `team_campaign_id`, `user_id`, `user`, `supporting_type`;
- * team campaigns carry `team_id`, `team`, `supportable`, `currency_code`.
+ * `users/{id}/integration_events` item: spec `oneOf Campaign | TeamCampaign`, so a superset. Campaigns
+ * have `team_campaign_id`, `user_id`, `user`, `supporting_type`; team campaigns `team_id`, `team`,
+ * `supportable`, `currency_code`.
  */
 export const TiltifyIntegrationEventWireSchema = z.object({
   id: z.string(),
@@ -210,7 +206,6 @@ export const TiltifyListMetadataWireSchema = z.object({
 })
 export type TiltifyListMetadataWire = z.infer<typeof TiltifyListMetadataWireSchema>
 
-/** A paginated list response: `{ data: T[], metadata: { after, before, limit } }`. */
 export const tiltifyListEnvelopeSchema = <T extends z.ZodType>(item: T) =>
   z.object({
     data: z.array(item),
@@ -221,7 +216,6 @@ export type TiltifyListEnvelope<T> = {
   metadata?: TiltifyListMetadataWire | null
 }
 
-/** A single-object response: `{ data: T }`. */
 export const tiltifyDataEnvelopeSchema = <T extends z.ZodType>(item: T) =>
   z.object({ data: item })
 
@@ -247,9 +241,7 @@ export const TiltifyWebhookEnvelopeSchema = z.object({
 })
 export type TiltifyWebhookEnvelope = z.infer<typeof TiltifyWebhookEnvelopeSchema>
 
-// ---------------------------------------------------------------------------------------------
-// Donation reader: what the campaign Durable Object serves (oRPC contract + UI). camelCase, our
-// own shapes, built from the wire types above.
+// Donation reader shapes served by the campaign DO (our own camelCase, built from the wire types).
 
 /** A Tiltify campaign id as the reader takes it (contract inputs, the focused view's URL). */
 export const CampaignIdSchema = z
@@ -333,12 +325,8 @@ export type DonationListPage = z.infer<typeof DonationListPageSchema>
 
 export const DonationReaderStatusSchema = z.object({
   state: z.enum(['live', 'backfilling', 'retrying', 'rest-only', 'idle']),
-  /**
-   * Short reason: 'quota', 'rate-limited', 'tiltify-error' (with `retrying`), else
-   * 'fx-unavailable', 'no-endpoint' or 'capped'.
-   */
+  /** `retrying`: 'quota', 'rate-limited', 'tiltify-error'; else 'fx-unavailable', 'no-endpoint', 'capped' */
   detail: z.string().nullable(),
-  /** Donations stored. */
   stored: z.number().int().nonnegative(),
   backfillDone: z.boolean(),
   subscribed: z.boolean(),
@@ -356,7 +344,6 @@ export type DonationReaderStatus = z.infer<typeof DonationReaderStatusSchema>
 
 /** The overview above the reader's list: counts over every stored donation (no filter). */
 export const DonationReaderOverviewSchema = z.object({
-  /** Donations stored. */
   total: z.number().int().nonnegative(),
   /** Completed in the last 12 hours. */
   last12h: z.number().int().nonnegative(),
@@ -390,8 +377,7 @@ export const DonationReaderEventSchema = z.discriminatedUnion('event', [
 ])
 export type DonationReaderEvent = z.infer<typeof DonationReaderEventSchema>
 
-// ---------------------------------------------------------------------------------------------
-// Donation reader: what the user Durable Object serves (campaign picker + saved view).
+// Served by the user DO (campaign picker + saved view).
 
 /** One campaign in a user's campaign picker (own campaigns and their teams' campaigns). */
 export const DonationReaderCampaignItemSchema = z.object({

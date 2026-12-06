@@ -22,27 +22,27 @@ import {
 import { errorCode, retryUnlessFinal } from './format.ts'
 import { matchesFilter } from './matchesFilter.ts'
 
-/** The socket, as far as this loop can see it (the link reconnects dropped sockets by itself). */
+/** Socket state as this loop sees it (the link reconnects dropped sockets itself). */
 export type Connection =
   | 'connecting'
   | 'live'
   | 'reconnecting'
-  /** Token renewal refused: the reader lost access while connected. */
+  /** Token renewal refused: access lost while connected. */
   | 'refused'
-  /** The first call was refused: not one of the caller's campaigns. */
+  /** First call refused: not one of the caller's campaigns. */
   | 'forbidden'
   /** Tiltify (or the campaign list) is unavailable; retrying. */
   | 'unavailable'
 
 const LIST_REFRESH_MS = 5_000
-/** The overview refreshes at most this often from events (leading + trailing). */
+/** Event-driven overview refresh throttle (leading + trailing). */
 const OVERVIEW_REFRESH_MS = 2_000
-/** Polled as well: "Last 12 hours" moves with the clock, and a missed event is caught up. */
+/** Also polled: "Last 12 hours" moves with the clock, and missed events are caught up. */
 const OVERVIEW_POLL_MS = 30_000
 const FRESH_MS = 1_000
 const ANNOUNCE_MS = 1_500
 
-/** The list's page size when a query doesn't name one (the server's default). */
+/** Server's default page size. */
 const DEFAULT_LIMIT = 50
 
 type ListKeyInput = {
@@ -51,7 +51,7 @@ type ListKeyInput = {
   }
 }
 
-/** The sort, filter and page a cached list query was made with (from its oRPC key). */
+/** Sort, filter and page of a cached list query, read from its oRPC key. */
 const queryOfKey = (key: QueryKey) => {
   const query = (key[1] as ListKeyInput | undefined)?.input?.query
   return {
@@ -65,16 +65,14 @@ const queryOfKey = (key: QueryKey) => {
 const isUnreadOnly = (key: QueryKey) => queryOfKey(key).filter.unreadOnly === true
 
 /**
- * The page on screen animates rows out of itself. For its key, rows that stop belonging (read in
- * an unread-only list, an edit that no longer matches) stay in the cache and are handed to `leave`;
- * the reader drops them when their exit ends (and refetches the page to fill the gap). Every other
- * cached page loses them right away and is refetched the next time it shows.
+ * Rows that stop belonging on the shown page stay cached and go to `leave` (dropped and refetched once
+ * their exit animation ends); other cached pages drop them at once and refetch when next shown.
  */
 export type RowExits = {
-  /** The list with this key is the one on screen (not a placeholder for another). */
+  /** This key's list is on screen (not as a placeholder for another). */
   shows: (key: QueryKey) => boolean
   leave: (ids: string[]) => void
-  /** Rows that belong again (marked unread): exits of theirs are called back. */
+  /** Rows that belong again (marked unread): cancel their exits. */
   stay: (ids: string[]) => void
 }
 
@@ -91,7 +89,7 @@ const sleep = (ms: number, signal: AbortSignal) =>
     )
   })
 
-/** The campaign's status (one cache entry per campaign, shared by everything that shows it). */
+/** One cache entry per campaign, shared by every consumer. */
 export const statusQueryOptions = (campaignId: string) =>
   orpcPrivate.donationReader.status.queryOptions({
     input: { campaignId },
@@ -101,7 +99,6 @@ export const statusQueryOptions = (campaignId: string) =>
     refetchOnWindowFocus: false,
   })
 
-/** The campaign's overview counts (one cache entry per campaign). */
 export const overviewQueryOptions = (campaignId: string) =>
   orpcPrivate.donationReader.overview.queryOptions({
     input: { campaignId },
@@ -113,16 +110,12 @@ export const overviewQueryOptions = (campaignId: string) =>
   })
 
 /**
- * The live feed of one campaign: subscribes (which also opens the campaign: Tiltify subscription
- * and backfill), merges the events into the TanStack cache of every cached list page of the
- * campaign, and keeps the status query current. Call it once per campaign; it stops on cleanup.
+ * Subscribes (which also opens the campaign: Tiltify subscription + backfill), merges events into
+ * every cached list page and keeps status current. Once per campaign; stops on cleanup.
  */
 export function useDonationFeed(options: {
   campaignId: string
-  /**
-   * The page the reader shows now: new rows only enter page 1 of `newest`; anywhere else they
-   * bump `newCount` (and the total) instead of shifting the rows.
-   */
+  /** New rows only enter page 1 of `newest`; elsewhere they bump `newCount` (and total) instead. */
   activeView: () => { sort: DonationSort; filter: DonationFilter; page: number }
   exits?: RowExits
 }) {
@@ -155,8 +148,7 @@ export function useDonationFeed(options: {
   }
   onCleanup(() => timers.forEach(clearTimeout))
 
-  // Refreshes the campaign's lists, at most every 5 s (leading + trailing): the page on screen
-  // refetches, the other cached pages are refetched when they show next
+  // Throttled (leading + trailing): the shown page refetches, other cached pages when next shown
   let lastListRefresh = 0
   let refreshTimer: ReturnType<typeof setTimeout> | undefined
   const refreshList = () => {
@@ -170,7 +162,6 @@ export function useDonationFeed(options: {
     else if (!refreshTimer) refreshTimer = later(wait, run)
   }
 
-  // The overview's counts, refreshed at most every 2 s (leading + trailing)
   let lastOverviewRefresh = 0
   let overviewTimer: ReturnType<typeof setTimeout> | undefined
   const refreshOverview = () => {
@@ -184,7 +175,7 @@ export function useDonationFeed(options: {
     else if (!overviewTimer) overviewTimer = later(wait, run)
   }
 
-  /** A list being fetched right now may come back without the change an event just made. */
+  // An in-flight list fetch may come back without the change an event just made
   const refreshIfFetching = () => {
     if (queryClient.isFetching({ queryKey: listKey }) > 0) refreshList()
   }
@@ -205,8 +196,7 @@ export function useDonationFeed(options: {
     ),
   )
 
-  // The socket reconnects by itself, but the server keeps only 60 s of events for a resume: after
-  // a sleeping tab or a dropped network, catch up from the server
+  // A resume only replays 60 s of events: catch up after a sleeping tab or dropped network
   const catchUp = () => {
     refreshList()
     refreshOverview()
@@ -224,14 +214,13 @@ export function useDonationFeed(options: {
     })
   }
 
-  // Polite announcements, never names. Cleared first, so the same text twice in a row is still
-  // announced.
+  // Never names. Cleared first so the same text twice in a row is still announced
   const announce = (text: string) => {
     setAnnouncement('')
     later(50, () => setAnnouncement(text))
   }
 
-  // The count of new donations, batched
+  // Batched
   let pendingAnnounce = 0
   let announceTimer: ReturnType<typeof setTimeout> | undefined
   const announceNew = () => {
@@ -256,15 +245,12 @@ export function useDonationFeed(options: {
     )
   }
 
-  /** Marks a cached page stale without fetching it: it refetches the next time it shows. */
+  // Stale without fetching: refetches when next shown
   const staleLater = (key: QueryKey) =>
     void queryClient.invalidateQueries({ queryKey: key, exact: true, refetchType: 'none' })
 
-  /**
-   * A new donation: it enters page 1 of every `newest` list it matches, at its place (the row
-   * pushed off the end goes); every other cached page it matches only counts it (`total` + 1) and
-   * keeps its rows (they moved, or its place in that order isn't known: refetched when shown next).
-   */
+  // Enters page 1 of every matching `newest` list; other matching pages only get `total` + 1
+  // (its place there isn't known) and refetch when next shown
   const onNewDonation = (row: DonationRow) => {
     announceNew()
     let inserted = false
@@ -294,13 +280,10 @@ export function useDonationFeed(options: {
   const shown = (key: QueryKey) => options.exits?.shows(key) === true
 
   /**
-   * A read change (`apply`: `applyRead` or `applyReadAll`) in every cached page. Unread-only pages
-   * lose the rows that became read: the one on screen through their exit (then it refetches to
-   * fill the gap), the others right away (refetched when shown next).
-   * `unmarked`: ids marked unread; an unread-only page without them refetches (when shown) or is
-   * marked stale, so they are back the next time it shows.
-   * `marked`: what an event from the server marked read (ids, or 'all' for "Mark all read"). Rows
-   * of other pages among them move the unread-only page on screen too: it refreshes.
+   * A read change (`applyRead` / `applyReadAll`) in every cached page. Unread-only pages lose rows
+   * that became read: the shown one via their exit (then refetch), others at once.
+   * `unmarked`: ids marked unread; unread-only pages lacking them refetch or go stale.
+   * `marked`: ids (or 'all') a server event marked read; off-page ones refresh the shown page.
    */
   const changeReads = (
     apply: (data: ListData) => ListData,
@@ -313,7 +296,7 @@ export function useDonationFeed(options: {
       if (!data) continue
       let next = apply(data)
       let leaving: string[] = []
-      // Marked stale only after the write below: setQueryData clears TanStack's invalidated flag
+      // Mark stale after the write: setQueryData clears TanStack's invalidated flag
       let markStale = false
       let refetch = false
       if (isUnreadOnly(key)) {
@@ -331,23 +314,22 @@ export function useDonationFeed(options: {
       if (next !== data) queryClient.setQueryData(key, next)
       if (refetch) void queryClient.invalidateQueries({ queryKey: key, exact: true })
       else if (markStale) staleLater(key)
-      // After the write: rows it can't animate, the reader drops from the cache itself
+      // After the write: the reader drops rows it can't animate from the cache itself
       if (leaving.length > 0) options.exits?.leave(leaving)
-      // Unread again while on their way out: they stay
+      // Unread again mid-exit: they stay
       if (unmarked.length > 0 && isUnreadOnly(key) && shown(key)) {
         options.exits?.stay([...unmarked])
       }
     }
   }
 
-  /** Drops rows from every unread-only page (they are read); each page's total follows. */
+  /** Drops read rows from every unread-only page (totals follow). */
   const dropFromUnreadLists = (ids: readonly string[]) => {
     queryClient.setQueriesData<ListData>(
       { queryKey: listKey, predicate: (query) => isUnreadOnly(query.queryKey) },
       (data) => (data ? removeRows(data, ids) : data),
     )
-    // After the write (it clears the invalidated flag): the other cached pages moved too, so
-    // they reload when opened instead of showing their old rows and total
+    // After the write (it clears the invalidated flag): other pages shifted too, reload when opened
     void queryClient.invalidateQueries({
       queryKey: listKey,
       refetchType: 'none',
@@ -355,10 +337,7 @@ export function useDonationFeed(options: {
     })
   }
 
-  /**
-   * An edit: replaced where the row still matches the page's filter, dropped where it no longer
-   * does (the page on screen lets it leave with its exit, then refetches to fill the gap).
-   */
+  // Replaced where it still matches the page's filter, else dropped (the shown page via its exit)
   const onEditedDonation = (row: DonationRow) => {
     for (const [key, data] of queryClient.getQueriesData<ListData>({
       queryKey: listKey,
@@ -376,7 +355,7 @@ export function useDonationFeed(options: {
           staleLater(key)
         }
       } else if (matches) {
-        // Now matches a list it wasn't in: refetch when that page is shown next
+        // Now matches a page it wasn't in: refetch when shown
         staleLater(key)
       }
     }
@@ -409,7 +388,7 @@ export function useDonationFeed(options: {
     }
   }
 
-  // The subscription loop: retries a failed call with back-off, stops for good when access is gone
+  // Retries with back-off; stops for good once access is gone
   const controller = new AbortController()
   onCleanup(() => controller.abort())
   const stop = (state: Connection) => {
@@ -433,7 +412,7 @@ export function useDonationFeed(options: {
         setConnection('live')
         delay = 2_000
         connected = true
-        // The campaign is open now; catch up on anything the list or status missed before
+        // Campaign open now: catch up on anything missed before
         void queryClient.invalidateQueries({ queryKey: statusKey })
         void queryClient.invalidateQueries({ queryKey: listKey })
         void queryClient.invalidateQueries({ queryKey: overviewKey })
@@ -443,7 +422,7 @@ export function useDonationFeed(options: {
         const code = errorCode(error)
         if (code === 'UNAUTHORIZED') return stop('refused')
         if (code === 'FORBIDDEN' || code === 'NOT_FOUND') return stop('forbidden')
-        // Classified per error: a Tiltify outage earlier doesn't stick to a later network error
+        // Per error, so an earlier Tiltify outage doesn't stick to a later network error
         setConnection(
           code === 'SERVICE_UNAVAILABLE'
             ? 'unavailable'
@@ -451,11 +430,11 @@ export function useDonationFeed(options: {
               ? 'reconnecting'
               : 'connecting',
         )
-        // The error itself only: no donation data
+        // Error code only, no donation data
         console.error('donation reader subscription', code ?? 'error')
       }
       if (signal.aborted) return
-      // The feed ended without an error (the server closed it)
+      // Server closed the feed without an error
       if (connection() === 'live') setConnection('reconnecting')
       await sleep(delay, signal)
       delay = Math.min(delay * 2, 30_000)
@@ -464,20 +443,20 @@ export function useDonationFeed(options: {
 
   return {
     status,
-    /** Counts over the whole campaign (total, last 12 hours, read, unread). */
+    /** Whole-campaign counts (total, last 12 hours, read, unread). */
     overview,
     connection,
-    /** New donations for the shown list that aren't on the page (any page but 1 of newest). */
+    /** New donations matching the shown list but not on the page (any page but newest page 1). */
     newCount,
     clearNewCount: () => setNewCount(0),
     announcement,
-    /** Says something in the polite live region (never donor data). */
+    /** Polite live-region message (never donor data). */
     announce,
-    /** Rows that just arrived live (for the enter animation). */
+    /** Rows that just arrived live (enter animation). */
     freshIds,
     changeReads,
     dropFromUnreadLists,
-    /** Refetches the overview (throttled): after an own read change, before its event is back. */
+    /** Throttled; for own read changes before their event is back. */
     refreshOverview,
   }
 }

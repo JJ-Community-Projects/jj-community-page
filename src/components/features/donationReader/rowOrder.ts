@@ -1,8 +1,8 @@
-// Render order and focus while donation rows leave the list (see rowExit.ts). Pure, no Solid.
+// Render order and focus while rows leave the list (see rowExit.ts). Pure, no Solid.
 
 /**
- * The ids to render: `current` plus the `held` (leaving) ids it no longer has, each kept after the
- * row it followed in `prev`, so a refetch in the middle of an exit doesn't cut it short.
+ * `current` plus `held` (leaving) ids it dropped, each after its `prev` predecessor, so a refetch
+ * mid-exit doesn't cut the exit short.
  */
 export function holdLeaving(
   prev: readonly string[],
@@ -28,10 +28,7 @@ export function holdLeaving(
   return out
 }
 
-/**
- * Where focus goes when the row `from` leaves while it has focus: the next row that stays, else
- * the previous one, else null (nothing left: the caller picks a heading).
- */
+/** Focused row `from` leaves: next staying row, else previous, else null (caller picks a heading). */
 export function focusTargetId(
   order: readonly string[],
   from: string,
