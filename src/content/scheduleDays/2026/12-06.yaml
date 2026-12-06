@@ -13,6 +13,10 @@ streams:
     title: 'DAD STUFF'
     titleLines: ['DAD', 'STUFF']
     subtitle: 'PYRION & SIPS'
+    vods:
+      - type: youtube
+        label: Youtube Live
+        link: https://www.youtube.com/watch?v=-X74bCZbEVI
   - creators: [sarah, ravs, osie, boba]
     start: '2026-12-06T14:00:00Z'
     end: '2026-12-06T17:00:00Z'
@@ -26,6 +30,10 @@ streams:
     title: 'PRE-POKER PICO PARTY GAMES'
     titleLines: ['PRE-POKER', 'PICO PARTY', 'GAMES']
     subtitle: 'SARAH, RAVS, OSIE & BOUPHE'
+    vods:
+      - type: youtube
+        label: Youtube Live
+        link: https://www.youtube.com/watch?v=ju3-y7iVz34
   - creators: [tom, pyrion, boba, kirsty, rtgame, pedguin, ravs]
     start: '2026-12-06T17:00:00Z'
     end: '2026-12-06T23:00:00Z'
@@ -40,3 +48,7 @@ streams:
     titleLines: ['HIDDEN ROLES', 'POKER']
     subtitle: 'HOSTED BY ANGORYTOM & PYRIONFLAX'
     description: 'LOTS OF YOGS & FRIENDS'
+    vods:
+      - type: youtube
+        label: Youtube Live
+        link: https://www.youtube.com/watch?v=F80jgdTtN6Y

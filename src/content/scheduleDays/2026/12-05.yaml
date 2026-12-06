@@ -13,6 +13,13 @@ streams:
     title: 'SIM SATURDAY'
     titleLines: ['SIM', 'SATURDAY']
     subtitle: 'ZYLUS & BOBA'
+    vods:
+      - type: youtube
+        label: Youtube Live
+        link: https://www.youtube.com/watch?v=h-WTsnq3nk0
+      - type: twitch
+        label: Twitch
+        link: https://www.twitch.tv/videos/2949786479?t=00h14m14s
   - creators: [rtgame, sips, ravs, boba]
     start: '2026-12-05T14:00:00Z'
     end: '2026-12-05T17:00:00Z'
@@ -26,6 +33,13 @@ streams:
     title: 'RTGAME''S HOUSE FLIPPER TOURNAMENT'
     titleLines: ['RTGAME''S', 'HOUSE FLIPPER', 'TOURNAMENT']
     subtitle: 'SIPS, RAVS & BOBA POVS'
+    vods:
+      - type: youtube
+        label: Youtube Live
+        link: https://www.youtube.com/watch?v=kbp7ba_8Ix4
+      - type: twitch
+        label: Twitch
+        link: https://www.twitch.tv/videos/2949786479?t=03h18m26s
   - creators: [lewis, duncan, spiff, kirsty, daltos, rythian]
     start: '2026-12-05T17:00:00Z'
     end: '2026-12-05T23:00:00Z'
@@ -40,3 +54,10 @@ streams:
     titleLines: ['SID MEIER''S', 'CIV 5', 'ON THE 5TH']
     subtitle: 'LEWIS, DUNCAN, SPIFF, KIRSTY, DALTOS, RYTHIAN'
     description: '13TH ANNIVERSARY'
+    vods:
+      - type: youtube
+        label: Youtube Live
+        link: https://www.youtube.com/watch?v=RA_vZQ84HpM
+      - type: twitch
+        label: Twitch
+        link: https://www.twitch.tv/videos/2949786479?t=06h26m05s

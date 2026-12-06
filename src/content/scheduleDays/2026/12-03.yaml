@@ -16,6 +16,9 @@ streams:
       - type: youtube
         label: Youtube Live
         link: https://www.youtube.com/watch?v=3zpnTpmVTsg
+      - type: twitch
+        label: Twitch
+        link: https://www.twitch.tv/videos/2947899233?t=00h04m16s
   - creators: [kirsty, ben, maraholmes, ravs, gee, harry, osie, bouphe, boba]
     start: '2026-12-03T14:00:00Z'
     end: '2026-12-03T17:00:00Z'
@@ -32,6 +35,9 @@ streams:
       - type: youtube
         label: Youtube Live
         link: https://www.youtube.com/watch?v=rGNZuHUGkB0
+      - type: twitch
+        label: Twitch
+        link: https://www.twitch.tv/videos/2947899233?t=03h10m06s
   - creators: [lewis, zylus, briony, gee, osie, duncan, ben, hat_films, pedguin, rtgame, rythian, kirsty, mscupcakes, ravs, zoey, daltos, maraholmes, nilesy]
     start: '2026-12-03T17:00:00Z'
     end: '2026-12-03T23:00:00Z'
@@ -53,3 +59,6 @@ streams:
       - type: youtube
         label: Youtube Live (Part 2)
         link: https://www.youtube.com/watch?v=7Z47uYkCUX4
+      - type: twitch
+        label: Twitch
+        link: https://www.twitch.tv/videos/2947899233?t=06h11m03s

@@ -17,6 +17,9 @@ streams:
       - type: youtube
         label: Youtube Live
         link: https://www.youtube.com/watch?v=2pRFwjjGG6k
+      - type: twitch
+        label: Twitch
+        link: https://www.twitch.tv/videos/2948803490?t=00h08m57s
   - creators: [bouphe, sarah, daf, briony, gee, kirsty, lolipopgi, ravs, lydia, pedguin, osie, sips]
     start: '2026-12-04T14:00:00Z'
     end: '2026-12-04T17:00:00Z'
@@ -34,6 +37,9 @@ streams:
       - type: youtube
         label: Youtube Live
         link: https://www.youtube.com/watch?v=bkSVCETgB_Q
+      - type: twitch
+        label: Twitch
+        link: https://www.twitch.tv/videos/2948803490?t=03h11m47s
   - creators: [simon_clark, hat_films, osie, harry, gee, briony, bouphe, ravs, lydia, pedguin, rtgame, sips, sarah, tom, kirsty, maraholmes, lolipopgi]
     start: '2026-12-04T17:00:00Z'
     end: '2026-12-04T20:00:00Z'
@@ -51,6 +57,9 @@ streams:
       - type: youtube
         label: Youtube Live
         link: https://www.youtube.com/watch?v=CjVSJVBh1Fc
+      - type: twitch
+        label: Twitch
+        link: https://www.twitch.tv/videos/2948803490?t=06h14m40s
   - creators: [nilesy, rythian, zylus, kirsty, breeh, hybridpanda, mscupcakes]
     start: '2026-12-04T20:00:00Z'
     end: '2026-12-04T23:00:00Z'
@@ -68,3 +77,6 @@ streams:
       - type: youtube
         label: Youtube Live
         link: https://www.youtube.com/watch?v=CNwxLxraQkU
+      - type: twitch
+        label: Twitch
+        link: https://www.twitch.tv/videos/2949219138
