@@ -19,7 +19,13 @@
   },
   "observability": {
     "enabled": true,
-    "head_sampling_rate": 0.01
+    "head_sampling_rate": 0.01,
+    "logs": {
+      "head_sampling_rate": 0.01
+    },
+    "traces": {
+      "head_sampling_rate": 0.01
+    }
   },
   "migrations": [
     {
@@ -47,18 +53,16 @@
         "FriendRequestIncomingObject",
         "FriendRequestSentObject",
         "FriendsListObject",
-
         // team invites
         "UserTeamInvitesObject",
         "UserTeamsObject",
         "TeamAdminInvitesObject",
         "TeamAdminMembersObject",
-
         // schedule editing
         "ScheduleEditingObject"
       ]
-    }, {
-
+    },
+    {
       "tag": "v4",
       "new_sqlite_classes": [
         "ConfigDO",
@@ -157,7 +161,6 @@
       "id": "9f2c6f601baf4a07a89a5887a641e4fb"
     }
   ],
-
   "queues": {
     "producers": [
       {
@@ -189,23 +192,29 @@
         "max_batch_size": 10,
         "max_batch_timeout": 5
       }
-    ]
+    ],
+    "consumers__added": []
   },
   // Overlay page loads per overlay and streamer (src/lib/services/overlayHits.ts)
   "analytics_engine_datasets": [
-    { "binding": "OVERLAY_HITS", "dataset": "jj_overlay_hits_dev" }
+    {
+      "binding": "OVERLAY_HITS",
+      "dataset": "jj_overlay_hits_dev"
+    }
   ],
   "vars": {
     "ENVIRONMENT": "DEV",
-    "TWITCH_CLIENT_ID": "<PLACEHOLDER>",
-    "TWITCH_CLIENT_SECRET": "<PLACEHOLDER>",
-    "TILTIFY_CLIENT_ID": "<PLACEHOLDER>",
-    "TILTIFY_SECRET": "<PLACEHOLDER>",
-    "TILTIFY_API": "<PLACEHOLDER>",
-    "TILTIFY_REDIRECT_URI": "<PLACEHOLDER>",
-    "JJ_DASHBOARD_URL": "<PLACEHOLDER>",
-    "YOUTUBE_API_KEY": "<PLACEHOLDER>",
-    "ORPC_DEI_SIGNING_KEY": "<SET_SECRET>"
+    "TWITCH_CLIENT_ID": "enowqm8dsfru38ts1iy5094webwgrl",
+    "TWITCH_CLIENT_SECRET": "yc31xnfvcjpjqeioi9eh8h0ehlrl1y",
+    "TILTIFY_CLIENT_ID": "ed528e7dd984ae49068879d7fe192a8daf68d550f9113592f16b9a42bf364872",
+    "TILTIFY_SECRET": "2a59ab5b37328bcee260f59bf30cbf566a8bb00bcd802346de1d806bf88b1160",
+    "TILTIFY_API": "27349eda7d92fd41b3d4d420a958ce7e2e8d1c46b64f58bd4331800efff71fff",
+    "TILTIFY_REDIRECT_URI": "https://beta.jinglejam.ostof.dev/api/auth/twitch/callback",
+    "JJ_DASHBOARD_URL": "https://dashboard.jinglejam.co.uk",
+    "YOUTUBE_API_KEY": "AIzaSyAUm7zMzXrBHywZ1m7F4cshw7mGqfrCyvc",
+    "ORPC_DEI_SIGNING_KEY": "Jahbnushjn03u",
+    "TILTIFY_WEBHOOK_ENDPOINT_ID": "8f4d982e-7393-447d-9b5f-3594a6a6c23b",
+    "TILTIFY_WEBHOOK_SECRET": "0b1466567c6a8741e09c978e53f38fe73eaa7d0d08bf699193fd665a0ccfebf4"
   },
   "env": {
     "prod": {
@@ -233,21 +242,17 @@
           "new_sqlite_classes": [
             "JingleJamData",
             "UserRateLimiter",
-
             // friends
             "FriendRequestIncomingObject",
             "FriendRequestSentObject",
             "FriendsListObject",
-
             // team invites
             "UserTeamInvitesObject",
             "UserTeamsObject",
             "TeamAdminInvitesObject",
             "TeamAdminMembersObject",
-
             // schedule editing
             "ScheduleEditingObject",
-
             // other
             "ConfigDO",
             "TwitchExtensionRateLimiter"
@@ -299,7 +304,6 @@
             "name": "UserTeamsObject",
             "class_name": "UserTeamsObject"
           },
-
           // team
           {
             "name": "TeamAdminInvitesObject",
@@ -309,7 +313,6 @@
             "name": "TeamAdminMembersObject",
             "class_name": "TeamAdminMembersObject"
           },
-
           // ather
           {
             "name": "ScheduleEditingObject",
@@ -386,7 +389,10 @@
       },
       // Overlay page loads per overlay and streamer (src/lib/services/overlayHits.ts)
       "analytics_engine_datasets": [
-        { "binding": "OVERLAY_HITS", "dataset": "jj_overlay_hits" }
+        {
+          "binding": "OVERLAY_HITS",
+          "dataset": "jj_overlay_hits"
+        }
       ],
       "vars": {
         "ENVIRONMENT": "PROD"
@@ -436,21 +442,17 @@
             // script and CF rejects delete-class migrations for unknown classes (10074).
           ],
           "new_sqlite_classes": [
-
             // friends
             "FriendRequestIncomingObject",
             "FriendRequestSentObject",
             "FriendsListObject",
-
             // team invites
             "UserTeamInvitesObject",
             "UserTeamsObject",
             "TeamAdminInvitesObject",
             "TeamAdminMembersObject",
-
             // schedule editing
             "ScheduleEditingObject",
-
             // other
             "ConfigDO",
             "TwitchExtensionRateLimiter"
@@ -502,7 +504,6 @@
             "name": "UserTeamsObject",
             "class_name": "UserTeamsObject"
           },
-
           // team
           {
             "name": "TeamAdminInvitesObject",
@@ -512,7 +513,6 @@
             "name": "TeamAdminMembersObject",
             "class_name": "TeamAdminMembersObject"
           },
-
           // ather
           {
             "name": "ScheduleEditingObject",
@@ -589,47 +589,44 @@
       },
       // Overlay page loads per overlay and streamer (src/lib/services/overlayHits.ts)
       "analytics_engine_datasets": [
-        { "binding": "OVERLAY_HITS", "dataset": "jj_overlay_hits_beta" }
+        {
+          "binding": "OVERLAY_HITS",
+          "dataset": "jj_overlay_hits_beta"
+        }
       ],
       "vars": {
         "ENVIRONMENT": "BETA"
       }
     }
   }
-
-
   /**
-   * Smart Placement
-   * Docs: https://developers.cloudflare.com/workers/configuration/smart-placement/#smart-placement
-   */
+ * Smart Placement
+ * Docs: https://developers.cloudflare.com/workers/configuration/smart-placement/#smart-placement
+ */
   // "placement": { "mode": "smart" },
-
   /**
-   * Bindings
-   * Bindings allow your Worker to interact with resources on the Cloudflare Developer Platform, including
-   * databases, object storage, AI inference, real-time communication and more.
-   * https://developers.cloudflare.com/workers/runtime-apis/bindings/
-   */
-
+ * Bindings
+ * Bindings allow your Worker to interact with resources on the Cloudflare Developer Platform, including
+ * databases, object storage, AI inference, real-time communication and more.
+ * https://developers.cloudflare.com/workers/runtime-apis/bindings/
+ */
   /**
-   * Environment Variables
-   * https://developers.cloudflare.com/workers/wrangler/configuration/#environment-variables
-   */
+ * Environment Variables
+ * https://developers.cloudflare.com/workers/wrangler/configuration/#environment-variables
+ */
   // "vars": { "MY_VARIABLE": "production_value" },
   /**
-   * Note: Use secrets to store sensitive data.
-   * https://developers.cloudflare.com/workers/configuration/secrets/
-   */
-
+ * Note: Use secrets to store sensitive data.
+ * https://developers.cloudflare.com/workers/configuration/secrets/
+ */
   /**
-   * Static Assets
-   * https://developers.cloudflare.com/workers/static-assets/binding/
-   */
+ * Static Assets
+ * https://developers.cloudflare.com/workers/static-assets/binding/
+ */
   // "assets": { "directory": "./public/", "binding": "ASSETS" },
-
   /**
-   * Service Bindings (communicate between multiple Workers)
-   * https://developers.cloudflare.com/workers/wrangler/configuration/#service-bindings
-   */
+ * Service Bindings (communicate between multiple Workers)
+ * https://developers.cloudflare.com/workers/wrangler/configuration/#service-bindings
+ */
   // "services": [{ "binding": "MY_SERVICE", "service": "my-service" }]
 }

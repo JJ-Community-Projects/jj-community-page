@@ -34,6 +34,10 @@ export const WEBHOOK_EVENT_TTL_MS = 7 * DAY
 export const MARK_READ_MAX = 200
 /** Overview's "last 12 hours" window (by completion time). */
 export const OVERVIEW_RECENT_MS = 12 * HOUR
+/** Active donation matches are re-fetched this often while a reader is connected. */
+export const MATCHES_EVERY_MS = 2 * MINUTE
+/** An open re-fetches the matches right away only when the last fetch is older than this. */
+export const MATCHES_FRESH_MS = MINUTE
 /** How long "Mark all read" can be undone. */
 export const UNDO_TTL_MS = 10 * MINUTE
 /** A "Mark all read" marking more ids than this can't be undone (`undoToken: null`). */
@@ -47,6 +51,7 @@ export const TASKS = [
   'backfill',
   'gapfill',
   'reconcile',
+  'matches',
   'unsubscribe',
   'retention',
 ] as const
@@ -78,5 +83,9 @@ export const META = {
   subscribeError: 'error:subscribe',
   /** Until when (epoch ms) the last Tiltify answer reported a low hourly quota. */
   quotaLowUntil: 'quota:low_until',
+  /** JSON array of the campaign's donation matches (matches.ts). */
+  matches: 'matches',
+  /** When the active matches were last fetched (epoch ms). */
+  matchesFetchedAt: 'matches:fetched_at',
 } as const
 export type MetaKey = (typeof META)[keyof typeof META]

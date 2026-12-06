@@ -935,7 +935,7 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
           <Alert tone="danger">You can't open this campaign.</Alert>
         </Match>
         <Match when={true}>
-          <DonationOverview mode={props.mode} overview={feed.overview.data} />
+          <DonationOverview mode={props.mode} overview={feed.overview.data} now={now()} />
 
           <Show when={feed.connection() === 'unavailable'}>
             <Alert tone="warning" role="status">

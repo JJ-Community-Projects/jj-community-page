@@ -365,10 +365,10 @@ export function useDonationFeed(options: {
     refreshIfFetching()
     switch (event.event) {
       case 'donation':
-        if (event.isNew) {
-          onNewDonation(event.donation)
-          refreshOverview()
-        } else onEditedDonation(event.donation)
+        // Edits too: they move amounts, and a new donation brings match progress
+        refreshOverview()
+        if (event.isNew) onNewDonation(event.donation)
+        else onEditedDonation(event.donation)
         return
       case 'read':
         refreshOverview()

@@ -141,18 +141,36 @@ export class CampaignStore {
     return this.db.select({ n: count() }).from(donations).get()?.n ?? 0
   }
 
-  /** All, completed at or after `since` (normalized timestamp), and read. One query. */
-  counts(since: string): { total: number; since: number; read: number } {
+  /**
+   * All, completed at or after `since` (normalized timestamp), and read; the converted amounts
+   * summed over all and over those since. One query.
+   */
+  counts(since: string): {
+    total: number
+    since: number
+    read: number
+    raisedMinor: number
+    raisedSinceMinor: number
+  } {
+    const recent = sql`${donations.completed_at} >= ${since}`
     const row = this.db
       .select({
         total: count(),
-        since: sql<number>`COALESCE(SUM(CASE WHEN ${donations.completed_at} >= ${since} THEN 1 ELSE 0 END), 0)`,
+        since: sql<number>`COALESCE(SUM(CASE WHEN ${recent} THEN 1 ELSE 0 END), 0)`,
         read: count(readMarks.donation_id),
+        raisedMinor: sql<number>`COALESCE(SUM(${donations.amount_cmp_minor}), 0)`,
+        raisedSinceMinor: sql<number>`COALESCE(SUM(CASE WHEN ${recent} THEN ${donations.amount_cmp_minor} ELSE 0 END), 0)`,
       })
       .from(donations)
       .leftJoin(readMarks, eq(readMarks.donation_id, donations.id))
       .get()
-    return { total: row?.total ?? 0, since: row?.since ?? 0, read: row?.read ?? 0 }
+    return {
+      total: row?.total ?? 0,
+      since: row?.since ?? 0,
+      read: row?.read ?? 0,
+      raisedMinor: row?.raisedMinor ?? 0,
+      raisedSinceMinor: row?.raisedSinceMinor ?? 0,
+    }
   }
 
   newestCompletedAt(): string | null {

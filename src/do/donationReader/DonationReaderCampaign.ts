@@ -7,6 +7,7 @@ import {
   deleteSubscription,
   getFact,
   isQuotaLow,
+  listActiveFactMatches,
   listFactDonations,
   putSubscription,
 } from '../../lib/external-apis/tiltify/index.ts'
@@ -31,6 +32,8 @@ import {
   BACKFILL_PAGES_PER_RUN,
   GAPFILL_OVERLAP_MS,
   GAPFILL_PAGES_PER_RUN,
+  MATCHES_EVERY_MS,
+  MATCHES_FRESH_MS,
   META,
   OVERVIEW_RECENT_MS,
   QUOTA_PAUSE_MS,
@@ -52,6 +55,7 @@ import {
   type UpsertResult,
 } from './donations.ts'
 import { ratesFor, recomputeEstimated } from './fx.ts'
+import { activeMatches, mergeMatches, readMatches, replaceMatches } from './matches.ts'
 import { buildCountSql, buildListSql, encodeCursor, INVALID_CURSOR } from './listQuery.ts'
 import {
   markAllUnread,
@@ -170,6 +174,7 @@ export class DonationReaderCampaign extends DurableIteratorObject<DonationReader
       store.setDeadline('unsubscribe', null)
       store.setDeadline('retention', now + RETENTION_IDLE_MS)
       store.setDeadlineIfUnset('reconcile', now + RECONCILE_EVERY_MS)
+      this.queueMatches(now)
       if (store.get(META.backfillDone)) store.setDeadline('gapfill', now)
       else store.setDeadlineIfUnset('backfill', now)
     })
@@ -221,7 +226,12 @@ export class DonationReaderCampaign extends DurableIteratorObject<DonationReader
     if (result === 'not-open') return { stored: false, duplicate: false, reason: 'not-open' }
     if (result === 'duplicate') return { stored: false, duplicate: true }
     this.store.pruneWebhookEvents(Date.now())
-    if (result[0]?.stale) return { stored: false, duplicate: false, reason: 'stale' }
+    const upserted = result[0]
+    if (upserted?.stale) return { stored: false, duplicate: false, reason: 'stale' }
+    // A new donation carries the matches as they are now (an edit may carry old copies)
+    if (upserted?.isNew) {
+      mergeMatches(this.store, data.donation_matches ?? [], source.webhookGeneratedAt)
+    }
     return { stored: true, duplicate: false }
   }
 
@@ -310,15 +320,39 @@ export class DonationReaderCampaign extends DurableIteratorObject<DonationReader
     return this.buildStatus()
   }
 
-  /** Counts over all stored donations (no filter): total, last 12 h, read, unread. Zero before open. */
+  /**
+   * Over all stored donations (no filter): counts (total, last 12 h, read, unread), the converted
+   * sums (all, last 12 h) and the active donation matches. Empty before the first open.
+   */
   async overview(): Promise<DonationReaderOverview> {
-    if (!this.store.isOpened()) return { total: 0, last12h: 0, read: 0, unread: 0 }
-    const counts = this.store.counts(timestampFromMs(Date.now() - OVERVIEW_RECENT_MS))
+    const store = this.store
+    if (!store.isOpened()) {
+      return {
+        total: 0,
+        last12h: 0,
+        read: 0,
+        unread: 0,
+        currency: null,
+        raisedMinor: 0,
+        raised12hMinor: 0,
+        raisedPartial: false,
+        raisedEstimated: false,
+        matches: [],
+      }
+    }
+    const now = Date.now()
+    const counts = store.counts(timestampFromMs(now - OVERVIEW_RECENT_MS))
     return {
       total: counts.total,
       last12h: counts.since,
       read: counts.read,
       unread: counts.total - counts.read,
+      currency: store.get(META.currency),
+      raisedMinor: counts.raisedMinor,
+      raised12hMinor: counts.raisedSinceMinor,
+      raisedPartial: store.get(META.backfillCapped) !== null,
+      raisedEstimated: store.hasEstimated(),
+      matches: activeMatches(readMatches(store), timestampFromMs(now)),
     }
   }
 
@@ -381,6 +415,10 @@ export class DonationReaderCampaign extends DurableIteratorObject<DonationReader
         return
       case 'reconcile':
         if (await this.runReconcile()) this.clearFailure('reconcile')
+        return
+      case 'matches':
+        await this.runMatches()
+        this.clearFailure('matches')
         return
       case 'unsubscribe':
         await this.runUnsubscribe()
@@ -505,6 +543,34 @@ export class DonationReaderCampaign extends DurableIteratorObject<DonationReader
     if (Number(this.store.get(META.quotaLowUntil) ?? 0) > Date.now()) return false
     if (this.needsResubscribe()) await this.syncCampaign(Date.now())
     return this.runGapFill()
+  }
+
+  /**
+   * Fetches the active donation matches (they replace the stored set), every MATCHES_EVERY_MS while
+   * a reader is connected or the campaign was opened that recently (its socket may not be up yet).
+   * Skipped while Tiltify's quota is low. Failures back off without a status error.
+   */
+  private async runMatches(): Promise<void> {
+    const store = this.store
+    const now = Date.now()
+    const openedRecently = now - Number(store.get(META.lastOpenedAt) ?? 0) < MATCHES_EVERY_MS
+    if (this.openSocketCount() === 0 && !openedRecently) return
+    store.setDeadline('matches', now + MATCHES_EVERY_MS)
+    if (Number(store.get(META.quotaLowUntil) ?? 0) > now) return
+    const result = await listActiveFactMatches(await this.appToken(), store.requireCampaignId())
+    const fetchedAt = Date.now()
+    store.transaction(() => {
+      replaceMatches(store, result.data, timestampFromMs(fetchedAt))
+      store.set(META.matchesFetchedAt, fetchedAt)
+      if (isQuotaLow(result.quota)) store.set(META.quotaLowUntil, fetchedAt + QUOTA_PAUSE_MS)
+    })
+  }
+
+  /** Queues a matches fetch: now when the last one is older than MATCHES_FRESH_MS, else later. */
+  private queueMatches(now: number) {
+    const fetchedAt = Number(this.store.get(META.matchesFetchedAt) ?? 0)
+    const fresh = now - fetchedAt < MATCHES_FRESH_MS
+    this.store.setDeadlineIfUnset('matches', fresh ? fetchedAt + MATCHES_EVERY_MS : now)
   }
 
   /** The last reader left UNSUBSCRIBE_AFTER_MS ago: delete the Tiltify subscription. */
@@ -713,6 +779,7 @@ export class DonationReaderCampaign extends DurableIteratorObject<DonationReader
     this.store.transaction(() => {
       this.store.setDeadline('unsubscribe', null)
       this.store.setDeadlineIfUnset('reconcile', now + RECONCILE_EVERY_MS)
+      this.queueMatches(now)
       if (this.needsResubscribe()) this.store.setDeadline('subscribe', now)
     })
     this.tasks

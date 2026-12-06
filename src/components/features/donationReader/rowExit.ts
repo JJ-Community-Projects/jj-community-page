@@ -6,12 +6,19 @@ import type { QueryKey } from '@tanstack/solid-query'
 // WAAPI, not CSS classes: `finished` is awaited, a cancelled exit reverses from where it is, and
 // reduced motion is read at start. Fade is compositor-only; collapse animates only leaving rows.
 
-/** `--ease-out-strong` in global.css. */
+/** `--ease-out-strong` in global.css: the fade. */
 const EASE_OUT_STRONG = 'cubic-bezier(0.23, 1, 0.32, 1)'
-/** As `--animate-fade-out`: faded before the gap fully closes. */
+/**
+ * Moving gaps (row collapse, undo bar open/close): ease-in-out, so rows below the gap glide instead
+ * of covering a third of the way in the first frame, as ease-out-strong does. Shared with UndoBar so
+ * the bar opening and the first row leaving at once move the rows below in one motion, not a wobble.
+ */
+export const TRACK_EASE = 'cubic-bezier(0.65, 0, 0.35, 1)'
+/** As `--animate-fade-out`: faded while the gap is still opening up. */
 const FADE_MS = 150
-/** As the accordion tokens. */
-const COLLAPSE_MS = 200
+/** Gap close; also the undo bar's open, so the two cancel cleanly. */
+export const TRACK_MS = 240
+const COLLAPSE_MS = TRACK_MS
 /** Extra wait for an animation that never finishes (hidden tab, detached element). */
 const FALLBACK_MS = 150
 
@@ -25,7 +32,7 @@ type Exit<T> = {
 
 export type EndedExit = { id: string; key: QueryKey }
 
-/** The `li`'s only child: fades and is clipped while the track shrinks. */
+/** The `li`'s only child (unpadded, `min-h-0`): fades and is clipped while the track shrinks. */
 const bodyOf = (el: HTMLElement) =>
   el.firstElementChild instanceof HTMLElement ? el.firstElementChild : null
 
@@ -34,18 +41,18 @@ function animateOut(el: HTMLElement, reduce: boolean): Animation[] {
   if (!body) return []
   // Let the track shrink below content height; only now, at rest it would clip the card's ring
   body.style.overflow = 'hidden'
-  body.style.minHeight = '0'
   body.style.transformOrigin = 'top'
-  const timing = { easing: EASE_OUT_STRONG, fill: 'forwards' as const }
   // Reduced motion: plain fade, no movement
   const fade = body.animate(
-    reduce ? { opacity: [1, 0] } : { opacity: [1, 0], transform: ['none', 'scale(0.98)'] },
-    { ...timing, duration: FADE_MS },
+    reduce
+      ? { opacity: [1, 0] }
+      : { opacity: [1, 0], transform: ['none', 'scale(0.98)'] },
+    { easing: EASE_OUT_STRONG, fill: 'forwards', duration: FADE_MS },
   )
   if (reduce) return [fade]
   const collapse = el.animate(
     { gridTemplateRows: ['1fr', '0fr'] },
-    { ...timing, duration: COLLAPSE_MS },
+    { easing: TRACK_EASE, fill: 'forwards', duration: COLLAPSE_MS },
   )
   return [collapse, fade]
 }
@@ -54,7 +61,6 @@ function resetStyles(el: HTMLElement | null) {
   const body = el && bodyOf(el)
   if (!body) return
   body.style.overflow = ''
-  body.style.minHeight = ''
   body.style.transformOrigin = ''
 }
 
@@ -109,7 +115,10 @@ export function createRowExits<T>(options: {
       exits.set(id, exit)
       added = true
       // `finished` never fires in a hidden tab or for a detached element
-      const wait = animations.length === 0 ? 0 : (reduce ? FADE_MS : COLLAPSE_MS) + FALLBACK_MS
+      const wait =
+        animations.length === 0
+          ? 0
+          : (reduce ? FADE_MS : COLLAPSE_MS) + FALLBACK_MS
       exit.timer = setTimeout(() => end(id, exit), wait)
       if (animations.length > 0) {
         Promise.all(animations.map((animation) => animation.finished)).then(

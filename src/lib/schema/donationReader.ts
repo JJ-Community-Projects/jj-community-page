@@ -342,13 +342,42 @@ export const DonationReaderStatusSchema = z.object({
 })
 export type DonationReaderStatus = z.infer<typeof DonationReaderStatusSchema>
 
-/** The overview above the reader's list: counts over every stored donation (no filter). */
+/** An active donation match of the campaign (the overview). */
+export const DonationReaderMatchSchema = z.object({
+  id: z.string(),
+  /** Who started it (Tiltify's `matched_by`). Never log it. */
+  matchedBy: z.string(),
+  currency: z.string(),
+  /** The most it matches. */
+  pledgedMinor: z.number().int().nonnegative(),
+  /** Matched so far: raised while it runs, up to the pledge. */
+  matchedMinor: z.number().int().nonnegative(),
+  /** When it started (normalized timestamp). */
+  startedAt: z.string().nullable(),
+  /** When it ends (normalized timestamp). */
+  endsAt: z.string().nullable(),
+})
+export type DonationReaderMatch = z.infer<typeof DonationReaderMatchSchema>
+
+/** The overview above the reader's list: over every stored donation (no filter). */
 export const DonationReaderOverviewSchema = z.object({
   total: z.number().int().nonnegative(),
   /** Completed in the last 12 hours. */
   last12h: z.number().int().nonnegative(),
   read: z.number().int().nonnegative(),
   unread: z.number().int().nonnegative(),
+  /** The currency the sums are in (the campaign's); null until the campaign is loaded. */
+  currency: z.string().nullable(),
+  /** Sum of the stored donations, converted to the campaign currency. */
+  raisedMinor: z.number().int(),
+  /** The same over the donations completed in the last 12 hours. */
+  raised12hMinor: z.number().int(),
+  /** The history stopped at the backfill cap: `raisedMinor` is a lower bound. */
+  raisedPartial: z.boolean(),
+  /** Some amounts were converted without an exchange rate (rate 1). */
+  raisedEstimated: z.boolean(),
+  /** Active donation matches, ending soonest first. */
+  matches: z.array(DonationReaderMatchSchema),
 })
 export type DonationReaderOverview = z.infer<typeof DonationReaderOverviewSchema>
 

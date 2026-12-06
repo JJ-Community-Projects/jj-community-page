@@ -1,14 +1,25 @@
-import { type Component, createEffect, createSignal, on, onCleanup, Show } from 'solid-js'
+import {
+  type Component,
+  createEffect,
+  createSignal,
+  on,
+  onCleanup,
+  Show,
+} from 'solid-js'
 import { Transition } from 'solid-transition-group'
 import { FaSolidRotateLeft, FaSolidXmark } from 'solid-icons/fa'
 import { Button, IconButton } from '../../ui/Button'
+import { TRACK_EASE, TRACK_MS } from './rowExit.ts'
 import { UNDO_MS, type UndoSlot, undoMessage } from './undo.ts'
 
-/** `--ease-out-strong` in global.css. */
+/** `--ease-out-strong` in global.css: the fade. */
 const EASE_OUT_STRONG = 'cubic-bezier(0.23, 1, 0.32, 1)'
-/** As the accordion and dialog tokens: closes a little quicker than it opens. */
+/** Fade, as the dialog tokens: closes a little quicker than it opens. */
 const ENTER_MS = 200
 const EXIT_MS = 150
+/** Track (rows below move): the row-exit timing, so a first mark's bar-in + row-out move as one. */
+const TRACK_ENTER_MS = TRACK_MS
+const TRACK_EXIT_MS = 200
 /** Reduced motion: fade only. */
 const FADE_MS = 150
 
@@ -29,20 +40,33 @@ type UndoBarProps = {
 function animate(el: Element, kind: 'enter' | 'exit', done: () => void) {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const enter = kind === 'enter'
-  const body = el.firstElementChild instanceof HTMLElement ? el.firstElementChild : null
+  const body =
+    el.firstElementChild instanceof HTMLElement ? el.firstElementChild : null
   if (!enter && el instanceof HTMLElement) el.inert = true
-  const timing = {
-    easing: EASE_OUT_STRONG,
-    duration: reduce ? FADE_MS : enter ? ENTER_MS : EXIT_MS,
-    // Leaving bar stays closed until removed
-    fill: enter ? ('none' as const) : ('forwards' as const),
-  }
-  const animations = [(body ?? el).animate({ opacity: enter ? [0, 1] : [1, 0] }, timing)]
+  // Leaving bar stays closed until removed
+  const fill = enter ? ('none' as const) : ('forwards' as const)
+  const animations = [
+    (body ?? el).animate(
+      { opacity: enter ? [0, 1] : [1, 0] },
+      {
+        easing: EASE_OUT_STRONG,
+        duration: reduce ? FADE_MS : enter ? ENTER_MS : EXIT_MS,
+        fill,
+      },
+    ),
+  ]
   if (!reduce && body) {
     // Clip only while moving: at rest it would cut off the card's ring
     body.style.overflow = 'hidden'
     animations.push(
-      el.animate({ gridTemplateRows: enter ? ['0fr', '1fr'] : ['1fr', '0fr'] }, timing),
+      el.animate(
+        { gridTemplateRows: enter ? ['0fr', '1fr'] : ['1fr', '0fr'] },
+        {
+          easing: TRACK_EASE,
+          duration: enter ? TRACK_ENTER_MS : TRACK_EXIT_MS,
+          fill,
+        },
+      ),
     )
   }
   void Promise.all(animations.map((a) => a.finished))
@@ -54,7 +78,11 @@ function animate(el: Element, kind: 'enter' | 'exit', done: () => void) {
 }
 
 /** UNDO_MS per slot; held while hovered or focused (WCAG 2.2.1), resumes with the time left. */
-const Countdown: Component<{ seq: number; held: boolean; onTimeout: () => void }> = (props) => {
+const Countdown: Component<{
+  seq: number
+  held: boolean
+  onTimeout: () => void
+}> = (props) => {
   let remaining = UNDO_MS
   let startedAt = 0
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -82,7 +110,13 @@ const Countdown: Component<{ seq: number; held: boolean; onTimeout: () => void }
       },
     ),
   )
-  createEffect(on(() => props.held, (held) => (held ? stop() : start()), { defer: true }))
+  createEffect(
+    on(
+      () => props.held,
+      (held) => (held ? stop() : start()),
+      { defer: true },
+    ),
+  )
   onCleanup(() => clearTimeout(timer))
   return null
 }
@@ -115,7 +149,11 @@ export const UndoBar: Component<UndoBarProps> = (props) => {
             onFocusIn={() => setFocused(true)}
             onFocusOut={(event) => {
               const next = event.relatedTarget
-              if (!(next instanceof Node) || !event.currentTarget.contains(next)) setFocused(false)
+              if (
+                !(next instanceof Node) ||
+                !event.currentTarget.contains(next)
+              )
+                setFocused(false)
             }}
           >
             {/* min-h-0: lets the track shrink below content height */}
@@ -127,7 +165,9 @@ export const UndoBar: Component<UndoBarProps> = (props) => {
               />
               <div class="pb-3">
                 <div class="rounded-group bg-tint ring-line-strong flex items-center gap-2 py-1.5 pr-1.5 pl-3 ring-1">
-                  <p class="min-w-0 flex-1 text-sm break-words">{undoMessage(slot())}</p>
+                  <p class="min-w-0 flex-1 text-sm break-words">
+                    {undoMessage(slot())}
+                  </p>
                   <Button
                     size="sm"
                     variant="secondary"
