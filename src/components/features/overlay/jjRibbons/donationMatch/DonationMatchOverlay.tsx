@@ -15,18 +15,30 @@ import type { DonationMatchSummary } from '../../../../../lib/orpc/private/overl
 export type DonationMatchTheme = 'red' | 'blue' | 'black'
 export type DonationMatchAlignment = 'left' | 'right'
 
+export type DonationMatchCurrency = 'GBP' | 'USD' | 'EUR'
+
 export type DonationMatchOverlayProps = {
   user?: string
+  currency?: DonationMatchCurrency
   theme?: DonationMatchTheme
   alignment?: DonationMatchAlignment
   demo?: boolean
 }
 
-export const DEMO_DONATION_MATCH: DonationMatchSummary = {
+// Example amount per currency (about £668.45 converted)
+const DEMO_AMOUNTS: Record<DonationMatchCurrency, number> = {
+  GBP: 668.45,
+  USD: 845.6,
+  EUR: 788.75,
+}
+
+export const demoDonationMatch = (
+  currency: DonationMatchCurrency = 'GBP',
+): DonationMatchSummary => ({
   active: true,
   multiplier: 2,
-  matched: { value: 668.45, currency: 'GBP' },
-}
+  matched: { value: DEMO_AMOUNTS[currency], currency },
+})
 
 // Ribbon, the shade strip under it, and the amount's colour (the amount is red on blue too)
 const COLORS: Record<
@@ -85,7 +97,10 @@ const Body: Component<DonationMatchOverlayProps> = (props) => {
 
   const q = useQuery(() =>
     orpcPrivate.overlay.donationMatch.queryOptions({
-      input: { tiltifySlug: props.user ?? '' },
+      input: {
+        tiltifySlug: props.user ?? '',
+        currency: props.currency ?? 'GBP',
+      },
       enabled: !demo && Boolean(props.user),
       staleTime: 10_000,
       refetchInterval: 30_000,
@@ -95,7 +110,7 @@ const Body: Component<DonationMatchOverlayProps> = (props) => {
     }),
   )
 
-  const current = () => (demo ? DEMO_DONATION_MATCH : q.data)
+  const current = () => (demo ? demoDonationMatch(props.currency) : q.data)
 
   // `shown` keeps the last running match on screen while the ribbon fades out
   const [shown, setShown] = createSignal<DonationMatchSummary | null>(null)

@@ -2,6 +2,7 @@ import { implement, ORPCError } from '@orpc/server'
 import { contracts, type FundraiserItem } from './contract'
 import { selectRecentDonationMatches } from './selectRecentDonationMatches.ts'
 import {
+  convertDonationMatch,
   NO_DONATION_MATCH,
   summarizeDonationMatch,
 } from './summarizeDonationMatch.ts'
@@ -729,12 +730,20 @@ const donationMatch = os.donationMatchContract
 
     const token = await new TiltifyAPI(context.env).getAppToken()
     if (!token) throw new ORPCError('SERVICE_UNAVAILABLE')
+    let summary
     try {
       const { data } = await listFactMatches(token, campaign.id)
-      return summarizeDonationMatch(data, Date.now())
+      summary = summarizeDonationMatch(data, Date.now())
     } catch {
       throw new ORPCError('SERVICE_UNAVAILABLE')
     }
+    if (!summary.matched || summary.matched.currency === input.currency) return summary
+    // Same rates as campaignGoalSlug
+    const [usd, eur] = await Promise.all([
+      stub.getDollarConversionRate(),
+      stub.getGbpToEurRate(),
+    ])
+    return convertDonationMatch(summary, input.currency, { USD: usd, EUR: eur })
   })
 
 export const privateOverlayRouter = {

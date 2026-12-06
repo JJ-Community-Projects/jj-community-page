@@ -2,6 +2,8 @@ import { type Component, createMemo, createSignal } from 'solid-js'
 import {
   buildUrl,
   ConfiguratorBody,
+  type Currency,
+  CurrencySelect,
   PreviewDataField,
   type PreviewDataMode,
   titleCase,
@@ -20,11 +22,13 @@ export const DonationMatchConfigurator: Component = () => {
   const [theme, setTheme] = createSignal<DonationMatchTheme>('red')
   const [alignment, setAlignment] =
     createSignal<DonationMatchAlignment>('right')
+  const [currency, setCurrency] = createSignal<Currency>('GBP')
   const [previewData, setPreviewData] = createSignal<PreviewDataMode>('test')
 
   const params = () => ({
     user: user?.tiltifySlug,
     theme: theme(),
+    currency: currency(),
     alignment: alignment(),
   })
   const url = createMemo(() => buildUrl('/overlays/donation-match', params()))
@@ -67,6 +71,7 @@ export const DonationMatchConfigurator: Component = () => {
         onChange={setTheme}
         format={titleCase}
       />
+      <CurrencySelect value={currency()} onChange={setCurrency} />
       <Select
         label="Alignment"
         showLabel

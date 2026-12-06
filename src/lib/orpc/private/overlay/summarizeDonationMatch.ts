@@ -37,3 +37,27 @@ export function summarizeDonationMatch(
     matched: { value: Number(fromMinorUnits(matchedMinor, currency)), currency },
   }
 }
+
+/** Units of each currency per 1 GBP (JingleJamData's rates). */
+export type GbpRates = { USD: number; EUR: number }
+
+const perGbp = (currency: string, rates: GbpRates): number | null =>
+  currency === 'GBP' ? 1 : currency === 'USD' ? rates.USD : currency === 'EUR' ? rates.EUR : null
+
+/**
+ * The matched amount in `target` (via GBP), rounded to pence/cents. An unknown currency or an
+ * unusable rate leaves the amount in its own currency.
+ */
+export function convertDonationMatch(
+  summary: DonationMatchSummary,
+  target: 'GBP' | 'USD' | 'EUR',
+  rates: GbpRates,
+): DonationMatchSummary {
+  const matched = summary.matched
+  if (!matched || matched.currency === target) return summary
+  const from = perGbp(matched.currency, rates)
+  const to = perGbp(target, rates)
+  if (!from || !to || !Number.isFinite(from) || !Number.isFinite(to)) return summary
+  const value = Math.round((matched.value / from) * to * 100) / 100
+  return { ...summary, matched: { value, currency: target } }
+}

@@ -19,12 +19,17 @@ const HIDE_CONTENT = contentHidden ?? true
 const userParam = Astro.url.searchParams.get('user')
 const themeParam = Astro.url.searchParams.get('theme')
 const alignmentParam = Astro.url.searchParams.get('alignment')
+const currencyParam = Astro.url.searchParams.get('currency')
 const demoParam = Astro.url.searchParams.get('demo')
 
 const user = userParam ?? undefined
 const theme =
   themeParam === 'blue' || themeParam === 'black' ? themeParam : 'red'
 const alignment = alignmentParam === 'left' ? 'left' : 'right'
+const currency = (() => {
+  const v = (currencyParam ?? 'GBP').toUpperCase()
+  return v === 'USD' ? 'USD' : v === 'EUR' ? 'EUR' : 'GBP'
+})()
 const demo = demoParam === 'true' || demoParam === '1'
 ---
 
@@ -37,6 +42,7 @@ const demo = demoParam === 'true' || demoParam === '1'
       client:only="solid-js"
       user={user}
       theme={theme}
+      currency={currency}
       alignment={alignment}
       demo={demo}
     />
