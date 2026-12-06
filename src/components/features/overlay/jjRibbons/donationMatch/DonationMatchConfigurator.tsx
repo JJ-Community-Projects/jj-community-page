@@ -19,7 +19,7 @@ export const DonationMatchConfigurator: Component = () => {
   const { user } = useUser()
   const [theme, setTheme] = createSignal<DonationMatchTheme>('red')
   const [alignment, setAlignment] =
-    createSignal<DonationMatchAlignment>('left')
+    createSignal<DonationMatchAlignment>('right')
   const [previewData, setPreviewData] = createSignal<PreviewDataMode>('test')
 
   const params = () => ({
@@ -70,7 +70,7 @@ export const DonationMatchConfigurator: Component = () => {
       <Select
         label="Alignment"
         showLabel
-        options={['left', 'right'] as DonationMatchAlignment[]}
+        options={['right', 'left'] as DonationMatchAlignment[]}
         value={alignment()}
         onChange={setAlignment}
         format={titleCase}

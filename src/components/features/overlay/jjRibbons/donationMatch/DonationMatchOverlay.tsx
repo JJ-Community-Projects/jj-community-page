@@ -50,9 +50,19 @@ const COLORS: Record<
   },
 }
 
-// Tail notch on the ribbon's left end; the amount box points left into the ribbon
-const RIBBON_SHAPE = 'polygon(0 0, 100% 0, 100% 100%, 0 100%, 15px 50%)'
-const AMOUNT_SHAPE = 'polygon(15px 0, 100% 0, 100% 100%, 15px 100%, 0 50%)'
+// Right (default): tail notch on the ribbon's left end, the amount box on the right pointing left
+// into the ribbon. Left: the mirror image.
+const SHAPES: Record<DonationMatchAlignment, { ribbon: string; amount: string }> = {
+  right: {
+    ribbon: 'polygon(0 0, 100% 0, 100% 100%, 0 100%, 15px 50%)',
+    amount: 'polygon(15px 0, 100% 0, 100% 100%, 15px 100%, 0 50%)',
+  },
+  left: {
+    ribbon: 'polygon(0 0, 100% 0, calc(100% - 15px) 50%, 100% 100%, 0 100%)',
+    amount:
+      'polygon(0 0, calc(100% - 15px) 0, 100% 50%, calc(100% - 15px) 100%, 0 100%)',
+  },
+}
 
 const formatAmount = (m: NonNullable<DonationMatchSummary['matched']>) => {
   try {
@@ -70,6 +80,8 @@ const formatAmount = (m: NonNullable<DonationMatchSummary['matched']>) => {
 const Body: Component<DonationMatchOverlayProps> = (props) => {
   const demo = props.demo ?? false
   const colors = COLORS[props.theme ?? 'red']
+  const left = props.alignment === 'left'
+  const shapes = SHAPES[left ? 'left' : 'right']
 
   const q = useQuery(() =>
     orpcPrivate.overlay.donationMatch.queryOptions({
@@ -109,7 +121,7 @@ const Body: Component<DonationMatchOverlayProps> = (props) => {
     <div
       class={twMerge(
         'flex w-full',
-        props.alignment === 'right' ? 'justify-end' : 'justify-start',
+        left ? 'justify-start' : 'justify-end',
       )}
     >
       <Show when={shown()}>
@@ -117,9 +129,9 @@ const Body: Component<DonationMatchOverlayProps> = (props) => {
           <div
             class={twMerge(
               'flex items-start font-babas leading-none uppercase transition-[opacity,translate] duration-300 ease-out motion-reduce:transition-none',
+              left && 'flex-row-reverse',
               visible() ? 'translate-x-0 opacity-100' : 'opacity-0',
-              !visible() &&
-                (props.alignment === 'right' ? 'translate-x-4' : '-translate-x-4'),
+              !visible() && (left ? '-translate-x-4' : 'translate-x-4'),
             )}
             aria-hidden={!visible()}
           >
@@ -128,7 +140,7 @@ const Body: Component<DonationMatchOverlayProps> = (props) => {
                 class="flex h-[40px] items-center pr-7 pl-7 text-[30px] whitespace-nowrap text-white"
                 style={{
                   background: colors.ribbon,
-                  'clip-path': RIBBON_SHAPE,
+                  'clip-path': shapes.ribbon,
                 }}
               >
                 {match().multiplier}× Donation match
@@ -138,11 +150,15 @@ const Body: Component<DonationMatchOverlayProps> = (props) => {
             <Show when={match().matched}>
               {(matched) => (
                 <div
-                  class="-ml-3 flex h-[40px] items-center pr-4 pl-7 text-[30px] whitespace-nowrap tabular-nums"
+                  class={twMerge(
+                    'flex h-[40px] items-center text-[30px] whitespace-nowrap tabular-nums',
+                    // overlaps the ribbon by its point; later in the DOM, so it paints on top
+                    left ? '-mr-3 pr-7 pl-4' : '-ml-3 pr-4 pl-7',
+                  )}
                   style={{
                     background: 'white',
                     color: colors.amount,
-                    'clip-path': AMOUNT_SHAPE,
+                    'clip-path': shapes.amount,
                   }}
                 >
                   {formatAmount(matched())}
