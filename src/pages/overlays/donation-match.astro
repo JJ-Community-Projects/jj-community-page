@@ -1,0 +1,44 @@
+---
+import '../../styles/global.css'
+import '../../styles/overlay.css'
+import Fonts from '../../components/layout/head/Fonts.astro'
+import { DonationMatchOverlay } from '../../components/features/overlay/jjRibbons/donationMatch/DonationMatchOverlay.tsx'
+import { serverClientPublic } from '../../lib/orpc/serverClient'
+
+const { data: contentHidden } = await serverClientPublic.overlays.visibility.getHidden(
+  {},
+  {
+    context: {
+      locals: Astro.locals,
+      request: Astro.request,
+    },
+  },
+)
+const HIDE_CONTENT = contentHidden ?? true
+
+const userParam = Astro.url.searchParams.get('user')
+const themeParam = Astro.url.searchParams.get('theme')
+const alignmentParam = Astro.url.searchParams.get('alignment')
+const demoParam = Astro.url.searchParams.get('demo')
+
+const user = userParam ?? undefined
+const theme =
+  themeParam === 'blue' || themeParam === 'black' ? themeParam : 'red'
+const alignment = alignmentParam === 'right' ? 'right' : 'left'
+const demo = demoParam === 'true' || demoParam === '1'
+---
+
+<Fonts />
+<div class="bg-transparent">
+  {HIDE_CONTENT ? (
+    <p class="bg-black/70 p-4 text-center text-sm text-white/60">Overlay currently unavailable</p>
+  ) : (
+    <DonationMatchOverlay
+      client:only="solid-js"
+      user={user}
+      theme={theme}
+      alignment={alignment}
+      demo={demo}
+    />
+  )}
+</div>

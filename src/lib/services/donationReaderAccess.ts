@@ -2,8 +2,9 @@ import { eq } from 'drizzle-orm'
 import { getDB } from '../db/db.ts'
 import { users } from '../db/schema/auth-schema.ts'
 
-// Access: admins (`users.role = 'admin'`) plus testers allow-listed in `/admin` (ConfigDO string config,
-// JSON array of user ids). Takes `env` + user id, not a context, so Astro pages can use it too.
+// Access: every logged-in user; admins (`users.role = 'admin'`) can also open any campaign. The tester
+// allow-list (ConfigDO string config, JSON array of user ids, managed in `/admin`) no longer gates access.
+// Takes `env` + user id, not a context, so Astro pages can use it too.
 export const DONATION_READER_ALLOWLIST_KEY = 'donationReader:allowedUserIds'
 
 export type DonationReaderAccess = { allowed: boolean; admin: boolean }
@@ -85,8 +86,5 @@ export async function getDonationReaderAccess(
   userId: number | null | undefined,
 ): Promise<DonationReaderAccess> {
   if (userId == null) return { allowed: false, admin: false }
-  if (await isDonationReaderAdmin(env, userId))
-    return { allowed: true, admin: true }
-  const testers = await getDonationReaderTesterIds(env)
-  return { allowed: testers.includes(userId), admin: false }
+  return { allowed: true, admin: await isDonationReaderAdmin(env, userId) }
 }

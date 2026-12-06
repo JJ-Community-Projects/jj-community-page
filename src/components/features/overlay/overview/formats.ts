@@ -28,6 +28,8 @@ const formats = {
   'cause-fundraiser': ticker,
   'campaign-goal': { obs: '≈300×100', preview: { width: 320, height: 320 } },
   'big-campaign-goal': { obs: '1920×100', preview: { width: 1280, height: 320 } },
+  // Hidden unless a match runs; the ribbon is as wide as its text
+  'donation-match': { obs: '≈450×50', preview: { width: 480, height: 80 } },
   'basic-ribbon-label': { obs: 'any × 100', preview: { width: 400, height: 100 } },
 } satisfies Record<string, OverlayFormat>
 

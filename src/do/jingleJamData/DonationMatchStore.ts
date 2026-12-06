@@ -104,6 +104,12 @@ export class DonationMatchStore {
     return (await this.storage.get<DonationMatchState>(STATE_KEY)) ?? {}
   }
 
+  // As of the campaign's last sweep (up to ~10 min old); unknown campaigns read as false.
+  async hasActiveMatch(campaignId: string): Promise<boolean> {
+    const state = await this.getState()
+    return Boolean(state[campaignId]?.activeStarts)
+  }
+
   // Due = never queried, or queried more than STALE_MS ago. Never-queried first,
   // then oldest fetchedAt; the storage (slug) order of `campaigns` breaks ties.
   private selectDue(

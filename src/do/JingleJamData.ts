@@ -98,6 +98,9 @@ export class JingleJamData extends DurableObject<Env> {
   refreshDonationMatches() {
     return this.donationMatches.refreshActiveMatches()
   }
+  hasActiveDonationMatch(campaignId: string) {
+    return this.donationMatches.hasActiveMatch(campaignId)
+  }
   fetchCampaigns(limit: number, offset: number) {
     return this.tiltify.fetchCampaigns(limit, offset)
   }

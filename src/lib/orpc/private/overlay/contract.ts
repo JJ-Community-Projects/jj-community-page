@@ -244,6 +244,24 @@ const donationMatchesContract = oc
     }),
   )
 
+// ----------------------
+// One campaign's running donation match (by Tiltify user slug)
+// ----------------------
+
+export const DonationMatchSummarySchema = z.object({
+  active: z.boolean(),
+  /** 1 + the running matches: 2 for one match. */
+  multiplier: z.number().int().min(1),
+  /** Matched so far over the running matches, in their currency. */
+  matched: z.object({ value: z.number(), currency: z.string() }).nullable(),
+})
+
+export type DonationMatchSummary = z.infer<typeof DonationMatchSummarySchema>
+
+const donationMatchContract = oc
+  .input(z.object({ tiltifySlug: z.string() }))
+  .output(DonationMatchSummarySchema)
+
 export const contracts = {
   // Charity outputs
   charitiesContract,
@@ -259,4 +277,5 @@ export const contracts = {
   campaignGoalContract,
   // Donation matches
   donationMatchesContract,
+  donationMatchContract,
 }

@@ -19,6 +19,7 @@ import { TeamScheduleConfigurator } from '../schedule/team/TeamScheduleConfigura
 import { CampaignGoalConfigurator } from '../jjRibbons/campaignGoal/CampaignGoalConfigurator.tsx'
 import { BasicRibbonLabelConfigurator } from '../jjRibbons/basicRibbonLabel/BasicRibbonLabelConfigurator.tsx'
 import { BigCampaignGoalConfigurator } from '../jjRibbons/bigCampaignGoal/BigCampaignGoalConfigurator.tsx'
+import { DonationMatchConfigurator } from '../jjRibbons/donationMatch/DonationMatchConfigurator.tsx'
 import { LinkNeedsLoginContext } from './Common'
 import { OVERLAY_FORMATS, type OverlayId } from './formats'
 import { Accordion, AccordionItem } from '../../../ui/Accordion'
@@ -139,6 +140,14 @@ const OVERLAYS: Overlay[] = [
     group: 'Jingle Jam ribbons',
     access: 'login',
     configurator: BigCampaignGoalConfigurator,
+  },
+  {
+    id: 'donation-match',
+    title: 'Donation match',
+    group: 'Jingle Jam ribbons',
+    access: 'login',
+    configurator: DonationMatchConfigurator,
+    isNew: true,
   },
   {
     id: 'basic-ribbon-label',

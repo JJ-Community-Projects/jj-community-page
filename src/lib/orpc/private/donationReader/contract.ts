@@ -12,7 +12,7 @@ import {
   DonationReaderStatusSchema,
 } from '../../../schema/donationReader.ts'
 
-// Donation reader: live Tiltify donations for admins and allow-listed testers.
+// Donation reader: live Tiltify donations for every logged-in user.
 
 export const DonationReaderAccessSchema = z.object({
   allowed: z.boolean(),
@@ -110,7 +110,7 @@ export const DonationReaderResolvedCampaignSchema = z
 // Any logged-in user: decides whether the dashboard shows the donation reader card
 const access = oc.output(DonationReaderAccessSchema)
 
-// Reader (admins + allow-listed testers). Campaign-scoped calls: admins any campaign, testers only
+// Reader (every logged-in user). Campaign-scoped calls: admins any campaign, users only
 // campaigns in their own Tiltify list (else FORBIDDEN).
 
 // The caller's own campaigns (personal, team, their teams' campaigns), Jingle Jam ones marked

@@ -1,6 +1,12 @@
 import { implement, ORPCError } from '@orpc/server'
 import { contracts, type FundraiserItem } from './contract'
 import { selectRecentDonationMatches } from './selectRecentDonationMatches.ts'
+import {
+  NO_DONATION_MATCH,
+  summarizeDonationMatch,
+} from './summarizeDonationMatch.ts'
+import { listFactMatches } from '../../../external-apis/tiltify/index.ts'
+import { TiltifyAPI } from '../../../TiltifyAPI.ts'
 import { dbMiddleware } from '../../middleware/dbMiddleware'
 import {
   schedulesTable,
@@ -706,6 +712,31 @@ const donationMatches = os.donationMatchesContract
   },
 )
 
+// ----------------------
+// One campaign's running donation match (ribbon overlay)
+// ----------------------
+// Gated by JingleJamData's match sweep (no extra Tiltify request while nothing runs; it can see
+// a new match up to ~10 min late). Only then the facts endpoint gives the multiplier and amount,
+// and it ends the ribbon as soon as the match ends. One cache entry per slug (all OBS sources).
+const donationMatch = os.donationMatchContract
+  .use(cached('jjLive', byInput))
+  .handler(async ({ input, context }) => {
+    const DO = context.env.JingleJamData
+    const stub = DO.get(DO.idFromName('JJ_API_CACHE'))
+    const campaign = await stub.getCampaignByUserSlug(input.tiltifySlug)
+    if (!campaign) return NO_DONATION_MATCH
+    if (!(await stub.hasActiveDonationMatch(campaign.id))) return NO_DONATION_MATCH
+
+    const token = await new TiltifyAPI(context.env).getAppToken()
+    if (!token) throw new ORPCError('SERVICE_UNAVAILABLE')
+    try {
+      const { data } = await listFactMatches(token, campaign.id)
+      return summarizeDonationMatch(data, Date.now())
+    } catch {
+      throw new ORPCError('SERVICE_UNAVAILABLE')
+    }
+  })
+
 export const privateOverlayRouter = {
   // Charity outputs
   charities,
@@ -721,4 +752,5 @@ export const privateOverlayRouter = {
   campaignGoalSlug,
   // Donation matches
   donationMatches,
+  donationMatch,
 }

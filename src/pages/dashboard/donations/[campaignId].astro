@@ -16,7 +16,7 @@ if (!allowed) {
   return Astro.redirect('/dashboard')
 }
 
-// Shape check only; ownership is checked by the reader procedures (admins any, testers their own)
+// Shape check only; ownership is checked by the reader procedures (admins any, users their own)
 const campaignId = CampaignIdSchema.safeParse(Astro.params.campaignId)
 if (!campaignId.success) {
   return Astro.redirect('/dashboard/donations')

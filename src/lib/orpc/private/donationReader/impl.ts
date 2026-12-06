@@ -116,7 +116,7 @@ async function ownCampaignKind(
   }
 }
 
-/** Admins: any campaign; testers: only their own Tiltify list (else FORBIDDEN), also returning its kind. */
+/** Admins: any campaign; users: only their own Tiltify list (else FORBIDDEN), also returning its kind. */
 async function assertCampaignAccess(
   context: ReaderContext,
   campaignId: string,

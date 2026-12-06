@@ -10,7 +10,7 @@ if (session === null) {
   return Astro.redirect('/')
 }
 
-// Admins and allow-listed testers only
+// Every logged-in user
 const { allowed, admin } = await getDonationReaderAccess(env, user?.id)
 if (!allowed) {
   return Astro.redirect('/dashboard')
