@@ -1,5 +1,5 @@
 import { type Component, Show } from 'solid-js'
-import { QueryClientProvider, useQuery } from '@tanstack/solid-query'
+import { QueryClientProvider } from '@tanstack/solid-query'
 import { FaSolidArrowLeft } from 'solid-icons/fa'
 import { ThemeMenu } from '../../layout/navigation/ThemeSwitch.tsx'
 import { Button } from '../../ui/Button'
@@ -7,7 +7,6 @@ import { Spinner } from '../../ui/Status'
 import { DonationReaderPanel } from './DonationReaderPanel.tsx'
 import { panelClass } from './panel.ts'
 import { readerQueryClient } from './queryClient.ts'
-import { statusQueryOptions } from './useDonationFeed.ts'
 import { useSavedView } from './useSavedView.ts'
 
 export type DonationReaderFocusProps = {
@@ -20,9 +19,6 @@ const READER_URL = '/dashboard/donations'
 const Focus: Component<DonationReaderFocusProps> = (props) => {
   // Page already checked access, so prefs load right away
   const { view, setView, restored } = useSavedView({ enabled: () => true })
-  // Same key as the panel's status query
-  const status = useQuery(() => statusQueryOptions(props.campaignId))
-  const campaignName = () => status.data?.campaign?.name
 
   return (
     <div class="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-3 px-2 py-3 sm:px-4 sm:py-4">
@@ -32,9 +28,6 @@ const Focus: Component<DonationReaderFocusProps> = (props) => {
           <FaSolidArrowLeft class="size-3" aria-hidden="true" />
           Back
         </Button>
-        <Show when={campaignName()}>
-          {(name) => <p class="text-on-canvas-muted min-w-0 truncate text-sm">{name()}</p>}
-        </Show>
       </div>
       {/* Wait for the saved view, so the list isn't fetched twice (default, then saved) */}
       <Show
