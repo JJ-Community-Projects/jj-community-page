@@ -29,7 +29,7 @@ streams:
       tileSize: 3
     title: 'PRE-POKER PICO PARTY GAMES'
     titleLines: ['PRE-POKER', 'PICO PARTY', 'GAMES']
-    subtitle: 'SARAH, RAVS, OSIE & BOUPHE'
+    subtitle: 'SARAH, RAVS, OSIE & Boba'
     vods:
       - type: youtube
         label: Youtube Live
