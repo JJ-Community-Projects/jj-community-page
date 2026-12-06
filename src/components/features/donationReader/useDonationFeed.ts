@@ -118,6 +118,8 @@ export function useDonationFeed(options: {
   /** New rows only enter page 1 of `newest`; elsewhere they bump `newCount` (and total) instead. */
   activeView: () => { sort: DonationSort; filter: DonationFilter; page: number }
   exits?: RowExits
+  /** The overview is on screen; while it isn't, its query doesn't fetch (default: shown). */
+  overviewShown?: () => boolean
 }) {
   const { campaignId } = options
   const api = orpcPrivate.donationReader
@@ -131,7 +133,10 @@ export function useDonationFeed(options: {
   const [connection, setConnection] = createSignal<Connection>('connecting')
   const overview = useQuery(() => ({
     ...overviewQueryOptions(campaignId),
-    enabled: connection() !== 'forbidden' && connection() !== 'refused',
+    enabled:
+      connection() !== 'forbidden' &&
+      connection() !== 'refused' &&
+      (options.overviewShown?.() ?? true),
   }))
   const [newCount, setNewCount] = createSignal(0)
   const [announcement, setAnnouncement] = createSignal('')

@@ -15,7 +15,7 @@ export {
 export type { TiltifyPage, TiltifyQuota } from './http.ts'
 export { listFactDonations } from './donations.ts'
 export type { ListFactDonationsOptions } from './donations.ts'
-export { listActiveFactMatches } from './matches.ts'
+export { listFactMatches } from './matches.ts'
 export {
   getFact,
   getFactBySlugs,

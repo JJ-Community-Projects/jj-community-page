@@ -368,9 +368,14 @@ export const DonationReaderOverviewSchema = z.object({
   unread: z.number().int().nonnegative(),
   /** The currency the sums are in (the campaign's); null until the campaign is loaded. */
   currency: z.string().nullable(),
-  /** Sum of the stored donations, converted to the campaign currency. */
+  /**
+   * What Tiltify counts as raised, in the campaign currency: the stored donations (converted) plus
+   * `matchedMinor`.
+   */
   raisedMinor: z.number().int(),
-  /** The same over the donations completed in the last 12 hours. */
+  /** Matched money in `raisedMinor` that isn't a stored donation yet (running matches, mostly). */
+  matchedMinor: z.number().int().nonnegative(),
+  /** The stored donations completed in the last 12 hours (matched money not included). */
   raised12hMinor: z.number().int(),
   /** The history stopped at the backfill cap: `raisedMinor` is a lower bound. */
   raisedPartial: z.boolean(),
@@ -453,6 +458,8 @@ export const DonationReaderPrefsSchema = z.object({
       filter: DonationFilterSchema,
       /** Missing = 50. */
       pageSize: DonationPageSizeSchema.optional(),
+      /** true: the overview above the list is hidden. Missing = shown. */
+      hideOverview: z.boolean().optional(),
     })
     .nullable(),
 })

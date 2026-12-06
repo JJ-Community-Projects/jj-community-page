@@ -7,7 +7,7 @@ import {
   deleteSubscription,
   getFact,
   isQuotaLow,
-  listActiveFactMatches,
+  listFactMatches,
   listFactDonations,
   putSubscription,
 } from '../../lib/external-apis/tiltify/index.ts'
@@ -55,7 +55,14 @@ import {
   type UpsertResult,
 } from './donations.ts'
 import { ratesFor, recomputeEstimated } from './fx.ts'
-import { activeMatches, mergeMatches, readMatches, replaceMatches } from './matches.ts'
+import {
+  activeMatches,
+  matchDonationIds,
+  matchedTotal,
+  mergeMatches,
+  readMatches,
+  replaceMatches,
+} from './matches.ts'
 import { buildCountSql, buildListSql, encodeCursor, INVALID_CURSOR } from './listQuery.ts'
 import {
   markAllUnread,
@@ -322,7 +329,8 @@ export class DonationReaderCampaign extends DurableIteratorObject<DonationReader
 
   /**
    * Over all stored donations (no filter): counts (total, last 12 h, read, unread), the converted
-   * sums (all, last 12 h) and the active donation matches. Empty before the first open.
+   * sums (all plus matched money not stored yet, last 12 h) and the active donation matches.
+   * Empty before the first open.
    */
   async overview(): Promise<DonationReaderOverview> {
     const store = this.store
@@ -334,6 +342,7 @@ export class DonationReaderCampaign extends DurableIteratorObject<DonationReader
         unread: 0,
         currency: null,
         raisedMinor: 0,
+        matchedMinor: 0,
         raised12hMinor: 0,
         raisedPartial: false,
         raisedEstimated: false,
@@ -342,17 +351,25 @@ export class DonationReaderCampaign extends DurableIteratorObject<DonationReader
     }
     const now = Date.now()
     const counts = store.counts(timestampFromMs(now - OVERVIEW_RECENT_MS))
+    const currency = store.get(META.currency)
+    const matches = readMatches(store)
+    const matched = matchedTotal(
+      matches,
+      currency,
+      store.storedDonationIds(matchDonationIds(matches)),
+    )
     return {
       total: counts.total,
       last12h: counts.since,
       read: counts.read,
       unread: counts.total - counts.read,
-      currency: store.get(META.currency),
-      raisedMinor: counts.raisedMinor,
+      currency,
+      raisedMinor: counts.raisedMinor + matched,
+      matchedMinor: matched,
       raised12hMinor: counts.raisedSinceMinor,
       raisedPartial: store.get(META.backfillCapped) !== null,
       raisedEstimated: store.hasEstimated(),
-      matches: activeMatches(readMatches(store), timestampFromMs(now)),
+      matches: activeMatches(matches, timestampFromMs(now)),
     }
   }
 
@@ -546,7 +563,7 @@ export class DonationReaderCampaign extends DurableIteratorObject<DonationReader
   }
 
   /**
-   * Fetches the active donation matches (they replace the stored set), every MATCHES_EVERY_MS while
+   * Fetches the donation matches (they replace the stored set), every MATCHES_EVERY_MS while
    * a reader is connected or the campaign was opened that recently (its socket may not be up yet).
    * Skipped while Tiltify's quota is low. Failures back off without a status error.
    */
@@ -557,7 +574,7 @@ export class DonationReaderCampaign extends DurableIteratorObject<DonationReader
     if (this.openSocketCount() === 0 && !openedRecently) return
     store.setDeadline('matches', now + MATCHES_EVERY_MS)
     if (Number(store.get(META.quotaLowUntil) ?? 0) > now) return
-    const result = await listActiveFactMatches(await this.appToken(), store.requireCampaignId())
+    const result = await listFactMatches(await this.appToken(), store.requireCampaignId())
     const fetchedAt = Date.now()
     store.transaction(() => {
       replaceMatches(store, result.data, timestampFromMs(fetchedAt))

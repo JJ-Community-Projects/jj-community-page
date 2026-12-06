@@ -36,28 +36,46 @@ const Money: Component<{ minor: number; currency: string | null; partial?: boole
   </Show>
 )
 
-const STATS: { label: string; value: (o: Overview) => JSX.Element }[] = [
-  {
-    label: 'Raised',
-    value: (o) => (
-      <Money
-        minor={o.raisedMinor}
-        currency={o.currency}
-        partial={o.raisedPartial}
-        estimated={o.raisedEstimated}
-      />
-    ),
-  },
-  {
-    label: 'Raised, last 12 hours',
-    value: (o) => (
-      <Money minor={o.raised12hMinor} currency={o.currency} estimated={o.raisedEstimated} />
-    ),
-  },
-  { label: 'Donations', value: (o) => NUMBER.format(o.total) },
-  { label: 'Donations, last 12 hours', value: (o) => NUMBER.format(o.last12h) },
-  { label: 'Read', value: (o) => NUMBER.format(o.read) },
-  { label: 'Unread', value: (o) => NUMBER.format(o.unread) },
+type Stat = {
+  label: string
+  value: (o: Overview) => JSX.Element
+  /** A second, smaller line under the value (a second `<dd>`); none when it returns null. */
+  note?: (o: Overview) => string | null
+}
+
+const raised: Stat = {
+  label: 'Raised',
+  // Like the Tiltify page: donations plus matched money not booked as a donation yet
+  value: (o) => (
+    <Money
+      minor={o.raisedMinor}
+      currency={o.currency}
+      partial={o.raisedPartial}
+      estimated={o.raisedEstimated}
+    />
+  ),
+  note: (o) =>
+    o.matchedMinor > 0 && o.currency
+      ? `incl. ${formatAmount(o.matchedMinor, o.currency)} matched`
+      : null,
+}
+
+/** Related figures together: a column each from `sm`, a row each below. */
+const GROUPS: Stat[][] = [
+  [raised, { label: 'Donations', value: (o) => NUMBER.format(o.total) }],
+  [
+    {
+      label: 'Raised, last 12 hours',
+      value: (o) => (
+        <Money minor={o.raised12hMinor} currency={o.currency} estimated={o.raisedEstimated} />
+      ),
+    },
+    { label: 'Donations, last 12 hours', value: (o) => NUMBER.format(o.last12h) },
+  ],
+  [
+    { label: 'Read', value: (o) => NUMBER.format(o.read) },
+    { label: 'Unread', value: (o) => NUMBER.format(o.unread) },
+  ],
 ]
 
 const MatchItem: Component<{ match: DonationReaderMatch; now: number }> = (props) => {
@@ -94,35 +112,48 @@ const MatchItem: Component<{ match: DonationReaderMatch; now: number }> = (props
  * announcements.
  */
 export const DonationOverview: Component<{
+  /** For the toggle's aria-controls. */
+  id?: string
   mode: ReaderMode
   overview: Overview | undefined
   /** The panel's clock (match deadlines). */
   now: number
 }> = (props) => (
-  <section class={panelClass(props.mode, 'flex flex-col gap-3')} aria-label="Overview">
-    <dl class="grid grid-cols-2 gap-3 sm:grid-cols-3">
-      <For each={STATS}>
-        {(stat) => (
-          <div class="min-w-0">
-            <dt class="text-fg-muted text-xs">{stat.label}</dt>
-            <dd class="text-lg font-semibold tabular-nums">
-              <Show
-                when={props.overview}
-                fallback={
-                  <>
-                    <Skeleton class="mt-1 h-6 w-12" />
-                    <span class="sr-only">Loading</span>
-                  </>
-                }
-              >
-                {/* JSX, not a bare value: Show runs this once; braces keep it reactive */}
-                {(overview) => <>{stat.value(overview())}</>}
-              </Show>
-            </dd>
-          </div>
+  <section id={props.id} class={panelClass(props.mode, 'flex flex-col gap-3')} aria-label="Overview">
+    <div class="grid gap-3 sm:grid-cols-3">
+      <For each={GROUPS}>
+        {(group) => (
+          // From sm, a subgrid of the two rows: a note under one value doesn't push the
+          // others' second row out of line
+          <dl class="grid grid-cols-2 gap-3 sm:row-span-2 sm:grid-cols-1 sm:grid-rows-subgrid">
+            <For each={group}>
+              {(stat) => (
+                <div class="min-w-0">
+                  <dt class="text-fg-muted text-xs">{stat.label}</dt>
+                  <dd class="text-lg font-semibold tabular-nums">
+                    <Show
+                      when={props.overview}
+                      fallback={
+                        <>
+                          <Skeleton class="mt-1 h-6 w-12" />
+                          <span class="sr-only">Loading</span>
+                        </>
+                      }
+                    >
+                      {/* JSX, not a bare value: Show runs this once; braces keep it reactive */}
+                      {(overview) => <>{stat.value(overview())}</>}
+                    </Show>
+                  </dd>
+                  <Show when={props.overview && stat.note?.(props.overview)}>
+                    {(note) => <dd class="text-fg-muted text-xs tabular-nums">{note()}</dd>}
+                  </Show>
+                </div>
+              )}
+            </For>
+          </dl>
         )}
       </For>
-    </dl>
+    </div>
     <Show when={props.overview}>
       {(overview) => (
         <div class="border-line border-t pt-3">

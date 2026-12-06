@@ -34,10 +34,10 @@ export const WEBHOOK_EVENT_TTL_MS = 7 * DAY
 export const MARK_READ_MAX = 200
 /** Overview's "last 12 hours" window (by completion time). */
 export const OVERVIEW_RECENT_MS = 12 * HOUR
-/** Active donation matches are re-fetched this often while a reader is connected. */
-export const MATCHES_EVERY_MS = 2 * MINUTE
-/** An open re-fetches the matches right away only when the last fetch is older than this. */
-export const MATCHES_FRESH_MS = MINUTE
+/** Donation matches are re-fetched this often while a reader is connected (Tiltify quota: 120/h per open campaign). */
+export const MATCHES_EVERY_MS = 30 * SECOND
+/** An open re-fetches the matches right away only when the last fetch is older than this (< MATCHES_EVERY_MS). */
+export const MATCHES_FRESH_MS = 15 * SECOND
 /** How long "Mark all read" can be undone. */
 export const UNDO_TTL_MS = 10 * MINUTE
 /** A "Mark all read" marking more ids than this can't be undone (`undoToken: null`). */

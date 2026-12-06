@@ -7,17 +7,17 @@ import {
 import { apiPath, MAX_PAGE_LIMIT, readJson, tiltifyRequest, type TiltifyQuota } from './http.ts'
 
 /**
- * The active donation matches of a campaign or team campaign: `GET
- * /api/public/facts/{fact_id}/donation_matches?status=active`, first page only (100 is far more
- * than a campaign runs at once). A 404 is no matches. Malformed items are dropped.
+ * The donation matches of a campaign or team campaign, active and completed: `GET
+ * /api/public/facts/{fact_id}/donation_matches`, first page only (100 is far more than a campaign
+ * has). A 404 is no matches. Malformed items are dropped.
  */
-export async function listActiveFactMatches(
+export async function listFactMatches(
   token: string,
   factId: string,
 ): Promise<{ data: TiltifyDonationMatchWire[]; quota: TiltifyQuota }> {
   const path = apiPath('api', 'public', 'facts', factId, 'donation_matches')
   const { res, quota } = await tiltifyRequest(token, path, {
-    query: { status: 'active', limit: MAX_PAGE_LIMIT },
+    query: { limit: MAX_PAGE_LIMIT },
     allow404: true,
   })
   if (res.status === 404) return { data: [], quota }

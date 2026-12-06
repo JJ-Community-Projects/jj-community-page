@@ -1,4 +1,4 @@
-import { count, eq, lt, max, sql } from 'drizzle-orm'
+import { count, eq, inArray, lt, max, sql } from 'drizzle-orm'
 import { drizzle, type DrizzleSqliteDODatabase } from 'drizzle-orm/durable-sqlite'
 import { migrate } from 'drizzle-orm/durable-sqlite/migrator'
 import type { CampaignKind } from './campaignKind.ts'
@@ -171,6 +171,19 @@ export class CampaignStore {
       raisedMinor: row?.raisedMinor ?? 0,
       raisedSinceMinor: row?.raisedSinceMinor ?? 0,
     }
+  }
+
+  /** Which of `ids` are stored donations. */
+  storedDonationIds(ids: string[]): Set<string> {
+    if (ids.length === 0) return new Set()
+    return new Set(
+      this.db
+        .select({ id: donations.id })
+        .from(donations)
+        .where(inArray(donations.id, ids))
+        .all()
+        .map((r) => r.id),
+    )
   }
 
   newestCompletedAt(): string | null {

@@ -5,7 +5,7 @@ import type {
   DonationSort,
 } from '../../../lib/schema/donationReader.ts'
 
-// Reader view (sort, filter, show read, page size) and its saved form in the user's prefs.
+// Reader view (sort, filter, show read, page size, overview) and its saved form in the user's prefs.
 
 export const SORTS: DonationSort[] = ['newest', 'oldest', 'amountDesc', 'amountAsc']
 
@@ -59,6 +59,8 @@ export type ReaderView = {
   /** Off by default: the list holds what is still to read. */
   showRead: boolean
   pageSize: DonationPageSize
+  /** The overview above the list; on by default. */
+  showOverview: boolean
 }
 
 export const DEFAULT_VIEW: ReaderView = {
@@ -67,6 +69,7 @@ export const DEFAULT_VIEW: ReaderView = {
   range: 'all',
   showRead: false,
   pageSize: DEFAULT_PAGE_SIZE,
+  showOverview: true,
 }
 
 /** Drops unset values, empty text, off toggles and `unreadOnly`; key count is the Filters badge. */
@@ -105,7 +108,8 @@ export const oneHourAgo = (now = Date.now()) =>
 
 /**
  * No search text, member campaign (campaign-specific) or relative range (stale tomorrow).
- * `unreadOnly` always written (false = read shown); page size only when not the default.
+ * `unreadOnly` always written (false = read shown); page size only when not the default;
+ * `hideOverview` only when hidden.
  */
 export function toSavedView(view: ReaderView): NonNullable<DonationReaderPrefs['view']> {
   const filter = cleanFilter(view.filter)
@@ -118,12 +122,14 @@ export function toSavedView(view: ReaderView): NonNullable<DonationReaderPrefs['
   filter.unreadOnly = !view.showRead
   const saved: NonNullable<DonationReaderPrefs['view']> = { sort: view.sort, filter }
   if (view.pageSize !== DEFAULT_PAGE_SIZE) saved.pageSize = view.pageSize
+  if (!view.showOverview) saved.hideOverview = true
   return saved
 }
 
 /**
  * A saved time range is custom. Only explicit `unreadOnly: false` shows read donations, so older
- * views without it open unread only. Missing/unknown page size is the default.
+ * views without it open unread only. Missing/unknown page size is the default; the overview shows
+ * unless `hideOverview` is true.
  */
 export function fromSavedView(saved: DonationReaderPrefs['view']): ReaderView {
   if (!saved) return DEFAULT_VIEW
@@ -134,6 +140,7 @@ export function fromSavedView(saved: DonationReaderPrefs['view']): ReaderView {
     range: filter.from || filter.to ? 'custom' : 'all',
     showRead: saved.filter.unreadOnly === false,
     pageSize: toPageSize(saved.pageSize),
+    showOverview: saved.hideOverview !== true,
   }
 }
 

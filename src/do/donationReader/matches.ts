@@ -8,14 +8,18 @@ import { normalizeTimestamp } from './rows.ts'
 import type { CampaignStore } from './storage.ts'
 
 // The campaign's donation matches, kept as JSON in `meta` (META.matches; a handful at a time).
-// Sources: the REST list of active matches (authoritative, replaces the set) and the matches
+// Sources: the REST list of matches, active and completed (authoritative, replaces the set) and the matches
 // a new live donation carries (fresher progress between two fetches). A copy never replaces a
 // newer one (`updatedAt`). Backfill and gap-fill pages are never used: their matches are frozen at
 // the time of each old donation.
 //
 // Tiltify fields (live payloads): `pledged_amount` is the cap, `total_amount_raised` what was
 // raised while the match runs (two concurrent matches report the same), `ends_at` the deadline,
-// `inserted_at` the start. `starts_at` is NOT the start (it equals `ends_at`).
+// `inserted_at` the start. `starts_at` is NOT the start (it equals `ends_at`). `donation_id` is set
+// while the match is still running: the donation its money is booked as when it completes.
+//
+// Tiltify's campaign total counts matched money; the donations list only once that donation is
+// there. So "Raised" adds each match's matched amount until its donation is stored (`matchedTotal`).
 
 export type StoredMatch = {
   id: string
@@ -27,6 +31,8 @@ export type StoredMatch = {
   completedAt: string | null
   startedAt: string | null
   endsAt: string | null
+  /** The donation the matched money is booked as (missing in copies stored before it was kept). */
+  donationId?: string | null
   /** Normalized; how current this copy is. */
   updatedAt: string
 }
@@ -60,6 +66,7 @@ export function toStoredMatch(
     completedAt: normalizeTimestamp(m.completed_at),
     startedAt: normalizeTimestamp(m.inserted_at),
     endsAt: normalizeTimestamp(m.ends_at),
+    donationId: m.donation_id ?? null,
     updatedAt: normalizeTimestamp(m.updated_at) ?? fallbackUpdatedAt,
   }
 }
@@ -93,7 +100,7 @@ const newer = (current: StoredMatch | undefined, next: StoredMatch) =>
   current && current.updatedAt > next.updatedAt ? current : next
 
 /**
- * The REST list of active matches replaces the set: matches not in it have ended. A stored copy
+ * The REST list replaces the set (a match not in it is gone). A stored copy
  * newer than the listed one (a live donation since) keeps its progress.
  */
 export function replaceMatches(
@@ -131,6 +138,34 @@ export function mergeMatches(
   if (changed) writeMatches(store, current.values())
 }
 
+/** Matched so far: what was raised while the match ran, up to its pledge. */
+const matchedOf = (m: StoredMatch) => Math.min(m.raisedMinor, m.pledgedMinor)
+
+/** The donation ids the matches' money is booked as (to look up which are stored). */
+export const matchDonationIds = (matches: StoredMatch[]) =>
+  matches.flatMap((m) => (m.donationId ? [m.donationId] : []))
+
+/**
+ * Matched money not in the stored donations yet: active or completed matches in the campaign
+ * currency whose donation isn't stored (once it is, the donation counts instead). A match in
+ * another currency isn't counted.
+ */
+export function matchedTotal(
+  matches: StoredMatch[],
+  currency: string | null,
+  storedDonationIds: ReadonlySet<string>,
+): number {
+  if (!currency) return 0
+  let total = 0
+  for (const m of matches) {
+    if (!m.active && m.completedAt === null) continue
+    if (m.currency !== currency) continue
+    if (m.donationId && storedDonationIds.has(m.donationId)) continue
+    total += matchedOf(m)
+  }
+  return total
+}
+
 /** Running now (active, not completed, not past its end), ending soonest first. */
 export function activeMatches(matches: StoredMatch[], now: string): DonationReaderMatch[] {
   return matches
@@ -141,7 +176,7 @@ export function activeMatches(matches: StoredMatch[], now: string): DonationRead
       matchedBy: m.matchedBy,
       currency: m.currency,
       pledgedMinor: m.pledgedMinor,
-      matchedMinor: Math.min(m.raisedMinor, m.pledgedMinor),
+      matchedMinor: matchedOf(m),
       startedAt: m.startedAt,
       endsAt: m.endsAt,
     }))

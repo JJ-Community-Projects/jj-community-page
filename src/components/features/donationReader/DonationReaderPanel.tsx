@@ -23,6 +23,7 @@ import {
 import {
   FaSolidArrowUp,
   FaSolidArrowUpRightFromSquare,
+  FaSolidChartSimple,
   FaSolidCheckDouble,
   FaSolidChevronDown,
   FaSolidExpand,
@@ -229,6 +230,7 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
   const feed = useDonationFeed({
     campaignId,
     activeView: () => ({ sort: props.view.sort, filter: queryFilter(), page: page() }),
+    overviewShown: () => props.view.showOverview,
     exits: {
       shows: (key) => showsList(key),
       leave: (ids) => leaveRows(ids),
@@ -785,6 +787,8 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
   const activeFilters = () => countFilters(props.view.filter)
   const toggleShowRead = () =>
     props.onViewChange({ ...props.view, showRead: !props.view.showRead })
+  const toggleOverview = () =>
+    props.onViewChange({ ...props.view, showOverview: !props.view.showOverview })
 
   const blocked = () =>
     feed.connection() === 'forbidden' ||
@@ -901,6 +905,17 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
               <FaSolidEye class="size-3" aria-hidden="true" />
               Show read<span class="sr-only"> donations</span>
             </Button>
+            {/* Pressed = the overview is shown (saved with the view) */}
+            <Button
+              size="sm"
+              variant={props.view.showOverview ? 'secondary' : 'ghost'}
+              aria-pressed={props.view.showOverview}
+              aria-controls={`overview-${campaignId}`}
+              onClick={toggleOverview}
+            >
+              <FaSolidChartSimple class="size-3" aria-hidden="true" />
+              Overview
+            </Button>
             {/* aria-disabled, not disabled: focus stays on it while the marked rows leave */}
             <Button
               size="sm"
@@ -935,7 +950,14 @@ export const DonationReaderPanel: Component<DonationReaderPanelProps> = (props) 
           <Alert tone="danger">You can't open this campaign.</Alert>
         </Match>
         <Match when={true}>
-          <DonationOverview mode={props.mode} overview={feed.overview.data} now={now()} />
+          <Show when={props.view.showOverview}>
+            <DonationOverview
+              id={`overview-${campaignId}`}
+              mode={props.mode}
+              overview={feed.overview.data}
+              now={now()}
+            />
+          </Show>
 
           <Show when={feed.connection() === 'unavailable'}>
             <Alert tone="warning" role="status">
