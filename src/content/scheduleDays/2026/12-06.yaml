@@ -34,7 +34,7 @@ streams:
       - type: youtube
         label: Youtube Live
         link: https://www.youtube.com/watch?v=ju3-y7iVz34
-  - creators: [tom, pyrion, boba, kirsty, rtgame, pedguin, ravs, hat_films, duncan, mini-muka, digby]
+  - creators: [tom, pyrion, boba, kirsty, rtgame, pedguin, ravs, hat_films, duncan, mini-muka, digby, harry, lolipopgi, lydia, mousie, spiff, daf, sarah, osie]
     start: '2026-12-06T17:00:00Z'
     end: '2026-12-06T23:00:00Z'
     style:
@@ -50,17 +50,17 @@ streams:
     description: |
       LOTS OF YOGS & FRIENDS
       - Table 1: Mini, Kirsty, Ross, Duncan, Digby, Boba
-      - Table 2: TBA
-      - Table 3: TBA
+      - Table 2: Mousie, Ped, Harry, Lydia,Spiff, Lolip
+      - Table 3: Ravs, Osie, RT, Alex K, Sarah, Daf
       - Final: TBA
     markdownDescription: |
       LOTS OF YOGS & FRIENDS
 
       - Table 1: Mini, Kirsty, Ross, Duncan, Digby, Boba
 
-      - Table 2: TBA
+      - Table 2: Mousie, Ped, Harry, Lydia, Spiff, Lolip
 
-      - Table 3: TBA
+      - Table 3: Ravs, Osie, RT, Alex K, Sarah, Daf
 
       - Final: TBA
 
