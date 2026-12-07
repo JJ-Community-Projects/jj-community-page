@@ -25,7 +25,7 @@ streams:
     title: 'RTGAME''S WII SH%T'
     titleLines: ['RTGAME''S', 'WII SH%T']
     subtitle: 'RTGAME, BOBA, PYRION, SPARKLES'
-  - creators: [boba, rythian, kirsty, briony, mscupcakes, zoey]
+  - creators: [briony, mscupcakes, boba, longest_johns, zylus, duncan, osie, rythian, kirsty, zoey]
     start: '2026-12-07T17:00:00Z'
     end: '2026-12-07T20:00:00Z'
     style:
@@ -37,7 +37,17 @@ streams:
       tileSize: 3
     title: 'ULTIMATE YOGSCAST GEOGUESSR TOURNEY'
     titleLines: ['ULTIMATE', 'YOGSCAST', 'GEOGUESSR', 'TOURNEY']
-  - creators: [pedguin, osie, duncan, lolipopgi, pyrion]
+    description: |
+      - Game 1: A John vs Boba
+      - Game 2: Duncan vs Zylus
+      - Game 3: Osie vs Rythian
+      - Game 4: Kirsty vs Zoey
+    markdownDescription: |
+      - Game 1: A John vs Boba
+      - Game 2: Duncan vs Zylus
+      - Game 3: Osie vs Rythian
+      - Game 4: Kirsty vs Zoey
+  - creators: [pedguin, osie, duncan, lolipopgi, digby]
     start: '2026-12-07T20:00:00Z'
     end: '2026-12-07T23:00:00Z'
     style:
