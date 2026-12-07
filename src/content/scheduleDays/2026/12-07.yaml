@@ -12,7 +12,7 @@ streams:
       tileSize: 3
     title: 'RYTHIAN & NILESY FIGHT SOME DEMONS'
     titleLines: ['RYTHIAN & NILESY', 'FIGHT SOME', 'DEMONS']
-  - creators: [rtgame, lewis, lolipopgi, boba]
+  - creators: [rtgame, boba, pyrion]
     start: '2026-12-07T14:00:00Z'
     end: '2026-12-07T17:00:00Z'
     style:
@@ -24,7 +24,7 @@ streams:
       tileSize: 3
     title: 'RTGAME''S WII SH%T'
     titleLines: ['RTGAME''S', 'WII SH%T']
-    subtitle: 'RTGAME, LEWIS, LOLIP & BOBA'
+    subtitle: 'RTGAME, BOBA, PYRION, SPARKLES'
   - creators: [boba, rythian, kirsty, briony, mscupcakes, zoey]
     start: '2026-12-07T17:00:00Z'
     end: '2026-12-07T20:00:00Z'
