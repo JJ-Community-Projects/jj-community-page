@@ -1,0 +1,11 @@
+name: Viiki
+type: friend
+link: https://www.twitch.tv/viiki
+twitchUser: viiki
+links:
+  - name: Twitch
+    type: twitch
+    url: https://www.twitch.tv/viiki
+profileImage:
+  small: https://static-cdn.jtvnw.net/jtv_user_pictures/81fb1c30-4064-4bf2-a1e7-8446cf4ba0e5-profile_image-70x70.png
+  large: https://static-cdn.jtvnw.net/jtv_user_pictures/81fb1c30-4064-4bf2-a1e7-8446cf4ba0e5-profile_image-300x300.png

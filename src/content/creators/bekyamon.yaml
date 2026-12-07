@@ -1,0 +1,11 @@
+name: bekyamon
+type: friend
+link: https://www.twitch.tv/bekyamon
+twitchUser: bekyamon
+links:
+  - name: Twitch
+    type: twitch
+    url: https://www.twitch.tv/bekyamon
+profileImage:
+  small: https://static-cdn.jtvnw.net/jtv_user_pictures/74c5941c-9eae-4563-88f6-d247854ba352-profile_image-70x70.png
+  large: https://static-cdn.jtvnw.net/jtv_user_pictures/74c5941c-9eae-4563-88f6-d247854ba352-profile_image-300x300.png

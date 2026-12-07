@@ -1,0 +1,37 @@
+date: '2026-12-12'
+streams:
+  - creators: [goshcharity]
+    owner: goshcharity
+    start: '2026-12-12T14:00:00Z'
+    end: '2026-12-12T17:00:00Z'
+    style:
+      background:
+        colors:
+          - '#3584BE'
+          - '#3584BE'
+        orientation: TD
+      tileSize: 5
+    title: 'F1 WINTER CUP'
+  - creators: [dawko]
+    owner: dawko
+    start: '2026-12-12T16:00:00Z'
+    end: '2026-12-12T19:00:00Z'
+    style:
+      background:
+        colors:
+          - '#28D1AC'
+          - '#28D1AC'
+        orientation: TD
+      tileSize: 5
+    title: 'CALM HOTEL OPENING'
+  - creators: [zentreya]
+    owner: zentreya
+    start: '2026-12-12T18:00:00Z'
+    end: '2026-12-12T21:00:00Z'
+    style:
+      background:
+        colors:
+          - '#28D1AC'
+          - '#28D1AC'
+        orientation: TD
+      tileSize: 3

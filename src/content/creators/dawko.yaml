@@ -1,0 +1,10 @@
+name: 'Dawko'
+type: friend
+link: https://www.youtube.com/@dawko
+links:
+  - name: YouTube
+    type: youtube
+    url: https://www.youtube.com/@dawko
+profileImage:
+  small: https://yt3.googleusercontent.com/f-qnk5EAaDDnWDfIYAVa2SqI19pzwKoqFI9hi7FL5laD0PFuQ2jCzH6X0pH9U8QLkT4NPfsDIg=s88-c-k-c0x00ffffff-no-rj
+  large: https://yt3.googleusercontent.com/f-qnk5EAaDDnWDfIYAVa2SqI19pzwKoqFI9hi7FL5laD0PFuQ2jCzH6X0pH9U8QLkT4NPfsDIg=s300-c-k-c0x00ffffff-no-rj

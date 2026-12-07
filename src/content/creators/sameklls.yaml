@@ -1,0 +1,11 @@
+name: SamEklls
+type: friend
+link: https://www.twitch.tv/sameklls
+twitchUser: sameklls
+links:
+  - name: Twitch
+    type: twitch
+    url: https://www.twitch.tv/sameklls
+profileImage:
+  small: https://static-cdn.jtvnw.net/jtv_user_pictures/7b232582-b5d0-4165-a46e-daad425c9c0e-profile_image-70x70.png
+  large: https://static-cdn.jtvnw.net/jtv_user_pictures/7b232582-b5d0-4165-a46e-daad425c9c0e-profile_image-300x300.png

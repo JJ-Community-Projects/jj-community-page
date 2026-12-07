@@ -1,0 +1,11 @@
+name: Strippin
+type: friend
+link: https://www.twitch.tv/strippin
+twitchUser: strippin
+links:
+  - name: Twitch
+    type: twitch
+    url: https://www.twitch.tv/strippin
+profileImage:
+  small: https://static-cdn.jtvnw.net/jtv_user_pictures/64063912-3010-4248-8d25-147e29d65683-profile_image-70x70.png
+  large: https://static-cdn.jtvnw.net/jtv_user_pictures/64063912-3010-4248-8d25-147e29d65683-profile_image-300x300.png

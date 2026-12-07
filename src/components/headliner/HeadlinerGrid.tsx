@@ -13,7 +13,7 @@ const BODY_UNITS = 12
 
 /** The Yogs grid with seven equal day columns; streams split a day's height by tile size. */
 export const HeadlinerGrid: Component = () => {
-  const { days } = useYogsSchedule()
+  const { week } = useYogsSchedule()
   return (
     <div class="yogs-grid flex flex-col" style={{ '--yogs-rows': ROWS }}>
       <YogsFallingCircles />
@@ -22,7 +22,7 @@ export const HeadlinerGrid: Component = () => {
         class="grid grid-cols-7"
         style={{ height: `calc(var(--yogs-unit) * ${BODY_UNITS + 1})` }}
       >
-        <Index each={days()}>{(day) => <DayColumn day={day()} />}</Index>
+        <Index each={week().days}>{(day) => <DayColumn day={day()} />}</Index>
       </div>
     </div>
   )

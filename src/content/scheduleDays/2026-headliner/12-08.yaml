@@ -1,0 +1,49 @@
+date: '2026-12-08'
+streams:
+  - creators: [mscupcakes]
+    owner: mscupcakes
+    start: '2026-12-08T18:00:00Z'
+    end: '2026-12-08T21:00:00Z'
+    style:
+      background:
+        colors:
+          - '#28D1AC'
+          - '#28D1AC'
+        orientation: TD
+      tileSize: 3
+  - creators: [boba]
+    owner: boba
+    start: '2026-12-08T18:00:00Z'
+    end: '2026-12-08T21:00:00Z'
+    style:
+      background:
+        colors:
+          - '#795ADB'
+          - '#795ADB'
+        orientation: TD
+      tileSize: 3
+    title: 'WITH BECKY'
+  - creators: [flowtives]
+    owner: flowtives
+    start: '2026-12-08T19:00:00Z'
+    end: '2026-12-08T22:00:00Z'
+    style:
+      background:
+        colors:
+          - '#E50E51'
+          - '#E50E51'
+        orientation: TD
+      tileSize: 4
+    title: 'JOINING EVERY SMP'
+    description: 'LOADS OF CREATORS!'
+  - creators: [deadmeatgames]
+    owner: deadmeatgames
+    start: '2026-12-08T21:00:00Z'
+    end: '2026-12-09T00:00:00Z'
+    style:
+      background:
+        colors:
+          - '#795ADB'
+          - '#795ADB'
+        orientation: TD
+      tileSize: 3

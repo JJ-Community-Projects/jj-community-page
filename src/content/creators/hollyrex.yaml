@@ -1,0 +1,11 @@
+name: HollyRex
+type: friend
+link: https://www.twitch.tv/hollyrex
+twitchUser: hollyrex
+links:
+  - name: Twitch
+    type: twitch
+    url: https://www.twitch.tv/hollyrex
+profileImage:
+  small: https://static-cdn.jtvnw.net/jtv_user_pictures/8439c124-15eb-4572-87f9-cbff830e8003-profile_image-70x70.png
+  large: https://static-cdn.jtvnw.net/jtv_user_pictures/8439c124-15eb-4572-87f9-cbff830e8003-profile_image-300x300.png

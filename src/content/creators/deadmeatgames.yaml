@@ -1,0 +1,10 @@
+name: 'Dead Meat Games'
+type: friend
+link: https://www.youtube.com/@deadmeat-games
+links:
+  - name: YouTube
+    type: youtube
+    url: https://www.youtube.com/@deadmeat-games
+profileImage:
+  small: https://yt3.googleusercontent.com/0j9RFjMFFzeandwadFjk5H12HpY1BOOIKo5UHlmjpreJROCuQA0M0MZijkctnLqmM9qX0pwFenA=s88-c-k-c0x00ffffff-no-rj
+  large: https://yt3.googleusercontent.com/0j9RFjMFFzeandwadFjk5H12HpY1BOOIKo5UHlmjpreJROCuQA0M0MZijkctnLqmM9qX0pwFenA=s300-c-k-c0x00ffffff-no-rj

@@ -1,0 +1,10 @@
+name: 'Mr. Islah'
+type: friend
+link: https://www.youtube.com/@mr_islah
+links:
+  - name: YouTube
+    type: youtube
+    url: https://www.youtube.com/@mr_islah
+profileImage:
+  small: https://yt3.googleusercontent.com/_a6PjZrph-V4WKmrvtmnLmbMnDFxeQLAltD80fg_RC3S3Y0ekvVBNLPahUSddQQW5Vds_4jkPg=s88-c-k-c0x00ffffff-no-rj
+  large: https://yt3.googleusercontent.com/_a6PjZrph-V4WKmrvtmnLmbMnDFxeQLAltD80fg_RC3S3Y0ekvVBNLPahUSddQQW5Vds_4jkPg=s300-c-k-c0x00ffffff-no-rj

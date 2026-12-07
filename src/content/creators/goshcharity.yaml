@@ -1,0 +1,11 @@
+name: GOSHCharity
+type: friend
+link: https://www.twitch.tv/goshcharity
+twitchUser: goshcharity
+links:
+  - name: Twitch
+    type: twitch
+    url: https://www.twitch.tv/goshcharity
+profileImage:
+  small: https://static-cdn.jtvnw.net/jtv_user_pictures/dffde6c5-6394-4a62-a57f-74b38bdfeda1-profile_image-70x70.png
+  large: https://static-cdn.jtvnw.net/jtv_user_pictures/dffde6c5-6394-4a62-a57f-74b38bdfeda1-profile_image-300x300.png

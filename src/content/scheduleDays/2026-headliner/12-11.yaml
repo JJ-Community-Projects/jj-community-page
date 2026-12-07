@@ -1,0 +1,36 @@
+date: '2026-12-11'
+streams:
+  - creators: [shubble]
+    owner: shubble
+    start: '2026-12-11T17:00:00Z'
+    end: '2026-12-11T20:00:00Z'
+    style:
+      background:
+        colors:
+          - '#795ADB'
+          - '#795ADB'
+        orientation: TD
+      tileSize: 3
+  - creators: [strippin]
+    owner: strippin
+    start: '2026-12-11T19:00:00Z'
+    end: '2026-12-11T22:00:00Z'
+    style:
+      background:
+        colors:
+          - '#28D1AC'
+          - '#28D1AC'
+        orientation: TD
+      tileSize: 5
+    title: 'WOW DND ONE SHOT'
+  - creators: [itsgabibelle]
+    owner: itsgabibelle
+    start: '2026-12-11T21:00:00Z'
+    end: '2026-12-12T00:00:00Z'
+    style:
+      background:
+        colors:
+          - '#795ADB'
+          - '#795ADB'
+        orientation: TD
+      tileSize: 5

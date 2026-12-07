@@ -1,0 +1,11 @@
+name: itsgabibelle
+type: friend
+link: https://www.twitch.tv/itsgabibelle
+twitchUser: itsgabibelle
+links:
+  - name: Twitch
+    type: twitch
+    url: https://www.twitch.tv/itsgabibelle
+profileImage:
+  small: https://static-cdn.jtvnw.net/jtv_user_pictures/b57773f9-b0e7-4e2e-87ef-c9db75db58a8-profile_image-70x70.png
+  large: https://static-cdn.jtvnw.net/jtv_user_pictures/b57773f9-b0e7-4e2e-87ef-c9db75db58a8-profile_image-300x300.png

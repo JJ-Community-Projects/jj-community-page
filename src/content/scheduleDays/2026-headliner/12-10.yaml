@@ -1,0 +1,38 @@
+date: '2026-12-10'
+streams:
+  - creators: [outsidexbox]
+    owner: outsidexbox
+    start: '2026-12-10T16:00:00Z'
+    end: '2026-12-10T19:00:00Z'
+    style:
+      background:
+        colors:
+          - '#ED7F49'
+          - '#ED7F49'
+        orientation: TD
+      tileSize: 3
+    title: 'JACKBOX GAMES'
+  - creators: [bekyamon]
+    owner: bekyamon
+    start: '2026-12-10T18:00:00Z'
+    end: '2026-12-10T21:00:00Z'
+    style:
+      background:
+        colors:
+          - '#3584BE'
+          - '#3584BE'
+        orientation: TD
+      tileSize: 5
+    title: 'STAR SCRAMBLE'
+  - creators: [rtgame]
+    owner: rtgame
+    start: '2026-12-10T19:00:00Z'
+    end: '2026-12-10T22:00:00Z'
+    style:
+      background:
+        colors:
+          - '#28D1AC'
+          - '#28D1AC'
+        orientation: TD
+      tileSize: 5
+    title: 'NEXUSMODS'

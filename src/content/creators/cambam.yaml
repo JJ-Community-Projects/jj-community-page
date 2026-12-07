@@ -1,0 +1,11 @@
+name: Cambam
+type: friend
+link: https://www.twitch.tv/cambam
+twitchUser: cambam
+links:
+  - name: Twitch
+    type: twitch
+    url: https://www.twitch.tv/cambam
+profileImage:
+  small: https://static-cdn.jtvnw.net/jtv_user_pictures/9d1d0752-3a82-41b1-9e1d-4e853e2770f1-profile_image-70x70.png
+  large: https://static-cdn.jtvnw.net/jtv_user_pictures/9d1d0752-3a82-41b1-9e1d-4e853e2770f1-profile_image-300x300.png

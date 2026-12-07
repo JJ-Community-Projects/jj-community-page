@@ -1,0 +1,11 @@
+name: ravenalternative
+type: friend
+link: https://www.twitch.tv/ravenalternative
+twitchUser: ravenalternative
+links:
+  - name: Twitch
+    type: twitch
+    url: https://www.twitch.tv/ravenalternative
+profileImage:
+  small: https://static-cdn.jtvnw.net/jtv_user_pictures/4e149627-4ada-4cff-9d90-3d4ac272274a-profile_image-70x70.png
+  large: https://static-cdn.jtvnw.net/jtv_user_pictures/4e149627-4ada-4cff-9d90-3d4ac272274a-profile_image-300x300.png

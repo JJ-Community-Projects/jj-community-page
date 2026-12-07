@@ -1,0 +1,49 @@
+date: '2026-12-09'
+streams:
+  - creators: [bloodontheclocktower]
+    owner: bloodontheclocktower
+    start: '2026-12-09T08:00:00Z'
+    end: '2026-12-09T11:00:00Z'
+    style:
+      background:
+        colors:
+          - '#795ADB'
+          - '#795ADB'
+        orientation: TD
+      tileSize: 3
+  - creators: [perrikaryal]
+    owner: perrikaryal
+    start: '2026-12-09T11:00:00Z'
+    end: '2026-12-09T14:00:00Z'
+    style:
+      background:
+        colors:
+          - '#795ADB'
+          - '#795ADB'
+        orientation: TD
+      tileSize: 4
+  - creators: [hollyrex]
+    owner: hollyrex
+    start: '2026-12-09T13:00:00Z'
+    end: '2026-12-09T16:00:00Z'
+    style:
+      background:
+        colors:
+          - '#D5DC3F'
+          - '#D5DC3F'
+        orientation: TD
+      tileSize: 3
+  - creators: [clownpierce]
+    owner: clownpierce
+    start: '2026-12-09T18:00:00Z'
+    end: '2026-12-09T21:00:00Z'
+    style:
+      background:
+        colors:
+          - '#3584BE'
+          - '#3584BE'
+        orientation: TD
+      tileSize: 3
+    title: 'FRIEND OR FOE'
+    subtitle: 'JOINING EVERY SMP'
+    description: 'LOADS OF CREATORS!'
