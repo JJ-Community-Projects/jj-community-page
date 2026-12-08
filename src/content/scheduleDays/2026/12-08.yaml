@@ -13,6 +13,10 @@ streams:
     title: 'KIRBYCRAFT CONQUER THE WORLD'
     titleLines: ['KIRBYCRAFT', 'CONQUER', 'THE WORLD']
     subtitle: 'BRIONY, KIRSTY & RYTHIAN'
+    vods:
+      - type: youtube
+        label: Youtube Live
+        link: https://www.youtube.com/watch?v=FhN7Ll5dlKg
   - creators: [simon, harry, duncan, hat_films]
     start: '2026-12-08T14:00:00Z'
     end: '2026-12-08T17:00:00Z'
@@ -26,6 +30,10 @@ streams:
     title: 'SKYKEA SHOWDOWN LIVE'
     titleLines: ['SKYKEA', 'SHOWDOWN LIVE']
     subtitle: 'SIMON, HARRY, DUNCAN VS HATFILMS'
+    vods:
+      - type: youtube
+        label: Youtube Live
+        link: https://www.youtube.com/watch?v=5Kj0J0-MaVA
   - creators: [ben, lydia, ravs, pedguin, briony]
     start: '2026-12-08T17:00:00Z'
     end: '2026-12-08T20:00:00Z'
@@ -39,7 +47,11 @@ streams:
     title: 'BOARD GAMES'
     titleLines: ['BOARD', 'GAMES']
     subtitle: 'BEN, LYDIA, RAVS, PEDGUIN & BRIONY'
-  - creators: [pyrion, ravs, martyn, boba, mscupcakes]
+    vods:
+      - type: youtube
+        label: Youtube Live
+        link: https://www.youtube.com/watch?v=IgnGRxJ3gd0
+  - creators: [pyrion, ravs, martyn, boba, mscupcakes, pedguin, lolipopgi]
     start: '2026-12-08T20:00:00Z'
     end: '2026-12-08T23:00:00Z'
     style:
@@ -52,3 +64,7 @@ streams:
     title: 'PYRION''S 1V1 ''ESPORTS'' SHOWDOWN'
     titleLines: ['PYRION''S 1V1', '''ESPORTS''', 'SHOWDOWN']
     subtitle: 'RAVS, MARTYN, BOBA & MORE'
+    vods:
+      - type: youtube
+        label: Youtube Live
+        link: https://www.youtube.com/watch?v=lgaZNLnlGs4

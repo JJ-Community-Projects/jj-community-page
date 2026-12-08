@@ -17,6 +17,9 @@ streams:
       - type: youtube
         label: Youtube Live
         link: https://www.youtube.com/watch?v=-X74bCZbEVI
+      - type: twitch
+        label: Twitch
+        link: https://www.twitch.tv/videos/2950923886?t=00h06m58s
   - creators: [sarah, ravs, osie, boba]
     start: '2026-12-06T14:00:00Z'
     end: '2026-12-06T17:00:00Z'
@@ -34,6 +37,9 @@ streams:
       - type: youtube
         label: Youtube Live
         link: https://www.youtube.com/watch?v=ju3-y7iVz34
+      - type: twitch
+        label: Twitch
+        link: https://www.twitch.tv/videos/2950923886?t=03h25m00s
   - creators: [tom, pyrion, boba, kirsty, rtgame, pedguin, ravs, hat_films, duncan, mini-muka, digby, harry, lolipopgi, lydia, mousie, spiff, daf, sarah, osie]
     start: '2026-12-06T17:00:00Z'
     end: '2026-12-06T23:00:00Z'
@@ -68,3 +74,6 @@ streams:
       - type: youtube
         label: Youtube Live
         link: https://www.youtube.com/watch?v=F80jgdTtN6Y
+      - type: twitch
+        label: Twitch
+        link: https://www.twitch.tv/videos/2950923886?t=06h37m29s

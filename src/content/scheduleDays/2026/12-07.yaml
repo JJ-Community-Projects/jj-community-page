@@ -12,6 +12,13 @@ streams:
       tileSize: 3
     title: 'RYTHIAN & NILESY FIGHT SOME DEMONS'
     titleLines: ['RYTHIAN & NILESY', 'FIGHT SOME', 'DEMONS']
+    vods:
+      - type: youtube
+        label: Youtube Live
+        link: https://www.youtube.com/watch?v=nGzC61r3dtU
+      - type: twitch
+        label: Twitch
+        link: https://www.twitch.tv/videos/2951881998?t=00h02m24s
   - creators: [rtgame, boba, pyrion]
     start: '2026-12-07T14:00:00Z'
     end: '2026-12-07T17:00:00Z'
@@ -25,6 +32,13 @@ streams:
     title: 'RTGAME''S WII SH%T'
     titleLines: ['RTGAME''S', 'WII SH%T']
     subtitle: 'RTGAME, BOBA, PYRION, SPARKLES'
+    vods:
+      - type: youtube
+        label: Youtube Live
+        link: https://www.youtube.com/watch?v=Zzvwu1vWFWc
+      - type: twitch
+        label: Twitch
+        link: https://www.twitch.tv/videos/2951881998?t=03h29m30s
   - creators: [briony, mscupcakes, boba, longest_johns, zylus, duncan, osie, rythian, kirsty, zoey]
     start: '2026-12-07T17:00:00Z'
     end: '2026-12-07T20:00:00Z'
@@ -47,6 +61,13 @@ streams:
       - Game 2: Duncan vs Zylus
       - Game 3: Osie vs Rythian
       - Game 4: Kirsty vs Zoey
+    vods:
+      - type: youtube
+        label: Youtube Live
+        link: https://www.youtube.com/watch?v=z-q9BR9cFdw
+      - type: twitch
+        label: Twitch
+        link: https://www.twitch.tv/videos/2951881998?t=06h16m52s
   - creators: [pedguin, osie, duncan, lolipopgi, digby]
     start: '2026-12-07T20:00:00Z'
     end: '2026-12-07T23:00:00Z'
@@ -60,3 +81,10 @@ streams:
     title: 'FARMING SIM IN PROJECT ZOMBOID'
     titleLines: ['FARMING SIM', 'IN PROJECT', 'ZOMBOID']
     subtitle: 'PEDGUIN, OSIE, DUNCAN, LOLIP & PYRION'
+    vods:
+      - type: youtube
+        label: Youtube Live
+        link: https://www.youtube.com/watch?v=28mE4HyH9-g
+      - type: twitch
+        label: Twitch
+        link: https://www.twitch.tv/videos/2952246268?t=00h05m15s
