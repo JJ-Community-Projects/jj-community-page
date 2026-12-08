@@ -62,7 +62,7 @@ streams:
         orientation: TD
       tileSize: 3
     title: 'PYRION''S 1V1 ''E SPORT'' SHOWDOWN'
-    titleLines: ['PYRION''S 1V1', '''ESPORTS''', 'SHOWDOWN']
+    titleLines: ['PYRION''S 1V1', '''E SPORT''', 'SHOWDOWN']
     subtitle: 'RAVS, MARTYN, BOBA & MORE'
     vods:
       - type: youtube
