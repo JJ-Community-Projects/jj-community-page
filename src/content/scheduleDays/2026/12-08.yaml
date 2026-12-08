@@ -51,7 +51,7 @@ streams:
       - type: youtube
         label: Youtube Live
         link: https://www.youtube.com/watch?v=IgnGRxJ3gd0
-  - creators: [pyrion, ravs, martyn, boba, mscupcakes, pedguin, lolipopgi]
+  - creators: [pyrion, ravs, martyn, boba, mscupcakes, pedguin, lolipopgi, daf]
     start: '2026-12-08T20:00:00Z'
     end: '2026-12-08T23:00:00Z'
     style:
