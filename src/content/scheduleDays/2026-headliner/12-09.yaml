@@ -47,3 +47,15 @@ streams:
     title: 'FRIEND OR FOE'
     subtitle: 'JOINING EVERY SMP'
     description: 'LOADS OF CREATORS!'
+  - creators: [mousie]
+    owner: mousie
+    start: '2026-12-09T19:00:00Z'
+    end: '2026-12-09T23:00:00Z'
+    style:
+      background:
+        colors:
+          - '#E50E51'
+          - '#E50E51'
+        orientation: TD
+      tileSize: 3
+    title: 'Slay or Lay'

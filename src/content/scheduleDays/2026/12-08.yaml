@@ -17,7 +17,7 @@ streams:
       - type: youtube
         label: Youtube Live
         link: https://www.youtube.com/watch?v=FhN7Ll5dlKg
-  - creators: [simon, harry, duncan, hat_films]
+  - creators: [osie, harry, duncan, hat_films]
     start: '2026-12-08T14:00:00Z'
     end: '2026-12-08T17:00:00Z'
     style:
@@ -29,7 +29,7 @@ streams:
       tileSize: 3
     title: 'SKYKEA SHOWDOWN LIVE'
     titleLines: ['SKYKEA', 'SHOWDOWN LIVE']
-    subtitle: 'SIMON, HARRY, DUNCAN VS HATFILMS'
+    subtitle: 'HARRY, DUNCAN, OSIE VS HATFILMS'
     vods:
       - type: youtube
         label: Youtube Live
