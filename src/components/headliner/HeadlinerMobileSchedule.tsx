@@ -99,7 +99,6 @@ const DayRow: Component<{ date: string; today: boolean; live: boolean }> = (
         <p class="font-babas flex items-center gap-1.5 text-xl leading-none tracking-wider">
           {props.date}
           <Show when={props.today}>
-            <span class="bg-accent size-1.5 rounded-full" aria-hidden="true" />
             <span class="sr-only">(today)</span>
           </Show>
         </p>
