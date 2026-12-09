@@ -64,7 +64,7 @@ const useCommunityPageHook = () => {
     return list.filter((f) => f.tags.some((t) => selected.includes(t.id)))
   })
 
-  // Live: the backend order (dono match, live, raised, name). Raised: by the selected currency,
+  // Live: the backend order (live, dono match, raised, name). Raised: by the selected currency,
   // fundraisers without a campaign last; toSorted is stable, so ties keep the backend order.
   const fundraisersSorted = createMemo(() => {
     const list = fundraisers()

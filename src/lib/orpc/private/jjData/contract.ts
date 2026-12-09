@@ -245,7 +245,7 @@ export type CommunityFundraiser = z.infer<typeof CommunityFundraiserSchema>
 export const CommunityListSchema = z.object({
   count: z.number(),
   topN: z.number(),
-  /** Sorted: dono match → live → raised (GBP desc) → name */
+  /** Sorted: live → dono match → raised (GBP desc) → name */
   list: z.array(CommunityFundraiserSchema),
 })
 

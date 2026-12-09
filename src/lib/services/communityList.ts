@@ -46,10 +46,10 @@ function campaignsBySlug(campaigns: JJCampaignType[]) {
 }
 
 function compareFundraisers(a: CommunityFundraiser, b: CommunityFundraiser) {
+  if (a.isLive !== b.isLive) return a.isLive ? -1 : 1
   if (a.hasActiveDonationMatch !== b.hasActiveDonationMatch) {
     return a.hasActiveDonationMatch ? -1 : 1
   }
-  if (a.isLive !== b.isLive) return a.isLive ? -1 : 1
   const ra = a.raised?.gbp ?? null
   const rb = b.raised?.gbp ?? null
   if (ra !== rb) {
@@ -63,7 +63,7 @@ function compareFundraisers(a: CommunityFundraiser, b: CommunityFundraiser) {
 }
 
 // Merges the top N campaigns with the account holders who have a campaign this year (overlap =
-// same lowercased Tiltify slug) and sorts by dono match → live → raised (GBP desc) → name.
+// same lowercased Tiltify slug) and sorts by live → dono match → raised (GBP desc) → name.
 export function buildCommunityList(
   {
     users,
