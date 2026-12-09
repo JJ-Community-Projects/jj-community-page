@@ -1,0 +1,11 @@
+name: Craig
+type: friend
+link: https://www.twitch.tv/craigmeup
+twitchUser: craigmeup
+links:
+  - name: Twitch
+    type: twitch
+    url: https://www.twitch.tv/craigmeup
+profileImage:
+  large: https://static-cdn.jtvnw.net/jtv_user_pictures/89d1e0f0-fb88-44a0-a96f-a9c5f1e7c5fd-profile_image-300x300.png
+  small: https://static-cdn.jtvnw.net/jtv_user_pictures/89d1e0f0-fb88-44a0-a96f-a9c5f1e7c5fd-profile_image-70x70.png

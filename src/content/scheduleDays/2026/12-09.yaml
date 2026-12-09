@@ -27,7 +27,7 @@ streams:
     titleLines: ['MYSTERY', 'QUEST']
     subtitle: 'FEAT. NRB'
     description: 'TOM, LYDIA, BEN, DOM & SULLIVAN'
-  - creators: [hat_films]
+  - creators: [hat_films, craigmeup, kattstrike]
     start: '2026-12-09T17:00:00Z'
     end: '2026-12-09T23:00:00Z'
     style:

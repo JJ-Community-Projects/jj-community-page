@@ -1,0 +1,17 @@
+name: Katt
+type: friend
+link: https://www.twitch.tv/kattstrike
+twitchUser: kattstrike
+links:
+  - name: Twitch
+    type: twitch
+    url: https://www.twitch.tv/kattstrike
+  - name: YouTube
+    type: youtube
+    url: https://www.youtube.com/kattstrike
+  - name: Instagram
+    type: instagram
+    url: https://www.instagram.com/kattstrike/
+profileImage:
+  large: https://static-cdn.jtvnw.net/jtv_user_pictures/697908f4-5d7e-45e2-a646-290d5d274e62-profile_image-300x300.png
+  small: https://static-cdn.jtvnw.net/jtv_user_pictures/697908f4-5d7e-45e2-a646-290d5d274e62-profile_image-70x70.png
