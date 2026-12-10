@@ -26,7 +26,7 @@ streams:
     title: 'TRIFORCE LADS LIVE'
     titleLines: ['TRIFORCE', 'LADS LIVE']
     subtitle: 'SIPS, PYRION & LEWIS'
-  - creators: [simon, harry, tom, lydia, sarah]
+  - creators: [harry, tom, lydia, pyrion, sarah]
     start: '2026-12-10T17:00:00Z'
     end: '2026-12-10T20:00:00Z'
     style:
@@ -36,8 +36,8 @@ streams:
           - '#7AA80B'
         orientation: TD
       tileSize: 3
-    title: 'SIMON''S IMPORTANT VIDEOS'
-    titleLines: ['SIMON''S', 'IMPORTANT', 'VIDEOS']
+    title: 'IMPORTANT VIDEOS'
+    titleLines: ['IMPORTANT', 'VIDEOS']
     subtitle: 'SIMON, HARRY, TOM, LYDIA & SARAH'
   - creators: [longest_johns]
     start: '2026-12-10T20:00:00Z'
