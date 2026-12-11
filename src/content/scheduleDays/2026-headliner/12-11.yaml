@@ -11,8 +11,8 @@ streams:
           - '#795ADB'
         orientation: TD
       tileSize: 3
-  - creators: [strippin]
-    owner: strippin
+  - creators: [jhinxx]
+    owner: jhinxx
     start: '2026-12-11T19:00:00Z'
     end: '2026-12-11T22:00:00Z'
     style:
