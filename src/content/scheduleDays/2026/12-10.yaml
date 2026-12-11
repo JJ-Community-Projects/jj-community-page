@@ -13,6 +13,13 @@ streams:
     title: 'SPELLCASTING 101'
     titleLines: ['SPELLCASTING', '101']
     subtitle: 'BEN, MARA & PEDGUIN'
+    vods:
+      - type: youtube
+        label: Youtube Live
+        link: https://www.youtube.com/watch?v=0aeOcGduKpY
+      - type: twitch
+        label: Twitch
+        link: https://www.twitch.tv/videos/2954624098?t=00h02m00s
   - creators: [sips, pyrion, lewis]
     start: '2026-12-10T14:00:00Z'
     end: '2026-12-10T17:00:00Z'
@@ -26,6 +33,13 @@ streams:
     title: 'TRIFORCE LADS LIVE'
     titleLines: ['TRIFORCE', 'LADS LIVE']
     subtitle: 'SIPS, PYRION & LEWIS'
+    vods:
+      - type: youtube
+        label: Youtube Live
+        link: https://www.youtube.com/watch?v=pW-Ra8-LB5g
+      - type: twitch
+        label: Twitch
+        link: https://www.twitch.tv/videos/2954624098?t=03h02m11s
   - creators: [harry, tom, lydia, pyrion, sarah]
     start: '2026-12-10T17:00:00Z'
     end: '2026-12-10T20:00:00Z'
@@ -39,6 +53,13 @@ streams:
     title: 'IMPORTANT VIDEOS'
     titleLines: ['IMPORTANT', 'VIDEOS']
     subtitle: 'SIMON, HARRY, TOM, LYDIA & SARAH'
+    vods:
+      - type: youtube
+        label: Youtube Live
+        link: https://www.youtube.com/watch?v=Jwt9SfS35Us
+      - type: twitch
+        label: Twitch
+        link: https://www.twitch.tv/videos/2954624098?t=06h12m16s
   - creators: [longest_johns]
     start: '2026-12-10T20:00:00Z'
     end: '2026-12-10T23:00:00Z'
@@ -52,3 +73,10 @@ streams:
     title: 'SHANTYOKE WITH THE LONGEST JOHNS'
     titleLines: ['SHANTYOKE', 'WITH THE', 'LONGEST JOHNS']
     subtitle: '& FRIENDS!'
+    vods:
+      - type: youtube
+        label: Youtube Live
+        link: https://www.youtube.com/watch?v=FrhdLGjTM-E
+      - type: twitch
+        label: Twitch
+        link: https://www.twitch.tv/videos/2954624098?t=09h20m19s

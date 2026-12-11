@@ -13,6 +13,13 @@ streams:
     title: 'DUNGEON CRAWLING'
     titleLines: ['DUNGEON', 'CRAWLING']
     subtitle: 'PEDGUIN, RAVS, MARTYN & LOLIP'
+    vods:
+      - type: youtube
+        label: Youtube Live
+        link: https://www.youtube.com/watch?v=WipvTXXtJ9I
+      - type: twitch
+        label: Twitch
+        link: https://www.twitch.tv/videos/2953705764?t=00h03m16s
   - creators: [norollsbarred, tom, lydia, ben]
     start: '2026-12-09T14:00:00Z'
     end: '2026-12-09T17:00:00Z'
@@ -27,6 +34,13 @@ streams:
     titleLines: ['MYSTERY', 'QUEST']
     subtitle: 'FEAT. NRB'
     description: 'TOM, LYDIA, BEN, DOM & SULLIVAN'
+    vods:
+      - type: youtube
+        label: Youtube Live
+        link: https://www.youtube.com/watch?v=SIJtyMWA35A
+      - type: twitch
+        label: Twitch
+        link: https://www.twitch.tv/videos/2953705764?t=03h10m29s
   - creators: [hat_films, craigmeup, kattstrike]
     start: '2026-12-09T17:00:00Z'
     end: '2026-12-09T23:00:00Z'
@@ -41,3 +55,10 @@ streams:
     titleLines: ['HAT FILMS', 'MUSIC', 'STREAM']
     subtitle: 'MAKING MAGIC LIVE'
     description: 'SMITH, ROSS & TROTT'
+    vods:
+      - type: youtube
+        label: Youtube Live
+        link: https://www.youtube.com/watch?v=zJ8D6RkoCSU
+      - type: twitch
+        label: Twitch
+        link: https://www.twitch.tv/videos/2953705764?t=06h24m49s

@@ -12,6 +12,10 @@ streams:
       tileSize: 3
     title: 'PYRION & BEN SOLVE A MYSTERY'
     titleLines: ['PYRION', '& BEN', 'SOLVE A', 'MYSTERY']
+    vods:
+      - type: youtube
+        label: Youtube Live
+        link: https://www.youtube.com/watch?v=SNdFirDkpIM
   - creators: [martyn]
     start: '2026-12-11T14:00:00Z'
     end: '2026-12-11T17:00:00Z'
@@ -24,6 +28,10 @@ streams:
       tileSize: 3
     title: 'MINECRAFT WITH MARTYN WITH FRIENDS'
     titleLines: ['MINECRAFT', 'WITH MARTYN', 'WITH FRIENDS']
+    vods:
+      - type: youtube
+        label: Youtube Live
+        link: https://www.youtube.com/watch?v=cwuPZhAzZLc
   - creators: [hat_films, briony, lydia, harry]
     start: '2026-12-11T17:00:00Z'
     end: '2026-12-11T20:00:00Z'
@@ -37,6 +45,10 @@ streams:
     title: 'HAT FILMS GAME SHOW'
     titleLines: ['HAT FILMS', 'GAME SHOW']
     subtitle: 'WITH BRIONY, LYDIA & HARRY'
+    vods:
+      - type: youtube
+        label: Youtube Live
+        link: https://www.youtube.com/watch?v=bln6HPnIKTA
   - creators: [pedguin]
     start: '2026-12-11T20:00:00Z'
     end: '2026-12-11T23:00:00Z'
@@ -50,3 +62,7 @@ streams:
     title: 'TERRARIA'
     titleLines: ['TERRARIA']
     subtitle: 'PEDGUIN & CHIPPY'
+    vods:
+      - type: youtube
+        label: Youtube Live
+        link: https://www.youtube.com/watch?v=rQP7kDxiEmE
