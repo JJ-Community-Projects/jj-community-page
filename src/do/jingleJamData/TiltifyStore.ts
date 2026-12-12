@@ -19,6 +19,7 @@ import {
 } from '../utils/twitchLogins.ts'
 import { chunk } from '../utils/chunk.ts'
 import { sameJson } from '../utils/sameJson.ts'
+import { putChanged } from '../utils/putChanged.ts'
 import type { CurrencyStore } from './CurrencyStore.ts'
 
 const MAX_BOUND_PARAMS = 100
@@ -83,7 +84,7 @@ export class TiltifyStore {
   public async setCauses(causes: JJCause[], year: number) {
     const entries: Record<string, StoredCause> = {}
     for (const c of causes) entries[this.causeKey(c.id)] = { ...c, year }
-    await this.storage.put(entries)
+    await putChanged(this.storage, entries)
   }
 
   public getCause(causeId: string) {
@@ -113,7 +114,7 @@ export class TiltifyStore {
       entries[this.campaignKey(c.slug)] = c
       entries[this.campaignKeyUserSlug(c.user.slug)] = c
     }
-    await this.storage.put(entries)
+    await putChanged(this.storage, entries)
   }
 
   // A creator's campaign by their Tiltify user slug (what the overlays pass as `user`), else by
@@ -307,7 +308,7 @@ export class TiltifyStore {
 
     // Store event metadata in a single batched write
     try {
-      await this.storage.put({
+      await putChanged(this.storage, {
         'date': data.date,
         'event:year': data.event.year,
         'raised': data.raised,

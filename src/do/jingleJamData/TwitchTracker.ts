@@ -5,6 +5,7 @@ import {
   tiltifySlugToTwitchLoginMap,
 } from '../utils/twitchLogins.ts'
 import { chunk } from '../utils/chunk.ts'
+import { putChanged } from '../utils/putChanged.ts'
 import type { TiltifyStore } from './TiltifyStore.ts'
 
 // Twitch login lifecycle: validation, live-stream polling and per-campaign live
@@ -21,7 +22,7 @@ export class TwitchTracker {
 
   // --- Generic string-array store (twitch:* arrays; also used by the live queue) ---
   public async setStringArray(name: string, values: string[]) {
-    await this.storage.put(this.stringArrayKey(name), values)
+    await putChanged(this.storage, { [this.stringArrayKey(name)]: values })
   }
 
   public async getStringArray(name: string) {
@@ -67,11 +68,10 @@ export class TwitchTracker {
       if (channel.data && !channel.error) {
         if (!validLogins.includes(normalized)) validLogins.push(normalized)
 
-        await this.storage.put(`twitch:id:${channel.data.id}`, channel.data)
-        await this.storage.put(
-          `twitch:login:${channel.data.login}`,
-          channel.data,
-        )
+        await putChanged(this.storage, {
+          [`twitch:id:${channel.data.id}`]: channel.data,
+          [`twitch:login:${channel.data.login}`]: channel.data,
+        })
       } else {
         if (channel.error.status !== 401) {
           if (!invalidLogins.includes(normalized))
@@ -144,7 +144,7 @@ export class TwitchTracker {
         const isLive = liveSet.has(normalizeTwitchLogin(login))
         liveEntries[`campaign:live:${c.user.slug}`] = isLive
       }
-      await this.storage.put(liveEntries)
+      await putChanged(this.storage, liveEntries)
     } catch (e) {
       console.error('update campaign live flags', e)
     }

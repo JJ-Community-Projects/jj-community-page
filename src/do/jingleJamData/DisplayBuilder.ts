@@ -20,6 +20,7 @@ import type { TiltifyStore } from './TiltifyStore.ts'
 import type { TwitchTracker } from './TwitchTracker.ts'
 import { chunk } from '../utils/chunk.ts'
 import { sameJson } from '../utils/sameJson.ts'
+import { putChanged } from '../utils/putChanged.ts'
 
 // Cause colours are entered by hand upstream; only pass on real hex values.
 const HEX_COLOR = /^#[0-9a-f]{3,8}$/i
@@ -69,7 +70,7 @@ export class DisplayBuilder {
 
   // --- TV causes ---
   public async setTVCause(cause: StoredTVCause) {
-    await this.storage.put(this.causeKeyTV(cause.id), cause)
+    await putChanged(this.storage, { [this.causeKeyTV(cause.id)]: cause })
   }
 
   public getTVCause(causeId: string) {
@@ -218,7 +219,7 @@ export class DisplayBuilder {
       }
 
       // Batch write all campaign display entries
-      await this.storage.put(displayEntries)
+      await putChanged(this.storage, displayEntries)
       await this.deleteUnwrittenCampaignDisplays(Object.keys(displayEntries))
 
       // Create TOP 100 slice by raised GBP descending
@@ -285,7 +286,7 @@ export class DisplayBuilder {
         causes: current,
       }
 
-      await this.storage.put('causes:display', output)
+      await putChanged(this.storage, { 'causes:display': output })
     } catch (e) {
       console.error('build display causes', e)
     }
@@ -408,7 +409,7 @@ export class DisplayBuilder {
         .slice(0, 100)
 
       // Batch write both community campaign display entries
-      await this.storage.put({
+      await putChanged(this.storage, {
         'community:campaigns:display': {
           count: listTop.length,
           list: listTop,
