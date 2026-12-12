@@ -13,7 +13,7 @@ streams:
     title: 'BOBA & Daf SLAY'
     titleLines: ['BOBA & DAF', 'SLAY']
     subtitle: '(SOME BOSSES)'
-  - creators: [sips, pyrion, kirsty, ravs, fionn]
+  - creators: [sips, kirsty, ravs, fionn]
     start: '2026-12-12T14:00:00Z'
     end: '2026-12-12T17:00:00Z'
     style:
@@ -25,7 +25,7 @@ streams:
       tileSize: 3
     title: 'FRIENDLY SATURDAY FRIENDSLOP-OFF'
     titleLines: ['FRIENDLY', 'SATURDAY', 'FRIENDSLOP-OFF']
-    subtitle: 'SIPS, PYRION, KIRSTY, RAVS & FIONN'
+    subtitle: 'SIPS, KIRSTY, RAVS & FIONN'
   - creators: [harry, hat_films, ben, boba, sarah]
     start: '2026-12-12T17:00:00Z'
     end: '2026-12-12T20:00:00Z'
