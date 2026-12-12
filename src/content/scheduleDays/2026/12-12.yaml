@@ -1,6 +1,6 @@
 date: '2026-12-12'
 streams:
-  - creators: [lydia, boba]
+  - creators: [boba, daf]
     start: '2026-12-12T11:00:00Z'
     end: '2026-12-12T14:00:00Z'
     style:
@@ -10,7 +10,7 @@ streams:
           - '#06B8A8'
         orientation: TD
       tileSize: 3
-    title: 'LYDIA & BOBA SLAY'
+    title: 'BOBA & Daf SLAY'
     titleLines: ['LYDIA & BOBA', 'SLAY']
     subtitle: '(SOME BOSSES)'
   - creators: [sips, pyrion, kirsty, ravs, fionn]

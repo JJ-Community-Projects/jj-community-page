@@ -60,7 +60,7 @@ streams:
       - type: twitch
         label: Twitch
         link: https://www.twitch.tv/videos/2954624098?t=06h12m16s
-  - creators: [longest_johns]
+  - creators: [longest_johns, daf, lolipopgi, pyrion, sarah, digby, sparkles, briony, mara, lewis]
     start: '2026-12-10T20:00:00Z'
     end: '2026-12-10T23:00:00Z'
     style:
